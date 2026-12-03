@@ -11,8 +11,8 @@ Clean-room modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan
 
 ## Features
 
-- **4 built-in input methods** sharing one modular dictionary and user dictionary (`user_dict: songyan_pinyin`):
-  - `songyan_pinyin` — Full Pinyin (enabled by default for fast single-prism mobile deployment)
+- **4 built-in input methods** all available out of the box, sharing one dictionary and user dictionary (`user_dict: songyan_pinyin`):
+  - `songyan_pinyin` — Full Pinyin
   - `songyan_flypy` — Xiaohe Double Pinyin (小鹤双拼)
   - `songyan_double_pinyin` — Ziranma Double Pinyin (自然码双拼)
   - `songyan_mspy` — Microsoft Double Pinyin (微软双拼)

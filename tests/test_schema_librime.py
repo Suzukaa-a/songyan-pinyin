@@ -481,20 +481,17 @@ def _prep_dirs(base: Path, pkg_dir: Path, name: str, app_settings: str | None = 
 # Individual Real-librime Worker Tests
 # ------------------------------------------------------------------------------
 def worker_default_single_prism(payload: dict) -> dict:
-    """Option B: default deploy (without default.custom.yaml) compiles ONLY songyan_pinyin.prism.bin."""
+    """Default deploy (without default.custom.yaml) compiles all 4 bundled schemas sharing one dict."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
-    s0, u0, l0 = _prep_dirs(base, pkg, "default_single_prism")
+    s0, u0, l0 = _prep_dirs(base, pkg, "default_all4")
     r0 = RealRime(s0, u0, l0)
     r0.deploy()
     r0.finalize()
     build0 = u0 / "build"
-    assert (build0 / "songyan_pinyin.prism.bin").is_file(), "Default deploy missing songyan_pinyin.prism.bin"
-    for unused in ("songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
-        assert not (build0 / f"{unused}.prism.bin").exists(), (
-            f"Option B violated: default deploy unexpectedly compiled {unused}.prism.bin"
-        )
-    return {"single_prism_only": True}
+    for sid in ("songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
+        assert (build0 / f"{sid}.prism.bin").is_file(), f"Default deploy missing {sid}.prism.bin"
+    return {"default_schemas": 4}
 
 
 def worker_all_4_input_methods(payload: dict) -> dict:
@@ -994,8 +991,8 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         "songyan_mspy",
     ]
     listed_default = re.findall(r"(?m)^\s*-\s*schema:\s*(\S+)\s*$", default_txt)
-    assert listed_default == ["songyan_pinyin"], (
-        f"Option B: default.yaml schema_list must enable ONLY songyan_pinyin, got {listed_default}"
+    assert listed_default == expected_schemas, (
+        f"default.yaml schema_list must enable all 4 schemas {expected_schemas}, got {listed_default}"
     )
     for sid in expected_schemas:
         assert f"- {sid}" in manifest_txt, f"manifest.yaml missing entrypoint: {sid}"
@@ -1064,7 +1061,7 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
 
 
 def worker_verify_unzipped_release(payload: dict) -> dict:
-    """Verify Option B single-prism deploy, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
+    """Verify default 4-schema deploy, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
     s_def, u_def, l_def = _prep_dirs(base, pkg, "release_e2e_def")
@@ -1074,22 +1071,23 @@ def worker_verify_unzipped_release(payload: dict) -> dict:
     c_nh, _, _ = r.candidates_for_keys(sid, "nihao")
     c_zg, _, _ = r.candidates_for_keys(sid, "zhongguo")
     r.destroy_session(sid)
+    sid_fly = r.create_session("songyan_flypy")
+    c_fly, _, _ = r.candidates_for_keys(sid_fly, "nihc")
+    r.destroy_session(sid_fly)
     r.finalize()
     assert c_nh and c_nh[0] == "你好", f"Unzipped release nihao failed: {c_nh[:5]}"
     assert c_zg and c_zg[0] == "中国", f"Unzipped release zhongguo failed: {c_zg[:5]}"
+    assert c_fly and c_fly[0] == "你好", f"Unzipped release flypy nihc failed: {c_fly[:5]}"
 
     build_def = u_def / "build"
-    assert (build_def / "songyan_pinyin.prism.bin").is_file(), "Missing songyan_pinyin.prism.bin"
-    for unused in ("songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
-        assert not (build_def / f"{unused}.prism.bin").exists(), (
-            f"Option B violated on unzipped zip: {unused}.prism.bin was unexpectedly compiled"
-        )
+    for schema_id in ("songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
+        assert (build_def / f"{schema_id}.prism.bin").is_file(), f"Missing {schema_id}.prism.bin"
     compiled_txt = (build_def / "songyan_pinyin.schema.yaml").read_text(encoding="utf-8")
     assert re.search(r'edge_penalty:\s*"?-8\.0"?', compiled_txt), "Compiled schema missing edge_penalty: -8.0"
     assert re.search(r'no_model_edge_penalty:\s*"?-5\.0"?', compiled_txt), "Compiled schema missing no_model_edge_penalty: -5.0"
     assert re.search(r'max_homophones:\s*8\b', compiled_txt), "Compiled schema missing max_homophones: 8"
     return {
-        "single_prism_only": True,
+        "default_schemas": 4,
         "penalties_verified": {"edge_penalty": -8.0, "no_model_edge_penalty": -5.0, "max_homophones": 8},
     }
 

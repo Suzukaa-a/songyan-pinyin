@@ -3,12 +3,12 @@
 
 config_version: "1.0"
 
-# Only full pinyin is enabled by default so first-time mobile deploy compiles a
-# single prism. Additional bundled double-pinyin methods (songyan_flypy,
-# songyan_double_pinyin, songyan_mspy) are listed in manifest.yaml and enabled
-# on demand via default.custom.yaml.
+# All 4 bundled input methods share one dictionary and user dictionary.
 schema_list:
   - schema: songyan_pinyin
+  - schema: songyan_flypy
+  - schema: songyan_double_pinyin
+  - schema: songyan_mspy
 
 switcher:
   caption: "〔方案选单〕"

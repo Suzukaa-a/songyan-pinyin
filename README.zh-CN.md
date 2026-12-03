@@ -11,8 +11,8 @@
 
 ## 特性
 
-- **内置 4 种输入方式**，共享同一套模块化词库与用户自学习词典（`user_dict: songyan_pinyin`）：
-  - `songyan_pinyin` — 松烟拼音（全拼，默认启用，减少移动端首次编译耗时）
+- **内置 4 种输入方式**，全部开箱可用，共享同一套词库与用户自学习词典（`user_dict: songyan_pinyin`）：
+  - `songyan_pinyin` — 松烟拼音（全拼）
   - `songyan_flypy` — 松烟双拼·小鹤
   - `songyan_double_pinyin` — 松烟双拼·自然码
   - `songyan_mspy` — 松烟双拼·微软

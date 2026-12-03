@@ -121,11 +121,12 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
     if total_bytes > MAX_SOURCE_TOTAL_BYTES:
         raise ValueError(f"Package exceeds 256 MiB total limit ({total_bytes} bytes)")
 
-    # Verify default.yaml enables ONLY songyan_pinyin (single-prism first deploy)
+    # Verify default.yaml advertises all 4 canonical schemas
     default_txt = (stage_dir / "default.yaml").read_text(encoding="utf-8")
     listed = re.findall(r"(?m)^\s*-\s*schema:\s*(\S+)\s*$", default_txt)
-    if listed != ["songyan_pinyin"]:
-        raise ValueError(f"default.yaml single-prism check failed: schema_list={listed}")
+    expected = ["songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"]
+    if listed != expected:
+        raise ValueError(f"default.yaml schema_list check failed: got={listed}, expected={expected}")
 
     for required in (
         "manifest.yaml",
