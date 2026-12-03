@@ -1,8 +1,7 @@
 THIRD-PARTY DATA NOTICES
 
-This project builds its clean-room pinyin lexicon and statistical n-gram models
-from the sources registered in DATA_SOURCES.lock; no third-party Rime
-dictionaries or external wordlists are copied.
+This project builds its pinyin lexicon and statistical n-gram models
+from the sources registered in DATA_SOURCES.lock.
 
 Static Lexicon & Character Metadata Sources
 -------------------------------------------

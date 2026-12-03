@@ -1,6 +1,6 @@
 # Rime dictionary
 # encoding: utf-8
-# Clean-room Songyan Pinyin master dictionary (GPL-3.0-only).
+# Songyan Pinyin master dictionary (GPL-3.0-only).
 # Two-tier layout:
 #   - dicts/songyan_base   : core lexicon (~1.36M entries, chars + core words & phrases)
 #   - dicts/songyan_extend : extended lexicon (~931K entries, enabled by default;

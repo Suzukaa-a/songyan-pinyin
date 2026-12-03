@@ -1,6 +1,6 @@
 # Rime dictionary
 # encoding: utf-8
-# Clean-room Songyan English mixed-input lexicon (GPL-3.0-only).
+# Songyan English mixed-input lexicon (GPL-3.0-only).
 ---
 name: dicts/songyan_en
 version: "2026-12-03"

@@ -39,4 +39,4 @@ dictionaries:
     file: songyan_en.dict.yaml
     modules:
       - dicts/songyan_en.dict.yaml
-    note: 净室轻量中英混输词表
+    note: 轻量中英混输词表

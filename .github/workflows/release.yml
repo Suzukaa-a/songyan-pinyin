@@ -166,7 +166,7 @@ jobs:
           tag = os.environ["TAG"]
           sums = pathlib.Path("dist/SHA256SUMS.txt").read_text(encoding="utf-8").strip()
           print(f"## Songyan Pinyin {tag} (GPL-3.0-only)\n")
-          print("- **`songyan-pinyin.zip`**: full clean-room lexicon (~2.29M entries), split into two dictionaries both enabled by default:")
+          print("- **`songyan-pinyin.zip`**: full lexicon (~2.29M entries), split into two dictionaries both enabled by default:")
           print("  - `dicts/songyan_base.dict.yaml` (~1.36M core entries)")
           print("  - `dicts/songyan_extend.dict.yaml` (~931K extended entries; comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` and redeploy on low-RAM devices)\n")
           print("### SHA-256 Checksum")

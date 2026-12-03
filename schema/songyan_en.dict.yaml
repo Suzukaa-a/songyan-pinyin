@@ -1,6 +1,6 @@
 # Rime dictionary
 # encoding: utf-8
-# Root entry table for Songyan clean-room English mixed-input dictionary (GPL-3.0-only).
+# Root entry table for Songyan English mixed-input dictionary (GPL-3.0-only).
 # Imports dicts/songyan_en so librime builds `build/songyan_en.table.bin` at build root.
 ---
 name: songyan_en

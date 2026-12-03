@@ -1,5 +1,5 @@
 {
-  "name": "Songyan Clean-Room Emoji Mapping (GPL-3.0-only)",
+  "name": "Songyan Emoji Mapping (GPL-3.0-only)",
   "segmentation": {
     "type": "mmseg",
     "dict": {

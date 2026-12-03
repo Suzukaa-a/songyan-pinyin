@@ -4,7 +4,7 @@
 
 [中文](README.zh-CN.md)
 
-Clean-room modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan IME](https://github.com/Suzukaa-a/songyan-android) ([iOS](https://github.com/Suzukaa-a/songyan-ios)) and desktop Rime (`librime`).
+Modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan IME](https://github.com/Suzukaa-a/songyan-android) ([iOS](https://github.com/Suzukaa-a/songyan-ios)) and desktop Rime (`librime`).
 
 - **Language & grammar models**: [github.com/Suzukaa-a/songyan-lm](https://github.com/Suzukaa-a/songyan-lm) · [huggingface.co/Suzukaa-a/songyan-lm](https://huggingface.co/Suzukaa-a/songyan-lm)
 - **Prebuilt release packages**: [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
@@ -16,14 +16,14 @@ Clean-room modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan
   - `songyan_flypy` — Xiaohe Double Pinyin (小鹤双拼)
   - `songyan_double_pinyin` — Ziranma Double Pinyin (自然码双拼)
   - `songyan_mspy` — Microsoft Double Pinyin (微软双拼)
-- **Clean-room permissive lexicon**: compiled exclusively from Unicode Unihan, THUOCL, and verified-permissive corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)). Zero third-party Rime dictionaries are copied.
+- **Open-source lexicon**: compiled from Unicode Unihan, THUOCL, and public corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)).
 - **Single package, two-tier dictionary** (`songyan-pinyin.zip`, ~2.29M entries total, ~24 MB ZIP), both enabled by default in `songyan_pinyin.dict.yaml`:
   - `dicts/songyan_base.dict.yaml` — core lexicon (~1.36M entries)
   - `dicts/songyan_extend.dict.yaml` — extended lexicon (~931K entries); on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` and redeploy to reduce memory usage
 - **Built-in conveniences**:
   - 11 independently toggleable fuzzy pinyin pairs (applied before full-pinyin and double-pinyin algebra)
   - OpenCC script conversion (`简体` / `繁體` / `臺灣` / `香港`)
-  - Clean-room English mixed input (`songyan_en`)
+  - English mixed input (`songyan_en`)
   - Toggleable Emoji candidates (OpenCC)
   - Punctuation presets (`“”` / `「」`) and quick symbol menus (`/fh`, `/bd`, `/jt`, `/sx`, `/dw`, `/sz`, `/lm`, `/xl`, `/xing`, `/bq`)
   - Sandbox-safe Lua quick triggers (`rq`/`date`, `sj`/`time`, `xq`/`week`, `dt`, `ts`, `rmb<amount>`)
@@ -54,7 +54,7 @@ Download the latest `songyan-pinyin.zip` from [GitHub Releases](https://github.c
 ## Repository Layout
 
 - `schema/` — Rime schemas, algebra presets, symbols, English mixed-input dictionary, Lua quick triggers, and OpenCC emoji table
-- `builder/` — clean-room lexicon compiler (`compile_rime_dict.py`), source verifier (`verify_data_sources.py`), and deterministic ZIP release packager (`package_songyan_scheme.py`)
+- `builder/` — lexicon compiler (`compile_rime_dict.py`), source verifier (`verify_data_sources.py`), and deterministic ZIP release packager (`package_songyan_scheme.py`)
 - `tests/` — real-`librime` integration test suite (`test_schema_librime.py`)
 - `DATA_SOURCES.lock` & `NOTICE` — provenance lockfile and third-party data attributions
 

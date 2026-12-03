@@ -1,5 +1,5 @@
 """
-Clean-Room Modular Songyan Pinyin Rime Package Compiler (GPL-3.0-only).
+Songyan Pinyin Rime Package Compiler (GPL-3.0-only).
 
 Assembles a complete, self-contained, Android/iOS/Desktop-ready `songyan-pinyin` Rime package
 from calibrated lexicon JSON files and the static schema sources under `schema/`:
@@ -44,7 +44,7 @@ def _write_dict_table(path: Path, name: str, version: str, rows: list[tuple[tupl
     header = [
         "# Rime dictionary",
         "# encoding: utf-8",
-        "# Clean-room Songyan Pinyin lexicon (GPL-3.0-only).",
+        "# Songyan Pinyin lexicon (GPL-3.0-only).",
         "---",
         f"name: {name}",
         f'version: "{version}"',

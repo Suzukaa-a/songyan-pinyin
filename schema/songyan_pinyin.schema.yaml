@@ -8,7 +8,7 @@ schema:
   author:
     - Songyan Contributors
   description: |
-    松烟净室现代简体拼音方案（全拼）。支持模糊音、简繁转换、中英混输、Emoji、标点符号与日期快捷输入。
+    松烟现代简体拼音方案（全拼）。支持模糊音、简繁转换、中英混输、Emoji、标点符号与日期快捷输入。
   dependencies:
     - songyan_en
 

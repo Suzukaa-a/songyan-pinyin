@@ -8,7 +8,7 @@ schema:
   author:
     - Songyan Contributors
   description: |
-    松烟净室现代简体拼音方案（小鹤双拼），与松烟全拼共享词库与用户学习词典。
+    松烟现代简体拼音方案（小鹤双拼），与松烟全拼共享词库与用户学习词典。
   dependencies:
     - songyan_en
 

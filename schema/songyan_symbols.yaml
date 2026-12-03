@@ -1,6 +1,6 @@
 # Songyan Pinyin Punctuation & Quick Symbols (GPL-3.0-only)
 # encoding: utf-8
-# Original clean-room punctuation presets and /fh quick-symbol tables.
+# Punctuation presets and /fh quick-symbol tables.
 
 full_shape:
   " ": { commit: "　" }

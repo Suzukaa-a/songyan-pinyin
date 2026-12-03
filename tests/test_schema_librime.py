@@ -355,7 +355,7 @@ def _install_bundled_opencc(shared_dir: Path) -> None:
 
 
 def _build_fixture_lexicon() -> dict:
-    """Compact clean-room synthetic lexicon for --fast mode (covers all test syllables & words)."""
+    """Compact synthetic lexicon for --fast mode (covers all test syllables & words)."""
     entries = [
         # Single chars
         ["中", "zhong", 50000, "char"], ["国", "guo", 45000, "char"], ["锅", "guo", 8000, "char"],

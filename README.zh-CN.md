@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-面向[松烟输入法](https://github.com/Suzukaa-a/songyan-android)（[iOS](https://github.com/Suzukaa-a/songyan-ios)）和桌面端 Rime（`librime`）的现代简体中文拼音输入方案与净室词库。
+面向[松烟输入法](https://github.com/Suzukaa-a/songyan-android)（[iOS](https://github.com/Suzukaa-a/songyan-ios)）和桌面端 Rime（`librime`）的现代简体中文拼音输入方案与词库。
 
 - **语言与语法模型**：[github.com/Suzukaa-a/songyan-lm](https://github.com/Suzukaa-a/songyan-lm) · [huggingface.co/Suzukaa-a/songyan-lm](https://huggingface.co/Suzukaa-a/songyan-lm)
 - **预构建方案包下载**：[GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
@@ -16,14 +16,14 @@
   - `songyan_flypy` — 松烟双拼·小鹤
   - `songyan_double_pinyin` — 松烟双拼·自然码
   - `songyan_mspy` — 松烟双拼·微软
-- **净室合规词库**：仅基于 Unicode Unihan、清华大学开放中文词库（THUOCL）及已核验宽松许可语料统计构建（详见 [DATA_SOURCES.lock](DATA_SOURCES.lock) 与 [NOTICE](NOTICE)），不复制任何第三方 Rime 词表。
+- **开源词库**：基于 Unicode Unihan、清华大学开放中文词库（THUOCL）及公开语料统计构建（详见 [DATA_SOURCES.lock](DATA_SOURCES.lock) 与 [NOTICE](NOTICE)）。
 - **单一方案包 + 两层词库**（`songyan-pinyin.zip`，共约 229 万词条，压缩包约 24 MB），在 `songyan_pinyin.dict.yaml` 中默认全部启用：
   - `dicts/songyan_base.dict.yaml` — 基础词库（约 136 万高频核心词条）
   - `dicts/songyan_extend.dict.yaml` — 扩展词库（约 93 万扩展词条）；内存紧张的设备可在 `songyan_pinyin.dict.yaml` 中注释掉 `- dicts/songyan_extend` 并重新部署来降低内存占用
 - **开箱即用**：
   - 11 组独立可开关模糊音（同时对全拼和双拼生效）
   - OpenCC 简繁转换（简体 / 繁體 / 臺灣 / 香港）
-  - 净室中英混输词表（`songyan_en`）
+  - 中英混输词表（`songyan_en`）
   - 可开关 Emoji 候选（OpenCC）
   - 成对引号（`“”` / `「」`）与 10 组快捷符号（`/fh`、`/bd`、`/jt`、`/sx`、`/dw`、`/sz`、`/lm`、`/xl`、`/xing`、`/bq`）
   - 沙箱安全的 Lua 快捷触发（`rq`/`date`、`sj`/`time`、`xq`/`week`、`dt`、`ts`、`rmb<金额>`）
