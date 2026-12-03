@@ -17,9 +17,9 @@
   - `songyan_double_pinyin` — 松烟双拼·自然码
   - `songyan_mspy` — 松烟双拼·微软
 - **净室合规词库**：仅基于 Unicode Unihan、清华大学开放中文词库（THUOCL）及已核验宽松许可语料统计构建（详见 [DATA_SOURCES.lock](DATA_SOURCES.lock) 与 [NOTICE](NOTICE)），不复制任何第三方 Rime 词表。
-- **双档位方案包**：
-  - `songyan-pinyin-standard.zip` — 标准版（约 229 万词条，压缩包约 25 MB）
-  - `songyan-pinyin-lite.zip` — 轻量版（约 136 万词条，压缩包约 15 MB，适合 3–4 GB 内存设备）
+- **单一方案包 + 两层词库**（`songyan-pinyin.zip`，共约 229 万词条，压缩包约 24 MB），在 `songyan_pinyin.dict.yaml` 中默认全部启用：
+  - `dicts/songyan_base.dict.yaml` — 基础词库（约 136 万高频核心词条）
+  - `dicts/songyan_extend.dict.yaml` — 扩展词库（约 93 万扩展词条）；内存紧张的设备可在 `songyan_pinyin.dict.yaml` 中注释掉 `- dicts/songyan_extend` 并重新部署来降低内存占用
 - **开箱即用**：
   - 11 组独立可开关模糊音（同时对全拼和双拼生效）
   - OpenCC 简繁转换（简体 / 繁體 / 臺灣 / 香港）
@@ -33,13 +33,14 @@
 
 ### 松烟输入法（Android / iOS）
 
-从 [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) 下载 `songyan-pinyin-standard.zip` 或 `songyan-pinyin-lite.zip`（或在松烟输入法的「输入方案」设置中直接获取），导入即可使用。
+从 [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) 下载 `songyan-pinyin.zip`（或在松烟输入法的「输入方案」设置中直接获取），导入即可使用。
 
 ### 桌面端 Rime（鼠须管 / 小狼毫 / Fcitx5-Rime / IBus-Rime）
 
-1. 从 [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) 下载 `songyan-pinyin-standard.zip`（或 `songyan-pinyin-lite.zip`）。
+1. 从 [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) 下载 `songyan-pinyin.zip`。
 2. 将压缩包内容解压到你的 Rime 用户数据目录。
-3. 如需启用双拼方案，可在 `default.custom.yaml` 中加入：
+3. 可选：如果设备内存紧张，可在 `songyan_pinyin.dict.yaml` 中注释掉 `- dicts/songyan_extend` 仅保留基础词库。
+4. 如需启用双拼方案，可在 `default.custom.yaml` 中加入：
    ```yaml
    patch:
      schema_list:
@@ -48,7 +49,7 @@
        - schema: songyan_double_pinyin
        - schema: songyan_mspy
    ```
-4. 重新部署 Rime 即可使用。
+5. 重新部署 Rime 即可使用。
 
 ## 目录结构
 
@@ -65,12 +66,12 @@
 python3 tests/test_schema_librime.py --fast
 ```
 
-从词库 JSON（支持 `.json` 或 `.json.gz`）生成确定性的标准版与轻量版发布 ZIP：
+从词库 JSON（支持 `.json` 或 `.json.gz`）生成确定性的发布 ZIP：
 
 ```bash
 python3 builder/package_songyan_scheme.py \
   --lexicon path/to/v4_lexicon_standard.json.gz \
-  --lite-lexicon path/to/v4_lexicon_lite.json.gz \
+  --base-lexicon path/to/v4_lexicon_lite.json.gz \
   --version 1.0.0 \
   --out-dir dist
 ```

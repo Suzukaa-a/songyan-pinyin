@@ -25,10 +25,13 @@ dictionaries:
     file: songyan_pinyin.dict.yaml
     sharedUserDict: songyan_pinyin
     modules:
-      - dicts/songyan_chars.dict.yaml
-      - dicts/songyan_words.dict.yaml
-      - dicts/songyan_phrases.dict.yaml
+      - dicts/songyan_base.dict.yaml
+      - dicts/songyan_extend.dict.yaml
     optionalModules:
+      - id: extend
+        file: dicts/songyan_extend.dict.yaml
+        defaultEnabled: true
+        note: 扩展词库（默认启用，低内存设备可在 songyan_pinyin.dict.yaml 中注释关闭）
       - id: yue
         file: dicts/songyan_yue.dict.yaml
         note: 预留可开关粤语扩展分表槽位（未来启用）

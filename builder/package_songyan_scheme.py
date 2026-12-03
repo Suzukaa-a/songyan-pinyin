@@ -1,26 +1,27 @@
 """
 Songyan Pinyin Release Packager (GPL-3.0-only).
 
-Compiles and packages self-contained, deterministic ZIP archives ready for Songyan
-Android, Songyan iOS, and Desktop Rime:
+Compiles and packages a single self-contained, deterministic ZIP archive (`songyan-pinyin.zip`)
+ready for Songyan Android, Songyan iOS, and Desktop Rime, with a two-tier dictionary layout
+(both enabled by default):
 
-  - Standard (`songyan-pinyin-standard.zip`): full ~2.2M calibrated modular lexicon
-  - Lite     (`songyan-pinyin-lite.zip`):     compact ~1.4M calibrated modular lexicon (for 3-4 GB RAM phones)
+  - `dicts/songyan_base.dict.yaml`   : core lexicon (~1.36M entries)
+  - `dicts/songyan_extend.dict.yaml` : extended lexicon (~931K entries = full - base;
+                                       comment out `- dicts/songyan_extend` on low-RAM devices)
 
-Each archive includes:
-  - Option B `default.yaml` (enables ONLY `songyan_pinyin` by default -> single-prism first deploy)
+The archive includes:
+  - `default.yaml` (enables ONLY `songyan_pinyin` by default -> single-prism first deploy)
   - `manifest.yaml` (Contract v1 metadata declaring all 4 schemas: `songyan_pinyin`,
     `songyan_flypy`, `songyan_double_pinyin`, `songyan_mspy`)
-  - Modular dicts (`dicts/songyan_{chars,words,phrases,en}.dict.yaml`), `songyan_app_settings.yaml`,
+  - Dictionaries (`dicts/songyan_{base,extend,en}.dict.yaml`), `songyan_app_settings.yaml`,
     `lua/songyan_date.lua`, `opencc/songyan_emoji.{json,txt}`, `LICENSE` (GPL-3.0-only), and `NOTICE`.
   - Exact `SHA256SUMS.txt` and `release_manifest.json` written to `--out-dir`.
 
 Usage:
-  python3 builder/package_songyan_scheme.py
   python3 builder/package_songyan_scheme.py \
       --lexicon .local/v4_lexicon_standard.json \
-      --lite-lexicon .local/v4_lexicon_lite.json \
-      --out-dir .local/release_preview
+      --base-lexicon .local/v4_lexicon_lite.json \
+      --out-dir dist
 """
 from __future__ import annotations
 
@@ -40,8 +41,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCAL = ROOT / ".local"
 SCRATCH = ROOT / ".scratch"
 DEFAULT_SCHEMA_DIR = ROOT / "schema"
-DEFAULT_STANDARD_LEXICON = LOCAL / "v4_lexicon_standard.json"
-DEFAULT_LITE_LEXICON = LOCAL / "v4_lexicon_lite.json"
+DEFAULT_FULL_LEXICON = LOCAL / "v4_lexicon_standard.json"
+DEFAULT_BASE_LEXICON = LOCAL / "v4_lexicon_lite.json"
 DEFAULT_OUT_DIR = LOCAL / "release_preview"
 
 # Mirrors Android/iOS RecipeResourceBudget limits
@@ -97,15 +98,9 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _annotate_manifest_variant(manifest_path: Path, variant: str, version: str) -> None:
+def _annotate_manifest_version(manifest_path: Path, version: str) -> None:
     txt = manifest_path.read_text(encoding="utf-8")
     txt = re.sub(r"(?m)^version:\s*.*$", f"version: {version}", txt)
-    if variant == "lite":
-        txt = re.sub(r"(?m)^name:\s*.*$", "name: 松烟拼音（轻量版）", txt)
-    if re.search(r"(?m)^variant:", txt):
-        txt = re.sub(r"(?m)^variant:\s*.*$", f"variant: {variant}", txt)
-    else:
-        txt = re.sub(r"(?m)^(kind:\s*schema\s*)$", rf"\1\nvariant: {variant}", txt)
     manifest_path.write_text(txt, encoding="utf-8")
 
 
@@ -126,13 +121,21 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
     if total_bytes > MAX_SOURCE_TOTAL_BYTES:
         raise ValueError(f"Package exceeds 256 MiB total limit ({total_bytes} bytes)")
 
-    # Verify Option B default.yaml enables ONLY songyan_pinyin
+    # Verify default.yaml enables ONLY songyan_pinyin (single-prism first deploy)
     default_txt = (stage_dir / "default.yaml").read_text(encoding="utf-8")
     listed = re.findall(r"(?m)^\s*-\s*schema:\s*(\S+)\s*$", default_txt)
     if listed != ["songyan_pinyin"]:
-        raise ValueError(f"Option B check failed: default.yaml schema_list={listed}")
+        raise ValueError(f"default.yaml single-prism check failed: schema_list={listed}")
 
-    for required in ("manifest.yaml", "LICENSE", "NOTICE", "songyan_pinyin.schema.yaml", "songyan_app_settings.yaml"):
+    for required in (
+        "manifest.yaml",
+        "LICENSE",
+        "NOTICE",
+        "songyan_pinyin.schema.yaml",
+        "songyan_app_settings.yaml",
+        "dicts/songyan_base.dict.yaml",
+        "dicts/songyan_extend.dict.yaml",
+    ):
         if not (stage_dir / required).is_file():
             raise FileNotFoundError(f"Missing required release file: {required}")
 
@@ -142,7 +145,7 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
 def build_release_zip(
     lex: dict | None,
     zip_path: Path,
-    variant: str = "standard",
+    base_lex: dict | None = None,
     alpha: float = 1.35,
     w_max: float = 10_000_000.0,
     edge_penalty: float = -8.0,
@@ -153,9 +156,9 @@ def build_release_zip(
     stage_parent: Path | None = None,
     prebuilt_dicts_dir: Path | None = None,
 ) -> dict:
-    """Compile modular package + LICENSE/NOTICE into a deterministic release ZIP and return metadata."""
-    stage_root = stage_parent or (SCRATCH / f"pkg_stage_{variant}_{os.getpid()}")
-    stage_dir = stage_root / f"stage_{variant}"
+    """Compile two-tier package + LICENSE/NOTICE into a deterministic release ZIP and return metadata."""
+    stage_root = stage_parent or (SCRATCH / f"pkg_stage_{os.getpid()}")
+    stage_dir = stage_root / "stage_songyan_pinyin"
     _trash(stage_dir)
     stage_dir.mkdir(parents=True, exist_ok=True)
 
@@ -171,16 +174,15 @@ def build_release_zip(
             dst_dicts.mkdir(parents=True, exist_ok=True)
             counts: dict[str, int] = {}
             for key, fn in (
-                ("chars", "songyan_chars.dict.yaml"),
-                ("words", "songyan_words.dict.yaml"),
-                ("phrases", "songyan_phrases.dict.yaml"),
+                ("base", "songyan_base.dict.yaml"),
+                ("extend", "songyan_extend.dict.yaml"),
             ):
                 src = prebuilt_dicts_dir / fn
                 if not src.is_file():
                     raise FileNotFoundError(f"Missing prebuilt dict file: {src}")
                 shutil.copy2(src, dst_dicts / fn)
                 counts[key] = _count_dict_entries(src)
-            counts["total"] = counts["chars"] + counts["words"] + counts["phrases"]
+            counts["total"] = counts["base"] + counts["extend"]
         else:
             if lex is None:
                 raise ValueError("Either lex or prebuilt_dicts_dir must be provided")
@@ -193,6 +195,7 @@ def build_release_zip(
                 no_model_edge_penalty=no_model_edge_penalty,
                 version=dict_version,
                 schema_dir=schema_dir,
+                base_lex=base_lex,
             )
         for doc_name in ("LICENSE", "NOTICE"):
             src_doc = ROOT / doc_name
@@ -200,7 +203,7 @@ def build_release_zip(
                 raise FileNotFoundError(f"Missing repo root {doc_name}: {src_doc}")
             shutil.copy2(src_doc, stage_dir / doc_name)
 
-        _annotate_manifest_variant(stage_dir / "manifest.yaml", variant=variant, version=version)
+        _annotate_manifest_version(stage_dir / "manifest.yaml", version=version)
         files, total_uncompressed = _validate_stage_tree(stage_dir)
 
         zip_path.parent.mkdir(parents=True, exist_ok=True)
@@ -217,7 +220,6 @@ def build_release_zip(
         sha256 = _sha256_file(zip_path)
         zip_bytes = zip_path.stat().st_size
         return {
-            "variant": variant,
             "filename": zip_path.name,
             "path": str(zip_path),
             "sha256": sha256,
@@ -243,12 +245,10 @@ def build_release_zip(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Package Songyan Pinyin Standard & Lite release ZIPs.")
-    p.add_argument("--variant", choices=["standard", "lite", "both"], default="both")
-    p.add_argument("--lexicon", type=Path, default=DEFAULT_STANDARD_LEXICON)
-    p.add_argument("--lite-lexicon", type=Path, default=DEFAULT_LITE_LEXICON)
-    p.add_argument("--prebuilt-standard-dicts", type=Path, default=None)
-    p.add_argument("--prebuilt-lite-dicts", type=Path, default=None)
+    p = argparse.ArgumentParser(description="Package Songyan Pinyin release ZIP (base + extend dictionaries).")
+    p.add_argument("--lexicon", type=Path, default=DEFAULT_FULL_LEXICON, help="Full lexicon JSON (.json or .json.gz)")
+    p.add_argument("--base-lexicon", type=Path, default=DEFAULT_BASE_LEXICON, help="Base lexicon subset JSON; full minus base goes into dicts/songyan_extend.dict.yaml")
+    p.add_argument("--prebuilt-dicts", type=Path, default=None, help="Directory with prebuilt songyan_base.dict.yaml and songyan_extend.dict.yaml")
     p.add_argument("--schema-dir", type=Path, default=DEFAULT_SCHEMA_DIR)
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     p.add_argument("--alpha", type=float, default=1.35)
@@ -260,49 +260,47 @@ def main() -> None:
     args = p.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    targets: list[tuple[str, Path, Path | None, Path]] = []
-    if args.variant in ("standard", "both"):
-        targets.append(("standard", args.lexicon, args.prebuilt_standard_dicts, args.out_dir / "songyan-pinyin-standard.zip"))
-    if args.variant in ("lite", "both"):
-        targets.append(("lite", args.lite_lexicon, args.prebuilt_lite_dicts, args.out_dir / "songyan-pinyin-lite.zip"))
+    zip_path = args.out_dir / "songyan-pinyin.zip"
 
-    artifacts = []
-    for variant, lex_path, prebuilt_dir, zip_path in targets:
-        t0 = time.time()
-        if prebuilt_dir is not None:
-            lex = None
-            source_label = str(prebuilt_dir)
-        else:
-            if not lex_path.is_file():
-                raise FileNotFoundError(f"Lexicon JSON not found for {variant}: {lex_path}")
-            lex = _load_lexicon(lex_path)
-            source_label = lex_path.name
-        meta = build_release_zip(
-            lex=lex,
-            zip_path=zip_path,
-            variant=variant,
-            alpha=args.alpha,
-            w_max=args.w_max,
-            edge_penalty=args.edge_penalty,
-            no_model_edge_penalty=args.no_model_edge_penalty,
-            version=args.version,
-            dict_version=args.dict_version,
-            schema_dir=args.schema_dir,
-            prebuilt_dicts_dir=prebuilt_dir,
-        )
-        meta["source_lexicon"] = source_label
-        artifacts.append(meta)
-        print(
-            f"[package] {meta['filename']}: {meta['entries']['total']:,} entries | "
-            f"zip={meta['zip_bytes']/1e6:.2f} MB (raw={meta['uncompressed_bytes']/1e6:.2f} MB, "
-            f"{meta['file_count']} files) | sha256={meta['sha256'][:16]}... ({time.time()-t0:.1f}s)",
-            flush=True,
-        )
+    t0 = time.time()
+    if args.prebuilt_dicts is not None:
+        lex = None
+        base_lex = None
+        source_label = str(args.prebuilt_dicts)
+    else:
+        if not args.lexicon.is_file():
+            raise FileNotFoundError(f"Full lexicon JSON not found: {args.lexicon}")
+        if not args.base_lexicon.is_file():
+            raise FileNotFoundError(f"Base lexicon JSON not found: {args.base_lexicon}")
+        lex = _load_lexicon(args.lexicon)
+        base_lex = _load_lexicon(args.base_lexicon)
+        source_label = f"{args.lexicon.name} (base={args.base_lexicon.name})"
 
-    sums_lines = [f"{a['sha256']}  {a['filename']}" for a in artifacts]
-    (args.out_dir / "SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
+    meta = build_release_zip(
+        lex=lex,
+        base_lex=base_lex,
+        zip_path=zip_path,
+        alpha=args.alpha,
+        w_max=args.w_max,
+        edge_penalty=args.edge_penalty,
+        no_model_edge_penalty=args.no_model_edge_penalty,
+        version=args.version,
+        dict_version=args.dict_version,
+        schema_dir=args.schema_dir,
+        prebuilt_dicts_dir=args.prebuilt_dicts,
+    )
+    meta["source_lexicon"] = source_label
+    print(
+        f"[package] {meta['filename']}: {meta['entries']['total']:,} entries "
+        f"(base={meta['entries']['base']:,}, extend={meta['entries']['extend']:,}) | "
+        f"zip={meta['zip_bytes']/1e6:.2f} MB (raw={meta['uncompressed_bytes']/1e6:.2f} MB, "
+        f"{meta['file_count']} files) | sha256={meta['sha256'][:16]}... ({time.time()-t0:.1f}s)",
+        flush=True,
+    )
+
+    (args.out_dir / "SHA256SUMS.txt").write_text(f"{meta['sha256']}  {meta['filename']}\n", encoding="utf-8")
     (args.out_dir / "release_manifest.json").write_text(
-        json.dumps({"artifacts": artifacts}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"artifacts": [meta]}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"[package] Wrote SHA256SUMS.txt & release_manifest.json -> {args.out_dir}", flush=True)

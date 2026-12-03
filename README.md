@@ -17,9 +17,9 @@ Clean-room modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan
   - `songyan_double_pinyin` — Ziranma Double Pinyin (自然码双拼)
   - `songyan_mspy` — Microsoft Double Pinyin (微软双拼)
 - **Clean-room permissive lexicon**: compiled exclusively from Unicode Unihan, THUOCL, and verified-permissive corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)). Zero third-party Rime dictionaries are copied.
-- **Two release tiers**:
-  - `songyan-pinyin-standard.zip` — Standard edition (~2.29M entries, ~25 MB ZIP)
-  - `songyan-pinyin-lite.zip` — Lite edition (~1.36M entries, ~15 MB ZIP, tuned for 3–4 GB RAM devices)
+- **Single package, two-tier dictionary** (`songyan-pinyin.zip`, ~2.29M entries total, ~24 MB ZIP), both enabled by default in `songyan_pinyin.dict.yaml`:
+  - `dicts/songyan_base.dict.yaml` — core lexicon (~1.36M entries)
+  - `dicts/songyan_extend.dict.yaml` — extended lexicon (~931K entries); on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` and redeploy to reduce memory usage
 - **Built-in conveniences**:
   - 11 independently toggleable fuzzy pinyin pairs (applied before full-pinyin and double-pinyin algebra)
   - OpenCC script conversion (`简体` / `繁體` / `臺灣` / `香港`)
@@ -33,13 +33,14 @@ Clean-room modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan
 
 ### Songyan IME (Android / iOS)
 
-Download the latest package from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) (or install directly from Songyan IME settings) and import `songyan-pinyin-standard.zip` or `songyan-pinyin-lite.zip`.
+Download the latest `songyan-pinyin.zip` from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) (or install directly from Songyan IME settings) and import it.
 
 ### Desktop Rime (Squirrel / Weasel / Fcitx5-Rime / IBus-Rime)
 
-1. Download `songyan-pinyin-standard.zip` (or `songyan-pinyin-lite.zip`) from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest).
+1. Download `songyan-pinyin.zip` from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest).
 2. Extract its contents into your Rime user data directory.
-3. Optional: to enable double-pinyin schemas alongside full pinyin, add them to `default.custom.yaml`:
+3. Optional: to reduce memory on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml`.
+4. Optional: to enable double-pinyin schemas alongside full pinyin, add them to `default.custom.yaml`:
    ```yaml
    patch:
      schema_list:
@@ -48,7 +49,7 @@ Download the latest package from [GitHub Releases](https://github.com/Suzukaa-a/
        - schema: songyan_double_pinyin
        - schema: songyan_mspy
    ```
-4. Redeploy Rime.
+5. Redeploy Rime.
 
 ## Repository Layout
 
@@ -65,12 +66,12 @@ Run the real-`librime` feature and hygiene test suite (requires `librime` + `lib
 python3 tests/test_schema_librime.py --fast
 ```
 
-Build deterministic Standard and Lite release ZIPs from compiled lexicon JSON (`.json` or `.json.gz`):
+Build a deterministic release ZIP from compiled lexicon JSON (`.json` or `.json.gz`):
 
 ```bash
 python3 builder/package_songyan_scheme.py \
   --lexicon path/to/v4_lexicon_standard.json.gz \
-  --lite-lexicon path/to/v4_lexicon_lite.json.gz \
+  --base-lexicon path/to/v4_lexicon_lite.json.gz \
   --version 1.0.0 \
   --out-dir dist
 ```

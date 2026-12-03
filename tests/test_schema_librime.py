@@ -9,7 +9,7 @@ Runs against REAL `librime` in completely isolated `.scratch/` workspaces (NEVER
 
 Usage:
   python3 tests/test_schema_librime.py --fast
-  python3 tests/test_schema_librime.py --verify-zip dist/songyan-pinyin-standard.zip
+  python3 tests/test_schema_librime.py --verify-zip dist/songyan-pinyin.zip
 """
 from __future__ import annotations
 
@@ -1028,9 +1028,8 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     for rel in (
         "songyan_pinyin.dict.yaml",
         "songyan_en.dict.yaml",
-        "dicts/songyan_chars.dict.yaml",
-        "dicts/songyan_words.dict.yaml",
-        "dicts/songyan_phrases.dict.yaml",
+        "dicts/songyan_base.dict.yaml",
+        "dicts/songyan_extend.dict.yaml",
         "dicts/songyan_en.dict.yaml",
         "songyan_base.yaml",
         "songyan_algebra.yaml",
@@ -1056,8 +1055,10 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     for forbidden in ("io.open", "io.popen", "os.execute", "os.remove", "os.rename", "os.getenv", "os.exit", "loadlib", "dofile"):
         assert forbidden not in lua_src, f"Sandbox-forbidden Lua call `{forbidden}` in songyan_date.lua"
 
-    # Check commented Cantonese Option 2 slot in songyan_pinyin.dict.yaml
+    # Check both base and extend tables enabled by default + commented Cantonese slot
     master_dict = (pkg_dir / "songyan_pinyin.dict.yaml").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^\s*-\s*dicts/songyan_base\s*$", master_dict), "Missing default dicts/songyan_base import"
+    assert re.search(r"(?m)^\s*-\s*dicts/songyan_extend\s*$", master_dict), "Missing default dicts/songyan_extend import"
     assert "# - dicts/songyan_yue" in master_dict, "Missing commented dicts/songyan_yue Cantonese slot"
     return {"schemas": len(expected_schemas), "sandbox_ok": True}
 
@@ -1116,17 +1117,43 @@ def verify_existing_release_zip(zip_path: Path, work_dir: Path) -> dict:
     }
 
 
+def worker_disable_extend_dict(payload: dict) -> dict:
+    """Verify commenting out `- dicts/songyan_extend` in songyan_pinyin.dict.yaml deploys cleanly
+    with only dicts/songyan_base active."""
+    base = Path(payload["work_dir"])
+    pkg = Path(payload["pkg_dir"])
+    s_dir, u_dir, l_dir = _prep_dirs(base, pkg, "disable_extend")
+    master_path = s_dir / "songyan_pinyin.dict.yaml"
+    master_txt = master_path.read_text(encoding="utf-8")
+    patched = re.sub(r"(?m)^(\s*-\s*dicts/songyan_extend\s*)$", r"  # - dicts/songyan_extend", master_txt)
+    assert patched != master_txt, "Failed to comment out dicts/songyan_extend"
+    master_path.write_text(patched, encoding="utf-8")
+
+    r = RealRime(s_dir, u_dir, l_dir)
+    r.deploy()
+    sid = r.create_session("songyan_pinyin")
+    c_nh, _, _ = r.candidates_for_keys(sid, "nihao")
+    c_ext, _, _ = r.candidates_for_keys(sid, "zhonghuarenmingongheguo")
+    r.destroy_session(sid)
+    r.finalize()
+    assert c_nh and c_nh[0] == "你好", f"Base dict decode failed with extend disabled: {c_nh[:3]}"
+    # Without the extend-only phrase entry, the 7-char phrase is not emitted as a single top-1 phrase
+    assert not (c_ext and c_ext[0] == "中华人民共和国"), f"Extend entry unexpectedly remained active: {c_ext[:3]}"
+    return {"base_ok": c_nh[0], "extend_disabled": True}
+
+
 def run_release_zip_e2e_test(
     lex: dict,
+    base_lex: dict,
     work_dir: Path,
 ) -> dict:
     """Build release ZIP in .scratch, unzip cleanly, deploy on real librime,
     verify single-prism default deploy, -8.0/-5.0 settings, and existing + 1-commit OOV UserDict learning."""
-    zip_path = work_dir / "release_e2e" / "songyan-pinyin-test.zip"
+    zip_path = work_dir / "release_e2e" / "songyan-pinyin.zip"
     meta = packager.build_release_zip(
         lex=lex,
+        base_lex=base_lex,
         zip_path=zip_path,
-        variant="standard",
         alpha=1.35,
         w_max=10_000_000.0,
         edge_penalty=-8.0,
@@ -1188,6 +1215,7 @@ def main() -> None:
             "coexist": worker_coexistence_and_toggles,
             "userdict": worker_userdict_learning,
             "verify_unzipped": worker_verify_unzipped_release,
+            "disable_extend": worker_disable_extend_dict,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -1212,12 +1240,13 @@ def main() -> None:
         return
 
     fixture_lex = _build_fixture_lexicon()
+    fixture_base_lex = {"entries": [e for e in fixture_lex["entries"] if e[0] != "中华人民共和国"]}
     pkg_dir = work_dir / "pkg_fast"
-    print("[setup] Compiling compact modular package for feature tests...", flush=True)
-    compiler.write_rime_files(fixture_lex, pkg_dir, schema_dir=SCHEMA_DIR)
+    print("[setup] Compiling compact two-tier package for feature tests...", flush=True)
+    compiler.write_rime_files(fixture_lex, pkg_dir, schema_dir=SCHEMA_DIR, base_lex=fixture_base_lex)
 
     suite = [
-        ("1. Option B Default Deploy (Single Prism Only)", "single_prism"),
+        ("1. Default Single-Prism Deploy", "single_prism"),
         ("2. All 4 Core Input Methods + CompactSchemaAdapter Preconditions", "all4"),
         ("3. Fuzzy Pinyin Default OFF (strict)", "fuzzy_off"),
         ("4. Fuzzy Pinyin ON (10 pairs + no ian leak + Flypy)", "fuzzy_on"),
@@ -1226,6 +1255,7 @@ def main() -> None:
         ("7. Punctuation, /fh Symbols, English Mixed, Lua Triggers", "punct_en_lua"),
         ("8. App Settings vs User .custom.yaml Coexistence", "coexist"),
         ("9. UserDictionary (Existing + OOV + Cross-Schema Sharing)", "userdict"),
+        ("10. Disable Optional dicts/songyan_extend Cleanly", "disable_extend"),
     ]
 
     passed = 0
@@ -1244,11 +1274,11 @@ def main() -> None:
         print(f"  [PASS] {title} ({time.time()-t0:.2f}s)", flush=True)
 
     t0 = time.time()
-    res_zip = run_release_zip_e2e_test(fixture_lex, work_dir)
+    res_zip = run_release_zip_e2e_test(fixture_lex, fixture_base_lex, work_dir)
     passed += 1
     results["release_zip_fast"] = res_zip
     print(
-        f"  [PASS] 10. Release ZIP E2E (compact fixture): "
+        f"  [PASS] 11. Release ZIP E2E (compact fixture): "
         f"single-prism + -8.0/-5.0 + UserDict ({time.time()-t0:.2f}s)",
         flush=True,
     )

@@ -10,24 +10,24 @@ on:
         description: "Release version without leading 'v' (e.g. 1.0.0)"
         required: true
         type: string
-      standard_lexicon_url:
-        description: "Optional URL to v4 Standard lexicon (.json or .json.gz); defaults to repo var LEXICON_STANDARD_URL"
+      lexicon_url:
+        description: "Optional URL to full lexicon (.json or .json.gz); defaults to repo var LEXICON_URL"
         required: false
         type: string
-      lite_lexicon_url:
-        description: "Optional URL to v4 Lite lexicon (.json or .json.gz); defaults to repo var LEXICON_LITE_URL"
+      base_lexicon_url:
+        description: "Optional URL to base lexicon subset (.json or .json.gz); defaults to repo var BASE_LEXICON_URL"
         required: false
         type: string
-      standard_lexicon_sha256:
-        description: "Optional SHA-256 checksum for Standard lexicon download; defaults to repo var LEXICON_STANDARD_SHA256"
+      lexicon_sha256:
+        description: "Optional SHA-256 checksum for full lexicon download; defaults to repo var LEXICON_SHA256"
         required: false
         type: string
-      lite_lexicon_sha256:
-        description: "Optional SHA-256 checksum for Lite lexicon download; defaults to repo var LEXICON_LITE_SHA256"
+      base_lexicon_sha256:
+        description: "Optional SHA-256 checksum for base lexicon download; defaults to repo var BASE_LEXICON_SHA256"
         required: false
         type: string
       publish_release:
-        description: "Create/update a GitHub Release with the built ZIPs"
+        description: "Create/update a GitHub Release with the built ZIP"
         required: false
         default: true
         type: boolean
@@ -37,13 +37,13 @@ permissions:
 
 jobs:
   package-and-release:
-    name: Build, Verify & Publish Release ZIPs
+    name: Build, Verify & Publish Release ZIP
     runs-on: ubuntu-latest
     env:
-      STD_URL: ${{ inputs.standard_lexicon_url || vars.LEXICON_STANDARD_URL }}
-      LITE_URL: ${{ inputs.lite_lexicon_url || vars.LEXICON_LITE_URL }}
-      STD_SHA256: ${{ inputs.standard_lexicon_sha256 || vars.LEXICON_STANDARD_SHA256 }}
-      LITE_SHA256: ${{ inputs.lite_lexicon_sha256 || vars.LEXICON_LITE_SHA256 }}
+      FULL_URL: ${{ inputs.lexicon_url || vars.LEXICON_URL }}
+      BASE_URL: ${{ inputs.base_lexicon_url || vars.BASE_LEXICON_URL }}
+      FULL_SHA256: ${{ inputs.lexicon_sha256 || vars.LEXICON_SHA256 }}
+      BASE_SHA256: ${{ inputs.base_lexicon_sha256 || vars.BASE_LEXICON_SHA256 }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -96,46 +96,43 @@ jobs:
             echo "$out"
           }
 
-          if [ -n "$STD_URL" ] && [ -n "$LITE_URL" ]; then
-            STD_PATH="$(download_and_verify "$STD_URL" "$STD_SHA256" ".scratch/lexicons/v4_lexicon_standard")"
-            LITE_PATH="$(download_and_verify "$LITE_URL" "$LITE_SHA256" ".scratch/lexicons/v4_lexicon_lite")"
+          if [ -n "$FULL_URL" ] && [ -n "$BASE_URL" ]; then
+            FULL_PATH="$(download_and_verify "$FULL_URL" "$FULL_SHA256" ".scratch/lexicons/lexicon_full")"
+            BASE_PATH="$(download_and_verify "$BASE_URL" "$BASE_SHA256" ".scratch/lexicons/lexicon_base")"
             echo "mode=lexicon" >> "$GITHUB_OUTPUT"
-            echo "std_path=${STD_PATH}" >> "$GITHUB_OUTPUT"
-            echo "lite_path=${LITE_PATH}" >> "$GITHUB_OUTPUT"
+            echo "full_path=${FULL_PATH}" >> "$GITHUB_OUTPUT"
+            echo "base_path=${BASE_PATH}" >> "$GITHUB_OUTPUT"
           elif [ -f "lexicon/v4_lexicon_standard.json.gz" ] && [ -f "lexicon/v4_lexicon_lite.json.gz" ]; then
             echo "mode=lexicon" >> "$GITHUB_OUTPUT"
-            echo "std_path=lexicon/v4_lexicon_standard.json.gz" >> "$GITHUB_OUTPUT"
-            echo "lite_path=lexicon/v4_lexicon_lite.json.gz" >> "$GITHUB_OUTPUT"
+            echo "full_path=lexicon/v4_lexicon_standard.json.gz" >> "$GITHUB_OUTPUT"
+            echo "base_path=lexicon/v4_lexicon_lite.json.gz" >> "$GITHUB_OUTPUT"
           elif [ -f "lexicon/v4_lexicon_standard.json" ] && [ -f "lexicon/v4_lexicon_lite.json" ]; then
             echo "mode=lexicon" >> "$GITHUB_OUTPUT"
-            echo "std_path=lexicon/v4_lexicon_standard.json" >> "$GITHUB_OUTPUT"
-            echo "lite_path=lexicon/v4_lexicon_lite.json" >> "$GITHUB_OUTPUT"
-          elif [ -f "dicts/standard/songyan_words.dict.yaml" ] && [ -f "dicts/lite/songyan_words.dict.yaml" ]; then
+            echo "full_path=lexicon/v4_lexicon_standard.json" >> "$GITHUB_OUTPUT"
+            echo "base_path=lexicon/v4_lexicon_lite.json" >> "$GITHUB_OUTPUT"
+          elif [ -f "dicts/songyan_base.dict.yaml" ] && [ -f "dicts/songyan_extend.dict.yaml" ]; then
             echo "mode=prebuilt_dicts" >> "$GITHUB_OUTPUT"
-            echo "std_path=dicts/standard" >> "$GITHUB_OUTPUT"
-            echo "lite_path=dicts/lite" >> "$GITHUB_OUTPUT"
+            echo "dicts_dir=dicts" >> "$GITHUB_OUTPUT"
           else
             echo "::error::No lexicon inputs configured for release packaging."
-            echo "Configure repository variables LEXICON_STANDARD_URL and LEXICON_LITE_URL"
-            echo "(pointing to v4_lexicon_standard.json.gz and v4_lexicon_lite.json.gz,"
-            echo "with optional LEXICON_STANDARD_SHA256 and LEXICON_LITE_SHA256), or pass"
-            echo "standard_lexicon_url / lite_lexicon_url via workflow_dispatch."
+            echo "Configure repository variables LEXICON_URL and BASE_LEXICON_URL"
+            echo "(with optional LEXICON_SHA256 and BASE_LEXICON_SHA256), or pass"
+            echo "lexicon_url / base_lexicon_url via workflow_dispatch."
             exit 1
           fi
 
-      - name: Build deterministic Standard and Lite release ZIPs
+      - name: Build deterministic release ZIP
         run: |
           if [ "${{ steps.lex.outputs.mode }}" = "prebuilt_dicts" ]; then
             python3 builder/package_songyan_scheme.py \
-              --prebuilt-standard-dicts "${{ steps.lex.outputs.std_path }}" \
-              --prebuilt-lite-dicts "${{ steps.lex.outputs.lite_path }}" \
+              --prebuilt-dicts "${{ steps.lex.outputs.dicts_dir }}" \
               --version "${{ steps.meta.outputs.version }}" \
               --dict-version "${{ steps.meta.outputs.dict_version }}" \
               --out-dir dist
           else
             python3 builder/package_songyan_scheme.py \
-              --lexicon "${{ steps.lex.outputs.std_path }}" \
-              --lite-lexicon "${{ steps.lex.outputs.lite_path }}" \
+              --lexicon "${{ steps.lex.outputs.full_path }}" \
+              --base-lexicon "${{ steps.lex.outputs.base_path }}" \
               --version "${{ steps.meta.outputs.version }}" \
               --dict-version "${{ steps.meta.outputs.dict_version }}" \
               --out-dir dist
@@ -143,20 +140,17 @@ jobs:
           ls -lh dist/
           cat dist/SHA256SUMS.txt
 
-      - name: Verify built release ZIPs with real librime
+      - name: Verify built release ZIP with real librime
         run: |
           python3 tests/test_schema_librime.py --fast
-          python3 tests/test_schema_librime.py \
-            --verify-zip dist/songyan-pinyin-standard.zip \
-            --verify-zip dist/songyan-pinyin-lite.zip
+          python3 tests/test_schema_librime.py --verify-zip dist/songyan-pinyin.zip
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: songyan-pinyin-${{ steps.meta.outputs.tag }}
           path: |
-            dist/songyan-pinyin-standard.zip
-            dist/songyan-pinyin-lite.zip
+            dist/songyan-pinyin.zip
             dist/SHA256SUMS.txt
             dist/release_manifest.json
 
@@ -172,24 +166,23 @@ jobs:
           tag = os.environ["TAG"]
           sums = pathlib.Path("dist/SHA256SUMS.txt").read_text(encoding="utf-8").strip()
           print(f"## Songyan Pinyin {tag} (GPL-3.0-only)\n")
-          print("- **Standard Edition** (`songyan-pinyin-standard.zip`): full clean-room lexicon (~2.29M entries)")
-          print("- **Lite Edition** (`songyan-pinyin-lite.zip`): compact clean-room lexicon (~1.36M entries) for 3–4 GB RAM devices\n")
-          print("### SHA-256 Checksums")
+          print("- **`songyan-pinyin.zip`**: full clean-room lexicon (~2.29M entries), split into two dictionaries both enabled by default:")
+          print("  - `dicts/songyan_base.dict.yaml` (~1.36M core entries)")
+          print("  - `dicts/songyan_extend.dict.yaml` (~931K extended entries; comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` and redeploy on low-RAM devices)\n")
+          print("### SHA-256 Checksum")
           print("```")
           print(sums)
           print("```")
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              dist/songyan-pinyin-standard.zip \
-              dist/songyan-pinyin-lite.zip \
+              dist/songyan-pinyin.zip \
               dist/SHA256SUMS.txt \
               dist/release_manifest.json \
               --clobber
           else
             gh release create "$TAG" \
-              dist/songyan-pinyin-standard.zip \
-              dist/songyan-pinyin-lite.zip \
+              dist/songyan-pinyin.zip \
               dist/SHA256SUMS.txt \
               dist/release_manifest.json \
               --title "Songyan Pinyin ${TAG}" \

@@ -2,7 +2,7 @@
 Clean-Room Modular Songyan Pinyin Rime Package Compiler (GPL-3.0-only).
 
 Assembles a complete, self-contained, Android/iOS/Desktop-ready `songyan-pinyin` Rime package
-from a calibrated lexicon JSON and the static schema sources under `schema/`:
+from calibrated lexicon JSON files and the static schema sources under `schema/`:
 
   - Copies all 4 core input method schemas (`songyan_pinyin`, `songyan_flypy`,
     `songyan_double_pinyin`, `songyan_mspy`), plus `songyan_en.schema.yaml` dependency,
@@ -10,16 +10,18 @@ from a calibrated lexicon JSON and the static schema sources under `schema/`:
     `songyan_app_settings.yaml`, `default.yaml`, `manifest.yaml`,
     `songyan_pinyin.dict.yaml`, `songyan_en.dict.yaml`, `dicts/songyan_en.dict.yaml`,
     `lua/songyan_date.lua`, and `opencc/songyan_emoji.{json,txt}`.
-  - Exports calibrated modular Chinese dictionaries (`W = clamp(c * f^alpha, 1, w_max)`):
-      - `dicts/songyan_chars.dict.yaml`   (1-char entries)
-      - `dicts/songyan_words.dict.yaml`   (2-4 char words & entities)
-      - `dicts/songyan_phrases.dict.yaml` (5+ char phrases)
+  - Exports calibrated two-tier Chinese dictionaries (`W = clamp(c * f^alpha, 1, w_max)`),
+    both enabled by default in `songyan_pinyin.dict.yaml`:
+      - `dicts/songyan_base.dict.yaml`   (core lexicon: all single chars + high-frequency words/phrases)
+      - `dicts/songyan_extend.dict.yaml` (extended lexicon: full minus base; users on low-RAM
+                                          devices can comment out `- dicts/songyan_extend` and redeploy)
   - Preserves the commented `dicts/songyan_yue` slot in `songyan_pinyin.dict.yaml` for future
     toggleable Cantonese expansion.
 
 Usage:
   python3 builder/compile_rime_dict.py \
-      --lexicon path/to/lexicon.json \
+      --lexicon path/to/v4_lexicon_standard.json \
+      --base-lexicon path/to/v4_lexicon_lite.json \
       --out-dir dist/songyan-pinyin \
       --alpha 1.35 --w-max 10000000 \
       --edge-penalty -8.0 --no-model-edge-penalty -5.0
@@ -42,7 +44,7 @@ def _write_dict_table(path: Path, name: str, version: str, rows: list[tuple[tupl
     header = [
         "# Rime dictionary",
         "# encoding: utf-8",
-        "# Clean-room Songyan Pinyin modular lexicon (GPL-3.0-only).",
+        "# Clean-room Songyan Pinyin lexicon (GPL-3.0-only).",
         "---",
         f"name: {name}",
         f'version: "{version}"',
@@ -95,6 +97,7 @@ def write_rime_files(
     no_model_edge_penalty: float = -5.0,
     version: str = "2026-12-03",
     schema_dir: Path = DEFAULT_SCHEMA_DIR,
+    base_lex: dict | None = None,
 ) -> dict[str, int]:
     out_dir.mkdir(parents=True, exist_ok=True)
     _copy_schema_tree(schema_dir, out_dir)
@@ -110,39 +113,37 @@ def write_rime_files(
 
     # Deduplicate (word, py) keeping max calibrated integer weight
     best: dict[tuple[str, str], int] = {}
-    for w, py, raw_f, _layer in entries:
+    for w, py, raw_f, *_ in entries:
         W = max(1, min(int(round(w_max)), int(round(c_scale * (raw_f ** alpha)))))
         k = (w, py)
         if k not in best or W > best[k]:
             best[k] = W
 
-    chars_rows: list[tuple[tuple[str, str], int]] = []
-    words_rows: list[tuple[tuple[str, str], int]] = []
-    phrases_rows: list[tuple[tuple[str, str], int]] = []
+    base_keys: set[tuple[str, str]] | None = None
+    if base_lex is not None:
+        base_keys = {(row[0], row[1]) for row in base_lex["entries"]}
+
+    base_rows: list[tuple[tuple[str, str], int]] = []
+    extend_rows: list[tuple[tuple[str, str], int]] = []
 
     for item in sorted(best.items(), key=lambda kv: (len(kv[0][0]), -kv[1], kv[0][0], kv[0][1])):
-        wlen = len(item[0][0])
-        if wlen == 1:
-            chars_rows.append(item)
-        elif wlen <= 4:
-            words_rows.append(item)
+        if base_keys is None or item[0] in base_keys:
+            base_rows.append(item)
         else:
-            phrases_rows.append(item)
+            extend_rows.append(item)
 
     dicts_dir = out_dir / "dicts"
-    _write_dict_table(dicts_dir / "songyan_chars.dict.yaml", "dicts/songyan_chars", version, chars_rows)
-    _write_dict_table(dicts_dir / "songyan_words.dict.yaml", "dicts/songyan_words", version, words_rows)
-    _write_dict_table(dicts_dir / "songyan_phrases.dict.yaml", "dicts/songyan_phrases", version, phrases_rows)
+    _write_dict_table(dicts_dir / "songyan_base.dict.yaml", "dicts/songyan_base", version, base_rows)
+    _write_dict_table(dicts_dir / "songyan_extend.dict.yaml", "dicts/songyan_extend", version, extend_rows)
 
     counts = {
-        "chars": len(chars_rows),
-        "words": len(words_rows),
-        "phrases": len(phrases_rows),
+        "base": len(base_rows),
+        "extend": len(extend_rows),
         "total": len(best),
     }
     print(
-        f"[compile_rime] Wrote {counts['total']:,} modular entries "
-        f"(chars={counts['chars']:,}, words={counts['words']:,}, phrases={counts['phrases']:,}) "
+        f"[compile_rime] Wrote {counts['total']:,} entries "
+        f"(base={counts['base']:,}, extend={counts['extend']:,}) "
         f"+ 4 schemas -> {out_dir}",
         flush=True,
     )
@@ -158,7 +159,13 @@ def _load_lexicon(path: Path) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--lexicon", type=Path, required=True)
+    p.add_argument("--lexicon", type=Path, required=True, help="Full lexicon JSON (.json or .json.gz)")
+    p.add_argument(
+        "--base-lexicon",
+        type=Path,
+        default=None,
+        help="Optional core/base lexicon subset JSON; entries in --lexicon minus --base-lexicon go into dicts/songyan_extend.dict.yaml",
+    )
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--schema-dir", type=Path, default=DEFAULT_SCHEMA_DIR)
     p.add_argument("--alpha", type=float, default=1.35)
@@ -169,6 +176,7 @@ def main() -> None:
     args = p.parse_args()
 
     lex = _load_lexicon(args.lexicon)
+    base_lex = _load_lexicon(args.base_lexicon) if args.base_lexicon is not None else None
     write_rime_files(
         lex=lex,
         out_dir=args.out_dir,
@@ -178,6 +186,7 @@ def main() -> None:
         no_model_edge_penalty=args.no_model_edge_penalty,
         version=args.version,
         schema_dir=args.schema_dir,
+        base_lex=base_lex,
     )
 
 
