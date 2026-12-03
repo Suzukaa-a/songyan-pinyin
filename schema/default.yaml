@@ -1,0 +1,42 @@
+# Rime default configuration for Songyan Pinyin (GPL-3.0-only)
+# encoding: utf-8
+
+config_version: "1.0"
+
+# Only full pinyin is enabled by default so first-time mobile deploy compiles a
+# single prism. Additional bundled double-pinyin methods (songyan_flypy,
+# songyan_double_pinyin, songyan_mspy) are listed in manifest.yaml and enabled
+# on demand via default.custom.yaml.
+schema_list:
+  - schema: songyan_pinyin
+
+switcher:
+  caption: "〔方案选单〕"
+  hotkeys:
+    - Control+grave
+    - Control+Shift+grave
+    - F4
+  save_options:
+    - full_shape
+    - ascii_punct
+    - simplification
+    - zht
+    - zh_tw
+    - zh_hk
+    - emoji
+  fold_options: true
+  abbreviate_options: true
+  option_list_separator: "／"
+
+menu:
+  page_size: 9
+
+ascii_composer:
+  good_old_caps_lock: true
+  switch_key:
+    Shift_L: inline_ascii
+    Shift_R: commit_text
+    Control_L: noop
+    Control_R: noop
+    Caps_Lock: clear
+    Eisu_toggle: clear

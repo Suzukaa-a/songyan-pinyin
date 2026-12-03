@@ -1,0 +1,39 @@
+# Songyan Pinyin Scheme Package Manifest (GPL-3.0-only)
+formatVersion: 1
+id: songyan-pinyin
+version: 1.0.0
+kind: schema
+name: 松烟拼音
+minimumAppVersion: 0.1.0
+schemaSettingsContractVersion: 1
+settingsFile: songyan_app_settings.yaml
+requires:
+  engineFeatures:
+    - script_translator
+    - table_translator
+    - simplifier
+    - lua_translator
+entrypoints:
+  primarySchema: songyan_pinyin
+  schemas:
+    - songyan_pinyin
+    - songyan_flypy
+    - songyan_double_pinyin
+    - songyan_mspy
+dictionaries:
+  - name: songyan_pinyin
+    file: songyan_pinyin.dict.yaml
+    sharedUserDict: songyan_pinyin
+    modules:
+      - dicts/songyan_chars.dict.yaml
+      - dicts/songyan_words.dict.yaml
+      - dicts/songyan_phrases.dict.yaml
+    optionalModules:
+      - id: yue
+        file: dicts/songyan_yue.dict.yaml
+        note: 预留可开关粤语扩展分表槽位（未来启用）
+  - name: songyan_en
+    file: songyan_en.dict.yaml
+    modules:
+      - dicts/songyan_en.dict.yaml
+    note: 净室轻量中英混输词表

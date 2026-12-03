@@ -1,0 +1,33 @@
+# Rime dependency schema — Songyan English Mixed-Input Table (GPL-3.0-only)
+# encoding: utf-8
+# Compiled automatically as a dependency of Songyan pinyin/double-pinyin schemas
+# so librime builds `build/songyan_en.table.bin`. Not listed in `default.yaml`.
+
+schema:
+  schema_id: songyan_en
+  name: 松烟英文混输词库
+  version: "1.0.0"
+  author:
+    - Songyan Contributors
+  description: |
+    松烟拼音中英混输辅助词表依赖方案。
+
+engine:
+  processors:
+    - speller
+    - selector
+    - express_editor
+  segmentors:
+    - abc_segmentor
+    - fallback_segmentor
+  translators:
+    - table_translator
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+
+translator:
+  dictionary: songyan_en
+  enable_user_dict: false
+  enable_sentence: false
+  enable_completion: true

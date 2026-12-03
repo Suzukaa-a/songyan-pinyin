@@ -1,0 +1,11 @@
+.local/
+.scratch/
+dist/
+.env
+*.env
+__pycache__/
+*.pyc
+*.pyo
+*.bin
+*.userdb/
+.DS_Store

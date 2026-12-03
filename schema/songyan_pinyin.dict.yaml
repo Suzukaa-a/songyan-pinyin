@@ -1,0 +1,17 @@
+# Rime dictionary
+# encoding: utf-8
+# Clean-room Songyan Pinyin master dictionary (GPL-3.0-only).
+# Modular layout: splits characters, words/entities, and 5-6 char phrases
+# into separate tables under dicts/ for fast maintenance and optional expansion.
+---
+name: songyan_pinyin
+version: "2026-12-03"
+sort: by_weight
+use_preset_vocabulary: false
+import_tables:
+  - dicts/songyan_chars
+  - dicts/songyan_words
+  - dicts/songyan_phrases
+  # Optional future Cantonese (Option 2) expansion table slot:
+  # - dicts/songyan_yue
+...

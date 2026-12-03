@@ -1,0 +1,165 @@
+{
+  "schema_version": 2,
+  "policy": "All static sources and corpus datasets consumed by builder/ MUST be registered here with URL, version/commit, SHA-256 (for local artifacts), and audited permissive license. Third-party Rime dictionaries and external wordlists are strictly prohibited from builder/.",
+  "local_artifacts": [
+    {
+      "id": "unihan",
+      "file": "Unihan.zip",
+      "url": "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+      "version": "Unicode 18.0.0 (Unihan_Readings.txt dated 2026-07-31)",
+      "sha256": "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e",
+      "license": "Unicode-3.0",
+      "license_status": "verified_permissive",
+      "fields_used": [
+        "kTGHZ2013",
+        "kXHC1983",
+        "kMandarin",
+        "kHanyuPinlu",
+        "kSimplifiedVariant",
+        "kCantonese (reserved)"
+      ]
+    },
+    {
+      "id": "unihan_kMandarin_8105",
+      "file": "kMandarin_8105.txt",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/kMandarin_8105.txt",
+      "version": "master",
+      "sha256": "3538219db8ef4809e8de51c82655aedabacbc54f92acbe6a0e6925156f845f76",
+      "license": "MIT",
+      "license_status": "verified_permissive",
+      "notes": "mozillazg/pinyin-data Unihan-based extract; superseded by Unihan.zip for primary readings"
+    },
+    {
+      "id": "unihan_kHanyuPinyin",
+      "file": "kHanyuPinyin.txt",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/kHanyuPinyin.txt",
+      "version": "master",
+      "sha256": "edb91d53e81b158242ecc2ea779c70a4ae9391054300eafe7fa60d18ad237504",
+      "license": "Unicode-3.0 + MIT",
+      "license_status": "verified_permissive"
+    },
+    {
+      "id": "thuocl",
+      "file": "thuocl.zip",
+      "url": "https://codeload.github.com/thunlp/THUOCL/zip/refs/heads/master",
+      "version": "master",
+      "sha256": "533eba7b347d025cd08e3fcaac7172548e16e5c90439da5d2f1f4fe444ddfcfc",
+      "license": "MIT",
+      "license_status": "verified_permissive"
+    }
+  ],
+  "auditor_models": [
+    {
+      "id": "qwen35_35b_a3b_fp8",
+      "repo": "Qwen/Qwen3.5-35B-A3B-FP8",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B-FP8",
+      "version": "9d1823d2dee688a6b25e77009dc727688c44936e",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "role": "Gate 1/1b/2/4 score-mode reading & quality auditor (no raw model text copied)"
+    }
+  ],
+  "mined_snapshots": [
+    {
+      "id": "optA_13b_em350m",
+      "file": "optA_13b_em350m.json.gz",
+      "sha256": "dcc1cadefb877151c99c6b0f174e557e631ae46d080de9680da15b75ac612596",
+      "total_cjk_chars": 1233275808,
+      "strict_permissive": true
+    }
+  ],
+  "corpora": [
+    {
+      "id": "fineweb2",
+      "repo": "HuggingFaceFW/fineweb-2",
+      "config": "cmn_Hani",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "version": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+      "license": "ODC-By-1.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 300000010
+    },
+    {
+      "id": "lccc",
+      "repo": "thu-coai/lccc",
+      "config": "base",
+      "url": "https://huggingface.co/datasets/thu-coai/lccc",
+      "version": "9022ba27075f75c2f59d57d7fa5f42e8d1151aec",
+      "license": "MIT",
+      "license_status": "verified_permissive",
+      "v3_chars": 186819490
+    },
+    {
+      "id": "zhihu_qa",
+      "repo": "KrisTHL181/zhihu-qa",
+      "url": "https://huggingface.co/datasets/KrisTHL181/zhihu-qa",
+      "version": "0b617c7fb65b2e56a0eb082d50506596bf07d0ff",
+      "license": "ODC-By-1.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 180000010
+    },
+    {
+      "id": "cwt2_dlg",
+      "repo": "CASIA-LM/ChineseWebText2.0",
+      "url": "https://huggingface.co/datasets/CASIA-LM/ChineseWebText2.0",
+      "version": "9b647306646e5ddd85cc239870fc39bfb60e9531",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 60000012
+    },
+    {
+      "id": "wenet",
+      "repo": "TaurenMountain/WenetSpeech-Formal",
+      "url": "https://huggingface.co/datasets/TaurenMountain/WenetSpeech-Formal",
+      "version": "4895e1b4bab4937c0ef5b5ca42dc0fbbd0437e71",
+      "license": "CC-BY-4.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 11119647
+    },
+    {
+      "id": "wildchat",
+      "repo": "allenai/WildChat-1M",
+      "url": "https://huggingface.co/datasets/allenai/WildChat-1M",
+      "version": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+      "license": "ODC-By-1.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 10674061
+    },
+    {
+      "id": "dianping",
+      "repo": "zm-hf/dianping-classification",
+      "url": "https://huggingface.co/datasets/zm-hf/dianping-classification",
+      "version": "58aabc16679773b99678d4b1c749b74f4912d8e1",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 5052821
+    },
+    {
+      "id": "kdconv",
+      "repo": "thu-coai/kdconv",
+      "url": "https://huggingface.co/datasets/thu-coai/kdconv",
+      "version": "460c94a39c1498241b3c7e94a22be25e1489601e",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 1021388
+    },
+    {
+      "id": "xhs_chasm",
+      "repo": "Jingyi77/CHASM-Covert_Advertisement_on_RedNote",
+      "url": "https://huggingface.co/datasets/Jingyi77/CHASM-Covert_Advertisement_on_RedNote",
+      "version": "0870ac138676e53a55be8aa08cb6e7fb9e70173b",
+      "license": "MIT",
+      "license_status": "verified_permissive",
+      "v3_chars": 912752
+    },
+    {
+      "id": "bilibili",
+      "repo": "wencan2024/bilibili-masterpieces",
+      "url": "https://huggingface.co/datasets/wencan2024/bilibili-masterpieces",
+      "version": "b852a10364a498bdedba78efb4e44cf013b8310c",
+      "license": "CC0-1.0",
+      "license_status": "verified_permissive",
+      "v3_chars": 786508
+    }
+  ]
+}

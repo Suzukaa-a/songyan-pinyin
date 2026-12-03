@@ -1,0 +1,136 @@
+# Songyan Pinyin Shared Schema Base (GPL-3.0-only)
+# encoding: utf-8
+# Included by all 4 Songyan input method schemas so switches, engine pipeline,
+# OpenCC script/emoji filters, English mixed input, Lua quick triggers,
+# punctuation, and Songyan grammar/LM defaults stay 100% consistent.
+
+switches:
+  - name: ascii_mode
+    states: [ 中, 英 ]
+  - options: [ simplification, zht, zh_tw, zh_hk ]
+    states: [ 简体, 繁體, 臺灣, 香港 ]
+    reset:
+      __include: songyan_app_settings:/script_reset
+  - name: full_shape
+    states: [ 半角, 全角 ]
+    reset:
+      __include: songyan_app_settings:/full_shape_reset
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+    reset:
+      __include: songyan_app_settings:/ascii_punct_reset
+  - name: emoji
+    states: [ 😶, 😄 ]
+    reset:
+      __include: songyan_app_settings:/emoji_reset
+
+engine_pinyin:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+    - table_translator@songyan_en
+    - lua_translator@*songyan_date
+  filters:
+    - simplifier@zht
+    - simplifier@zh_tw
+    - simplifier@zh_hk
+    - simplifier@emoji
+    - uniquifier
+
+translator_base:
+  dictionary: songyan_pinyin
+  user_dict: songyan_pinyin
+  db_class: userdb
+  enable_user_dict: true
+  enable_sentence: true
+  enable_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  max_phrase_length: 8
+  initial_quality: 1.2
+  max_homophones:
+    __include: songyan_app_settings:/songyan_grammar/max_homophones
+  preedit_format:
+    - xform/([nl])v/$1ü/
+    - xform/([nl])ue/$1üe/
+    - xform/([jqxy])v/$1u/
+
+songyan_en:
+  dictionary: songyan_en
+  tag:
+    __include: songyan_app_settings:/en_tag
+  enable_user_dict: false
+  enable_sentence: false
+  enable_completion: true
+  initial_quality:
+    __include: songyan_app_settings:/en_initial_quality
+
+songyan_date:
+  enabled:
+    __include: songyan_app_settings:/date_enabled
+
+zht:
+  option_name: zht
+  opencc_config: s2t.json
+
+zh_tw:
+  option_name: zh_tw
+  opencc_config:
+    __include: songyan_app_settings:/zh_tw_opencc_config
+
+zh_hk:
+  option_name: zh_hk
+  opencc_config: s2hk.json
+
+emoji:
+  option_name: emoji
+  opencc_config: songyan_emoji.json
+  tips: none
+
+punctuator:
+  full_shape:
+    __include: songyan_symbols:/full_shape
+  half_shape:
+    __include: songyan_app_settings:/punct_half_shape
+  symbols:
+    __include: songyan_symbols:/symbols
+
+recognizer:
+  patterns:
+    email: "^[A-Za-z][-_.0-9A-Za-z]*@.*$"
+    uppercase: "[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(www[.]|https?:|ftp[.:]|mailto:|file:).*$|^[a-z]+[.].+$"
+    punct: "^/([0-9]+|[a-zA-Z]+)$"
+    songyan_rmb: "^rmb[0-9]+(\\.[0-9]{1,2})?$"
+
+key_binder:
+  bindings:
+    - { when: paging, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }
+    - { when: paging, accept: comma, send: Page_Up }
+    - { when: has_menu, accept: period, send: Page_Down }
+    - { when: composing, accept: Shift+Tab, send: Shift+Left }
+    - { when: composing, accept: Tab, send: Shift+Right }
+    - { when: always, accept: Control+Shift+4, toggle: zht }
+    - { when: always, accept: Control+Shift+dollar, toggle: zht }
+
+songyan_grammar:
+  __include: songyan_app_settings:/songyan_grammar
+
+songyan_lm:
+  __include: songyan_app_settings:/songyan_lm

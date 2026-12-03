@@ -1,0 +1,66 @@
+# Songyan Pinyin App-Managed Settings — Schema Settings Contract v1 (GPL-3.0-only)
+# encoding: utf-8
+#
+# Ownership & Coexistence Contract:
+# - Songyan Android / iOS Settings UI writes ONLY to `<user_data_dir>/songyan_app_settings.yaml`.
+# - User hand-written `<schema_id>.custom.yaml` is NEVER modified or overwritten by the App UI.
+# - librime resolves `<user_data_dir>/songyan_app_settings.yaml` before the package default during
+#   schema compilation, and THEN applies `<schema_id>.custom.yaml` on top so user overrides always win.
+
+schema_settings_version: 1
+
+# 1. Script conversion default (switches radio group):
+#    0 = 简体 (simplification), 1 = 繁體 (zht / s2t), 2 = 臺灣 (zh_tw / s2tw), 3 = 香港 (zh_hk / s2hk)
+script_reset: 0
+zh_tw_opencc_config: s2tw.json
+
+# 2. Punctuation & shape defaults:
+#    full_shape_reset:  0 = 半角, 1 = 全角
+#    ascii_punct_reset: 0 = 中文标点 (。，), 1 = 英文标点 (.,)
+#    punct_half_shape:  songyan_symbols:/half_shape_paired   (default: “” / ‘’ / （） / 【】)
+#                       songyan_symbols:/half_shape_corner   (「」 / 『』)
+#                       songyan_symbols:/half_shape_standard (menu selection)
+full_shape_reset: 0
+ascii_punct_reset: 0
+punct_half_shape:
+  __include: songyan_symbols:/half_shape_paired
+
+# 3. Emoji OpenCC filter default:
+#    0 = off (zero hot-path overhead), 1 = on
+emoji_reset: 0
+
+# 4. English mixed input (`table_translator@songyan_en`):
+#    en_tag: "abc" to enable, "songyan_en_disabled" to disable in O(1) without touching engine/translators.
+en_tag: abc
+en_initial_quality: -0.5
+
+# 5. Date / time / week / timestamp / RMB quick triggers (`lua_translator@*songyan_date`):
+date_enabled: true
+
+# 6. Fuzzy pinyin algebra (injected BEFORE full-pinyin / double-pinyin algebra):
+#    Add any subset of the 11 presets from songyan_algebra.yaml under `__patch`:
+#      - songyan_algebra:/patch_fuzzy_zh_z
+#      - songyan_algebra:/patch_fuzzy_ch_c
+#      - songyan_algebra:/patch_fuzzy_sh_s
+#      - songyan_algebra:/patch_fuzzy_n_l
+#      - songyan_algebra:/patch_fuzzy_r_l
+#      - songyan_algebra:/patch_fuzzy_f_h
+#      - songyan_algebra:/patch_fuzzy_an_ang
+#      - songyan_algebra:/patch_fuzzy_en_eng
+#      - songyan_algebra:/patch_fuzzy_in_ing
+#      - songyan_algebra:/patch_fuzzy_ian_iang
+#      - songyan_algebra:/patch_fuzzy_uan_uang
+fuzzy_algebra:
+  __include: songyan_algebra:/fuzzy_empty
+  __patch: []
+
+# 7. Songyan-calibrated engine defaults:
+#    (Note: translator/max_sentences is intentionally left unset here so librime uses 1 without .sylm,
+#     and Songyan EngineFeatures automatically injects 5 when .sylm is active.)
+songyan_grammar:
+  edge_penalty: -8.0
+  no_model_edge_penalty: -5.0
+  max_homophones: 8
+
+songyan_lm:
+  sentence_prior_weight: 0.25

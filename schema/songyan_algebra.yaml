@@ -1,0 +1,189 @@
+# Songyan Pinyin Spelling Algebra Presets (GPL-3.0-only)
+# encoding: utf-8
+#
+# All fuzzy presets run on canonical full-pinyin syllables BEFORE any full-pinyin
+# or double-pinyin transform, so every fuzzy pair works identically across all
+# 4 Songyan input methods (and their CompactSchemaAdapter 9/14/18-key companions).
+
+fuzzy_empty: []
+
+# ------------------------------------------------------------------------------
+# 11 Independent Fuzzy Pinyin Presets (using librime native `fuzz/` calculus)
+# ------------------------------------------------------------------------------
+patch_fuzzy_zh_z:
+  __append:
+    - fuzz/^zh/z/
+    - fuzz/^z(?!h)/zh/
+
+patch_fuzzy_ch_c:
+  __append:
+    - fuzz/^ch/c/
+    - fuzz/^c(?!h)/ch/
+
+patch_fuzzy_sh_s:
+  __append:
+    - fuzz/^sh/s/
+    - fuzz/^s(?!h)/sh/
+
+patch_fuzzy_n_l:
+  __append:
+    - fuzz/^n/l/
+    - fuzz/^l/n/
+
+patch_fuzzy_r_l:
+  __append:
+    - fuzz/^r/l/
+    - fuzz/^l/r/
+
+patch_fuzzy_f_h:
+  __append:
+    - fuzz/^f/h/
+    - fuzz/^h/f/
+
+# Scoped strictly to plain -an/-ang (excludes -ian/-iang and -uan/-uang so those
+# remain independently toggleable).
+patch_fuzzy_an_ang:
+  __append:
+    - fuzz/^([bpmfdtnlgkhzcsrwy]?h?)an$/$1ang/
+    - fuzz/^([bpmfdtnlgkhzcsrwy]?h?)ang$/$1an/
+
+patch_fuzzy_en_eng:
+  __append:
+    - fuzz/en$/eng/
+    - fuzz/eng$/en/
+
+patch_fuzzy_in_ing:
+  __append:
+    - fuzz/in$/ing/
+    - fuzz/ing$/in/
+
+patch_fuzzy_ian_iang:
+  __append:
+    - fuzz/ian$/iang/
+    - fuzz/iang$/ian/
+
+patch_fuzzy_uan_uang:
+  __append:
+    - fuzz/uan$/uang/
+    - fuzz/uang$/uan/
+
+# ------------------------------------------------------------------------------
+# 1. Full Pinyin (songyan_pinyin)
+# ------------------------------------------------------------------------------
+patch_quanpin_base:
+  __append:
+    - erase/^xx$/
+    - derive/^([nl])ve$/$1ue/
+    - derive/^([jqxy])u/$1v/
+    - abbrev/^([a-z]).+$/$1/
+    - abbrev/^([zcs]h).+$/$1/
+
+# ------------------------------------------------------------------------------
+# 2. Xiaohe Double Pinyin — 小鹤双拼 (songyan_flypy)
+#    zh=v, ch=i, sh=u; zero-initial: 1-letter doubles, 2-letter kept, 3-letter first+final
+# ------------------------------------------------------------------------------
+patch_flypy_base:
+  __append:
+    - erase/^xx$/
+    - derive/^([jqxy])u$/$1v/
+    - xform/^([aoe])(ng)?$/$1$1$2/
+    - xform/iu$/Q/
+    - xform/(.)ei$/$1W/
+    - xform/uan$/R/
+    - xform/[uv]e$/T/
+    - xform/un$/Y/
+    - xform/^sh/U/
+    - xform/^ch/I/
+    - xform/^zh/V/
+    - xform/uo$/O/
+    - xform/ie$/P/
+    - xform/i?ong$/S/
+    - xform/ing$|uai$/K/
+    - xform/(.)ai$/$1D/
+    - xform/(.)en$/$1F/
+    - xform/(.)eng$/$1G/
+    - xform/[iu]ang$/L/
+    - xform/(.)ang$/$1H/
+    - xform/ian$/M/
+    - xform/(.)an$/$1J/
+    - xform/(.)ou$/$1Z/
+    - xform/[iu]a$/X/
+    - xform/iao$/N/
+    - xform/(.)ao$/$1C/
+    - xform/ui$/V/
+    - xform/in$/B/
+    - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/
+
+# ------------------------------------------------------------------------------
+# 3. Ziranma Double Pinyin — 自然码双拼 (songyan_double_pinyin)
+#    zh=v, ch=i, sh=u; zero-initial: aa/ee/oo, 2-letter kept, ang->ah, eng->eg
+# ------------------------------------------------------------------------------
+patch_double_pinyin_base:
+  __append:
+    - erase/^xx$/
+    - derive/^([jqxy])u$/$1v/
+    - xform/^([aoe])(ng)?$/$1$1$2/
+    - xform/iu$/Q/
+    - xform/[iu]a$/W/
+    - xform/[uv]an$/R/
+    - xform/[uv]e$/T/
+    - xform/ing$|uai$/Y/
+    - xform/^sh/U/
+    - xform/^ch/I/
+    - xform/^zh/V/
+    - xform/uo$/O/
+    - xform/[uv]n$/P/
+    - xform/i?ong$/S/
+    - xform/[iu]ang$/D/
+    - xform/(.)en$/$1F/
+    - xform/(.)eng$/$1G/
+    - xform/(.)ang$/$1H/
+    - xform/(.)an$/$1J/
+    - xform/(.)ao$/$1K/
+    - xform/(.)ai$/$1L/
+    - xform/(.)ei$/$1Z/
+    - xform/ie$/X/
+    - xform/iao$/C/
+    - xform/ui$/V/
+    - xform/(.)ou$/$1B/
+    - xform/in$/N/
+    - xform/ian$/M/
+    - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/
+
+# ------------------------------------------------------------------------------
+# 4. Microsoft Double Pinyin — 微软双拼 (songyan_mspy)
+#    zh=v, ch=i, sh=u; zero-initial=o; ing=;; v=y; ue=t; ve=v (with t derive)
+# ------------------------------------------------------------------------------
+patch_mspy_base:
+  __append:
+    - erase/^xx$/
+    - xform/^([aoe].*)$/O$1/
+    - xform/iu$/Q/
+    - xform/[iu]a$/W/
+    - xform/er$|uan$/R/
+    - xform/ue$/T/
+    - derive/ve$/T/
+    - xform/ve$/V/
+    - xform/uai$|v$/Y/
+    - xform/^sh/U/
+    - xform/^ch/I/
+    - xform/^zh/V/
+    - xform/uo$/O/
+    - xform/un$/P/
+    - xform/i?ong$/S/
+    - xform/[iu]ang$/D/
+    - xform/(.)en$/$1F/
+    - xform/(.)eng$/$1G/
+    - xform/(.)ang$/$1H/
+    - xform/(.)an$/$1J/
+    - xform/(.)ao$/$1K/
+    - xform/(.)ai$/$1L/
+    - xform/ing$/;/
+    - xform/(.)ei$/$1Z/
+    - xform/ie$/X/
+    - xform/iao$/C/
+    - xform/ui$/V/
+    - xform/(.)ou$/$1B/
+    - xform/in$/N/
+    - xform/ian$/M/
+    - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/

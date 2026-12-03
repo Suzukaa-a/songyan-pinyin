@@ -1,0 +1,12 @@
+# Rime dictionary
+# encoding: utf-8
+# Root entry table for Songyan clean-room English mixed-input dictionary (GPL-3.0-only).
+# Imports dicts/songyan_en so librime builds `build/songyan_en.table.bin` at build root.
+---
+name: songyan_en
+version: "2026-12-03"
+sort: by_weight
+use_preset_vocabulary: false
+import_tables:
+  - dicts/songyan_en
+...

@@ -1,0 +1,68 @@
+# Rime schema — Songyan Microsoft Double Pinyin / 微软双拼 (GPL-3.0-only)
+# encoding: utf-8
+
+schema:
+  schema_id: songyan_mspy
+  name: 松烟双拼·微软
+  version: "1.0.0"
+  author:
+    - Songyan Contributors
+  description: |
+    松烟净室现代简体拼音方案（微软双拼），与松烟全拼共享词库与用户学习词典。
+  dependencies:
+    - songyan_en
+
+switches:
+  __include: songyan_base:/switches
+
+engine:
+  __include: songyan_base:/engine_pinyin
+
+speller:
+  alphabet: "zyxwvutsrqponmlkjihgfedcba;"
+  delimiter: " '"
+  algebra:
+    __include: songyan_app_settings:/fuzzy_algebra
+    __patch:
+      - songyan_algebra:/patch_mspy_base
+
+translator:
+  __include: songyan_base:/translator_base
+  prism: songyan_mspy
+  preedit_format: []
+
+songyan_en:
+  __include: songyan_base:/songyan_en
+
+songyan_date:
+  __include: songyan_base:/songyan_date
+
+zht:
+  __include: songyan_base:/zht
+
+zh_tw:
+  __include: songyan_base:/zh_tw
+
+zh_hk:
+  __include: songyan_base:/zh_hk
+
+emoji:
+  __include: songyan_base:/emoji
+
+punctuator:
+  __include: songyan_base:/punctuator
+
+recognizer:
+  __include: songyan_base:/recognizer
+
+key_binder:
+  __include: songyan_base:/key_binder
+
+songyan_grammar:
+  __include: songyan_base:/songyan_grammar
+
+songyan_lm:
+  __include: songyan_base:/songyan_lm
+
+keyboard_adapter_source: canonical_pinyin
+

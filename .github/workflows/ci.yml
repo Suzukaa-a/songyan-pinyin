@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-test:
+    name: Hygiene & Real-librime Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install librime, librime-lua, OpenCC, and PyYAML
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            librime-dev \
+            librime-bin \
+            librime-plugin-lua \
+            opencc \
+            python3-yaml
+
+      - name: Verify license, privacy hygiene, and YAML/Python syntax
+        run: |
+          python3 - <<'EOF'
+          import json
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import yaml
+
+          root = pathlib.Path(".")
+
+          # 1. Verify LICENSE is full GNU GPLv3 (GPL-3.0-only)
+          lic = (root / "LICENSE").read_text(encoding="utf-8")
+          assert "GNU GENERAL PUBLIC LICENSE" in lic, "LICENSE missing GPLv3 header"
+          assert "Version 3, 29 June 2007" in lic, "LICENSE missing GPLv3 version line"
+          assert "GPL-3.0-only" in lic, "LICENSE missing GPL-3.0-only declaration"
+
+          # 2. Verify DATA_SOURCES.lock is valid JSON and free of .local/ paths
+          lock_txt = (root / "DATA_SOURCES.lock").read_text(encoding="utf-8")
+          lock = json.loads(lock_txt)
+          assert lock.get("schema_version") == 2, "Unexpected DATA_SOURCES.lock schema_version"
+          assert ".local/" not in lock_txt, "DATA_SOURCES.lock must not reference .local/"
+
+          # 3. Verify NOTICE is free of .local/ paths
+          notice_txt = (root / "NOTICE").read_text(encoding="utf-8")
+          assert ".local/" not in notice_txt, "NOTICE must not reference .local/"
+
+          # 4. Verify zero hardcoded personal local paths across tracked files
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          bad_paths = []
+          rx_local = re.compile(r'(/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)')
+          for f in tracked:
+              if f == ".github/workflows/ci.yml":
+                  continue
+              p = root / f
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              for idx, line in enumerate(txt.splitlines(), 1):
+                  if rx_local.search(line):
+                      bad_paths.append(f"{f}:{idx}: {line.strip()[:120]}")
+          assert not bad_paths, "Hardcoded local home paths found:\n" + "\n".join(bad_paths)
+
+          # 5. Parse all schema YAML files (skipping Rime dict TSV bodies after `...`)
+          for yp in sorted((root / "schema").rglob("*.yaml")):
+              raw = yp.read_text(encoding="utf-8")
+              if yp.name.endswith(".dict.yaml"):
+                  docs = list(yaml.safe_load_all(raw.split("\n...\n", 1)[0]))
+                  assert any(isinstance(d, dict) and "name" in d for d in docs), f"Invalid dict header: {yp}"
+              else:
+                  parsed = yaml.safe_load(raw)
+                  assert isinstance(parsed, dict), f"Expected YAML mapping in {yp}"
+
+          print(f"[hygiene] Checked {len(tracked)} tracked files, LICENSE, DATA_SOURCES.lock, NOTICE, and schema YAML: OK")
+          EOF
+          python3 -m py_compile builder/*.py tests/*.py
+
+      - name: Run real-librime schema test suite (--fast)
+        run: python3 tests/test_schema_librime.py --fast

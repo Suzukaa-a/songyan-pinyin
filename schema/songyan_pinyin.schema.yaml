@@ -1,0 +1,67 @@
+# Rime schema — Songyan Full Pinyin (GPL-3.0-only)
+# encoding: utf-8
+
+schema:
+  schema_id: songyan_pinyin
+  name: 松烟拼音
+  version: "1.0.0"
+  author:
+    - Songyan Contributors
+  description: |
+    松烟净室现代简体拼音方案（全拼）。支持模糊音、简繁转换、中英混输、Emoji、标点符号与日期快捷输入。
+  dependencies:
+    - songyan_en
+
+switches:
+  __include: songyan_base:/switches
+
+engine:
+  __include: songyan_base:/engine_pinyin
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    __include: songyan_app_settings:/fuzzy_algebra
+    __patch:
+      - songyan_algebra:/patch_quanpin_base
+
+translator:
+  __include: songyan_base:/translator_base
+  prism: songyan_pinyin
+
+songyan_en:
+  __include: songyan_base:/songyan_en
+
+songyan_date:
+  __include: songyan_base:/songyan_date
+
+zht:
+  __include: songyan_base:/zht
+
+zh_tw:
+  __include: songyan_base:/zh_tw
+
+zh_hk:
+  __include: songyan_base:/zh_hk
+
+emoji:
+  __include: songyan_base:/emoji
+
+punctuator:
+  __include: songyan_base:/punctuator
+
+recognizer:
+  __include: songyan_base:/recognizer
+
+key_binder:
+  __include: songyan_base:/key_binder
+
+songyan_grammar:
+  __include: songyan_base:/songyan_grammar
+
+songyan_lm:
+  __include: songyan_base:/songyan_lm
+
+keyboard_adapter_source: canonical_pinyin
+
