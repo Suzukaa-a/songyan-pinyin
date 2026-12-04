@@ -1223,6 +1223,9 @@ def worker_verify_unzipped_release(payload: dict) -> dict:
     sid = r.create_session("songyan_pinyin")
     c_nh, _, _ = r.candidates_for_keys(sid, "nihao")
     c_zg, _, _ = r.candidates_for_keys(sid, "zhongguo")
+    c_sd, _, _ = r.candidates_for_keys(sid, "shide")
+    if len(list((pkg / "dicts/songyan_base.dict.yaml").read_text(encoding="utf-8").splitlines())) > 10_000:
+        assert c_sd and c_sd[0] == "是的", f"Unzipped release 'shide' expected '是的' #1, got {c_sd[:5]}"
     # Mixed-input regression with enable_correction: true (Songyan Android/iOS default)
     for en_seq, en_exp in [
         ("android", "Android"),
