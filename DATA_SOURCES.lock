@@ -46,6 +46,16 @@
       "sha256": "533eba7b347d025cd08e3fcaac7172548e16e5c90439da5d2f1f4fe444ddfcfc",
       "license": "MIT",
       "license_status": "verified_permissive"
+    },
+    {
+      "id": "aosp_latinime_en",
+      "file": "aosp_en_wordlist.combined.gz",
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/en_wordlist.combined.gz",
+      "version": "AOSP LatinIME en_wordlist version 54 (date=1414726273)",
+      "sha256": "07682388185c285d307e341d1733331af8699f735b4137e9f22571017fab69d2",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "notes": "Google Android Open Source Project (AOSP) LatinIME English keyboard wordlist used to build schema/dicts/songyan_en.dict.yaml"
     }
   ],
   "auditor_models": [

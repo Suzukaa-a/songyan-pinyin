@@ -19,32 +19,37 @@ Static Lexicon & Character Metadata Sources
 3. General Standard Chinese Characters Table (通用规范汉字表, 国发〔2013〕23号)
    Official standard character list (8,105 characters).
 
+4. Android Open Source Project (AOSP) LatinIME English Wordlist
+   Copyright (c) 2008, The Android Open Source Project
+   Source: platform/packages/inputmethods/LatinIME/dictionaries/en_wordlist.combined.gz
+   License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
 Statistical Reading Auditor
 ---------------------------
-4. Qwen/Qwen3.5-35B-A3B-FP8 (used strictly for closed-set pronunciation/quality scoring)
+5. Qwen/Qwen3.5-35B-A3B-FP8 (used strictly for closed-set pronunciation/quality scoring)
    License: Apache License 2.0 (https://huggingface.co/Qwen/Qwen3.5-35B-A3B-FP8)
 
 Verified Permissive Text Corpora (Word/N-gram Statistical Extraction Only)
 -------------------------------------------------------------------------
-5. HuggingFaceFW/fineweb-2 (cmn_Hani) — ODC-By-1.0
+6. HuggingFaceFW/fineweb-2 (cmn_Hani) — ODC-By-1.0
    https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
-6. thu-coai/lccc (Large-scale Cleaned Chinese Conversation) — MIT
+7. thu-coai/lccc (Large-scale Cleaned Chinese Conversation) — MIT
    https://huggingface.co/datasets/thu-coai/lccc
-7. KrisTHL181/zhihu-qa — ODC-By-1.0
+8. KrisTHL181/zhihu-qa — ODC-By-1.0
    https://huggingface.co/datasets/KrisTHL181/zhihu-qa
-8. CASIA-LM/ChineseWebText2.0 — Apache-2.0
+9. CASIA-LM/ChineseWebText2.0 — Apache-2.0
    https://huggingface.co/datasets/CASIA-LM/ChineseWebText2.0
-9. TaurenMountain/WenetSpeech-Formal — CC-BY-4.0
-   https://huggingface.co/datasets/TaurenMountain/WenetSpeech-Formal
-10. allenai/WildChat-1M — ODC-By-1.0
+10. TaurenMountain/WenetSpeech-Formal — CC-BY-4.0
+    https://huggingface.co/datasets/TaurenMountain/WenetSpeech-Formal
+11. allenai/WildChat-1M — ODC-By-1.0
     https://huggingface.co/datasets/allenai/WildChat-1M
-11. zm-hf/dianping-classification — Apache-2.0
+12. zm-hf/dianping-classification — Apache-2.0
     https://huggingface.co/datasets/zm-hf/dianping-classification
-12. thu-coai/kdconv — Apache-2.0
+13. thu-coai/kdconv — Apache-2.0
     https://huggingface.co/datasets/thu-coai/kdconv
-13. Jingyi77/CHASM-Covert_Advertisement_on_RedNote — MIT
+14. Jingyi77/CHASM-Covert_Advertisement_on_RedNote — MIT
     https://huggingface.co/datasets/Jingyi77/CHASM-Covert_Advertisement_on_RedNote
-14. wencan2024/bilibili-masterpieces — CC0-1.0
+15. wencan2024/bilibili-masterpieces — CC0-1.0
     https://huggingface.co/datasets/wencan2024/bilibili-masterpieces
 
 Release Build Compliance

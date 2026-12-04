@@ -22,12 +22,17 @@ engine:
     - fallback_segmentor
   translators:
     - table_translator
+  filters:
+    - lua_filter@*songyan_en_rank
+    - uniquifier
 
 speller:
-  alphabet: zyxwvutsrqponmlkjihgfedcba
+  alphabet: "zyxwvutsrqponmlkjihgfedcba'"
+  delimiter: " "
 
 translator:
   dictionary: songyan_en
   enable_user_dict: false
   enable_sentence: false
   enable_completion: true
+  enable_encoder: false

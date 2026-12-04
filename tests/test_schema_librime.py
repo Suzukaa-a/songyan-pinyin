@@ -784,18 +784,50 @@ def worker_punct_symbols_en_lua(payload: dict) -> dict:
         ("hello", "hello"),
         ("python", "Python"),
         ("android", "Android"),
+        ("google", "Google"),
+        ("iphone", "iPhone"),
         ("github", "GitHub"),
         ("wifi", "WiFi"),
         ("json", "JSON"),
+        ("macos", "macOS"),
+        ("chatgpt", "ChatGPT"),
+        ("download", "download"),
+        ("settings", "settings"),
+        ("keyboard", "keyboard"),
     ]
     for seq, expected in en_pure_cases:
         cands, _, _ = r.candidates_for_keys(sid, seq)
         assert cands and cands[0] == expected, f"English '{seq}': expected {expected} #1, got {cands[:5]}"
 
-    # Chinese collision safety: `ai` -> 爱 #1 (AI still offered politely), `nihao` -> 你好 #1
+    # Chinese collision safety: exact Chinese pinyin syllables present in the dict MUST stay #1!
+    for seq in ("ai", "an", "he", "nihao", "zhongguo"):
+        c_zh, _, _ = r.candidates_for_keys(sid, seq)
+        assert c_zh and not c_zh[0].isascii(), (
+            f"Chinese collision safety failed on '{seq}': English hijacked #1 -> {c_zh[:5]}"
+        )
     c_ai, _, _ = r.candidates_for_keys(sid, "ai")
     assert c_ai and c_ai[0] == "爱", f"Chinese collision safety failed on 'ai': {c_ai[:5]}"
     assert "AI" in c_ai[:9], f"Expected AI in candidates for 'ai': {c_ai[:9]}"
+
+    # 4b. Standalone ABC English mode (`songyan_en` schema with lua_filter@*songyan_en_rank)
+    sid_en = r.create_session("songyan_en")
+    abc_cases = [
+        ("th", ["the", "this", "that"]),
+        ("andr", ["Android"]),
+        ("iph", ["iPhone"]),
+        ("git", ["Git", "GitHub"]),
+        ("wor", ["work"]),
+        ("sys", ["system"]),
+        ("dont", ["don't"]),
+        ("cant", ["can't"]),
+        ("tomor", ["tomorrow"]),
+        ("becau", ["because"]),
+    ]
+    for seq, expected_items in abc_cases:
+        c_abc, _, _ = r.candidates_for_keys(sid_en, seq)
+        for item in expected_items:
+            assert item in c_abc[:5], f"ABC English '{seq}' missing {item!r} in top-5: {c_abc[:5]}"
+    r.destroy_session(sid_en)
 
     # 5. Lua quick triggers: rq / date, sj / time, xq / week, ts / timestamp, rmb1234.56
     today_iso = datetime.date.today().strftime("%Y-%m-%d")
@@ -1033,6 +1065,7 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         "songyan_symbols.yaml",
         "songyan_app_settings.yaml",
         "lua/songyan_date.lua",
+        "lua/songyan_en_rank.lua",
         "opencc/songyan_emoji.json",
         "opencc/songyan_emoji.txt",
     ):
@@ -1047,10 +1080,11 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     for oc in re.findall(r"(?m)^\s*opencc_config:\s*(\S+\.json)\s*$", base_txt):
         assert oc in bundled_opencc or (pkg_dir / "opencc" / oc).is_file(), f"Missing OpenCC config: {oc}"
 
-    # Check LuaSandbox compliance (no forbidden calls in lua/songyan_date.lua)
-    lua_src = (pkg_dir / "lua/songyan_date.lua").read_text(encoding="utf-8")
-    for forbidden in ("io.open", "io.popen", "os.execute", "os.remove", "os.rename", "os.getenv", "os.exit", "loadlib", "dofile"):
-        assert forbidden not in lua_src, f"Sandbox-forbidden Lua call `{forbidden}` in songyan_date.lua"
+    # Check LuaSandbox compliance (no forbidden calls in lua/*.lua)
+    for lua_name in ("lua/songyan_date.lua", "lua/songyan_en_rank.lua"):
+        lua_src = (pkg_dir / lua_name).read_text(encoding="utf-8")
+        for forbidden in ("io.open", "io.popen", "os.execute", "os.remove", "os.rename", "os.getenv", "os.exit", "loadlib", "dofile"):
+            assert forbidden not in lua_src, f"Sandbox-forbidden Lua call `{forbidden}` in {lua_name}"
 
     # Check both base and extend tables enabled by default + commented Cantonese slot
     master_dict = (pkg_dir / "songyan_pinyin.dict.yaml").read_text(encoding="utf-8")
@@ -1064,13 +1098,43 @@ def worker_verify_unzipped_release(payload: dict) -> dict:
     """Verify default 4-schema deploy, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
-    s_def, u_def, l_def = _prep_dirs(base, pkg, "release_e2e_def")
+    s_def, u_def, l_def = _prep_dirs(
+        base,
+        pkg,
+        "release_e2e_def",
+        custom_files={
+            "songyan_pinyin.custom.yaml": (
+                "patch:\n"
+                "  translator/enable_correction: true\n"
+                "  translator/max_sentences: 5\n"
+            ),
+        },
+    )
     r = RealRime(s_def, u_def, l_def)
     r.deploy()
     sid = r.create_session("songyan_pinyin")
     c_nh, _, _ = r.candidates_for_keys(sid, "nihao")
     c_zg, _, _ = r.candidates_for_keys(sid, "zhongguo")
+    # Mixed-input regression with enable_correction: true (Songyan Android/iOS default)
+    for en_seq, en_exp in [
+        ("android", "Android"),
+        ("google", "Google"),
+        ("iphone", "iPhone"),
+        ("github", "GitHub"),
+        ("python", "Python"),
+        ("hello", "hello"),
+    ]:
+        c_en, _, _ = r.candidates_for_keys(sid, en_seq)
+        assert c_en and c_en[0] == en_exp, (
+            f"Unzipped release mixed English ({en_seq} with correction=true) failed: {c_en[:5]}"
+        )
     r.destroy_session(sid)
+    sid_en = r.create_session("songyan_en")
+    c_th, _, _ = r.candidates_for_keys(sid_en, "th")
+    c_andr, _, _ = r.candidates_for_keys(sid_en, "andr")
+    assert "the" in c_th[:3] and "this" in c_th[:3] and "that" in c_th[:3], f"ABC 'th' failed: {c_th[:5]}"
+    assert c_andr and c_andr[0] == "Android", f"ABC 'andr' failed: {c_andr[:5]}"
+    r.destroy_session(sid_en)
     sid_fly = r.create_session("songyan_flypy")
     c_fly, _, _ = r.candidates_for_keys(sid_fly, "nihc")
     r.destroy_session(sid_fly)

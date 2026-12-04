@@ -31,8 +31,10 @@ emoji_reset: 0
 
 # 4. English mixed input (`table_translator@songyan_en`):
 #    en_tag: "abc" to enable, "songyan_en_disabled" to disable in O(1) without touching engine/translators.
+#    en_initial_quality: 1.1 stays just below exact Chinese matches (1.2) while beating
+#    typo-corrected or fragmented Chinese sentences so words like `android`/`google`/`iphone` surface #1.
 en_tag: abc
-en_initial_quality: -0.5
+en_initial_quality: 1.1
 
 # 5. Date / time / week / timestamp / RMB quick triggers (`lua_translator@*songyan_date`):
 date_enabled: true

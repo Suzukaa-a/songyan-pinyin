@@ -79,6 +79,8 @@ songyan_en:
   enable_completion: true
   initial_quality:
     __include: songyan_app_settings:/en_initial_quality
+  comment_format:
+    - xform/.*//
 
 songyan_date:
   enabled:
