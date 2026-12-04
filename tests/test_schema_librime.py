@@ -1151,15 +1151,24 @@ def worker_cantonese_toggle(payload: dict) -> dict:
         ("wugai", "唔该"),
         ("dianjie", "点解"),
         ("maowenti", "冇问题"),
+        ("mouwenti", "冇问题"),
+        ("wodei", "我哋"),
+        ("qudei", "佢哋"),
         ("qudi", "佢哋"),
         ("qudie", "佢哋"),
+        ("wuhai", "唔係"),
+        ("haimi", "係咪"),
+        ("haidu", "喺度"),
         ("xidu", "喺度"),
         ("mieye", "乜嘢"),
         ("fanli", "返嚟"),
         ("liangnv", "靓女"),
         ("fenjiao", "瞓觉"),
         ("gaodian", "搞掂"),
+        ("wangong", "搵工"),
         ("wengong", "搵工"),
+        ("taixi", "睇戏"),
+        ("beiwo", "畀我"),
     ]:
         cands, _, _ = r_on.candidates_for_keys(sid_py, seq)
         assert cands and cands[0] == expected, f"Cantonese full-pinyin {seq!r} expected {expected!r}, got {cands[:5]}"
@@ -1178,12 +1187,16 @@ def worker_cantonese_toggle(payload: dict) -> dict:
         assert cands and cands[0] == expected, f"Cantonese HK-trad {seq!r} expected {expected!r}, got {cands[:5]}"
     r_on.destroy_session(sid_py)
 
-    # Flypy double pinyin works identically (`wugd` = wu gai -> 唔该, `dmjp` = dian jie -> 点解)
+    # Flypy double pinyin works identically (`wugd` = wu gai -> 唔该, `dmjp` = dian jie -> 点解, `wodw` = wo dei -> 我哋)
     sid_fly = r_on.create_session("songyan_flypy")
     c_fly_wg, _, _ = r_on.candidates_for_keys(sid_fly, "wugd")
     assert c_fly_wg and c_fly_wg[0] == "唔该", f"Cantonese Flypy 'wugd' expected '唔该', got {c_fly_wg[:5]}"
     c_fly_dj, _, _ = r_on.candidates_for_keys(sid_fly, "dmjp")
     assert c_fly_dj and c_fly_dj[0] == "点解", f"Cantonese Flypy 'dmjp' expected '点解', got {c_fly_dj[:5]}"
+    c_fly_wd, _, _ = r_on.candidates_for_keys(sid_fly, "wodw")
+    assert c_fly_wd and c_fly_wd[0] == "我哋", f"Cantonese Flypy 'wodw' expected '我哋', got {c_fly_wd[:5]}"
+    c_fly_dw, _, _ = r_on.candidates_for_keys(sid_fly, "dw")
+    assert "哋" in c_fly_dw[:5], f"Cantonese Flypy 'dw' (dei) missing '哋' in top-5: {c_fly_dw[:5]}"
     r_on.destroy_session(sid_fly)
     r_on.finalize()
     return {"cantonese_toggle_ok": True}

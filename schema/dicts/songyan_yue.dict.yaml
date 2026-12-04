@@ -11,29 +11,31 @@ use_preset_vocabulary: false
 ...
 
 唔该	wu gai	9500
-我哋	wo di	9500
-佢哋	qu di	9000
-冇问题	mao wen ti	9000
-唔係	wu xi	9000
+我哋	wo dei	9500
+佢哋	qu dei	9000
+冇问题	mou wen ti	9000
+唔係	wu hai	9000
 点解	dian jie	9000
 乜嘢	mie ye	8500
-你哋	ni di	8500
-係咪	xi mi	8500
-即係	ji xi	8500
+你哋	ni dei	8500
+係咪	hai mi	8500
+即係	ji hai	8500
 听日	ting ri	8500
 咁样	gan yang	8500
 唔好意思	wu hao yi si	8500
-喺度	xi du	8500
-就係	jiu xi	8500
+喺度	hai du	8500
+就係	jiu hai	8500
 屋企	wu qi	8500
 点样	dian yang	8500
-真係	zhen xi	8500
+真係	zhen hai	8500
 而家	er jia	8500
-都係	dou xi	8500
+都係	dou hai	8500
+我哋	wo di	8075
 我哋	wo die	8075
 呢个	ne ge	8000
+嘅	ge	8000
 搞掂	gao dian	8000
-有冇	you mao	8000
+有冇	you mou	8000
 返嚟	fan li	8000
 除咗	chu zuo	8000
 靓仔	liang zai	8000
@@ -42,17 +44,22 @@ use_preset_vocabulary: false
 倾偈	qing ji	7800
 琴日	qin ri	7800
 瞓觉	fen jiao	7800
+佢哋	qu di	7650
 佢哋	qu die	7650
+冇问题	mao wen ti	7650
+唔係	wu xi	7650
 一啲	yi di	7500
 为咗	wei zuo	7500
 亦都	yi dou	7500
 仲有	zhong you	7500
-冇事	mao shi	7500
+係	hai	7500
+冇事	mou shi	7500
 几多	ji duo	7500
 几时	ji shi	7500
 出嚟	chu li	7500
 呢啲	ne di	7500
 咁多	gan duo	7500
+哋	dei	7500
 唔会	wu hui	7500
 唔使	wu shi	7500
 唔使客气	wu shi ke qi	7500
@@ -66,86 +73,94 @@ use_preset_vocabulary: false
 好似	hao si	7500
 对唔住	dui wu zhu	7500
 屋企人	wu qi ren	7500
-搵到	wen dao	7500
-搵工	wen gong	7500
+搵到	wan dao	7500
+搵工	wan gong	7500
 点算	dian suan	7500
-睇下	di xia	7500
-睇戏	di xi	7500
+睇下	tai xia	7500
+睇戏	tai xi	7500
 老细	lao xi	7500
 边个	bian ge	7500
 过嚟	guo li	7500
 返工	fan gong	7500
+你哋	ni di	7225
 你哋	ni die	7225
+係咪	xi mi	7225
+即係	ji xi	7225
 咁样	han yang	7225
+喺度	xi du	7225
+就係	jiu xi	7225
+真係	zhen xi	7225
+都係	dou xi	7225
 仲未	zhong wei	7200
-係唔係	xi wu xi	7200
+係唔係	hai wu hai	7200
 去咗	qu zuo	7200
 寻日	xun ri	7200
 得闲	de xian	7200
-搵唔到	wen wu dao	7200
-搵钱	wen qian	7200
+搵唔到	wan wu dao	7200
+搵钱	wan qian	7200
 放工	fang gong	7200
-畀我	bi wo	7200
-睇到	di dao	7200
+畀我	bei wo	7200
+睇到	tai dao	7200
 行街	xing jie	7200
 返去	fan qu	7200
 返屋企	fan wu qi	7200
 食咗	shi zuo	7200
 食嘢	shi ye	7200
 买嘢	mai ye	7000
-係呀	xi ya	7000
-冇办法	mao ban fa	7000
-冇所谓	mao suo wei	7000
+係呀	hai ya	7000
+冇办法	mou ban fa	7000
+冇所谓	mou suo wei	7000
 出咗	chu zuo	7000
-只係	zhi xi	7000
+只係	zhi hai	7000
 呢度	ne du	7000
 唔可以	wu ke yi	7000
 唔同	wu tong	7000
 唔得闲	wu de xian	7000
 唔紧要	wu jin yao	7000
-喺边	xi bian	7000
-喺边度	xi bian du	7000
+喺边	hai bian	7000
+喺边度	hai bian du	7000
 嗰啲	ge di	7000
 打边炉	da bian lu	7000
-搵食	wen shi	7000
-有冇搞错	you mao gao cuo	7000
+搵食	wan shi	7000
+有冇搞错	you mou gao cuo	7000
 有啲	you di	7000
 犀利	xi li	7000
 琴晚	qin wan	7000
-畀钱	bi qian	7000
+畀钱	bei qian	7000
 谂下	shen xia	7000
 谂住	shen zhu	7000
 边度	bian du	7000
 食咗饭	shi zuo fan	7000
 买咗	mai zuo	6800
 今朝	jin zhao	6800
-仲係	zhong xi	6800
+仲係	zhong hai	6800
 做咗	zuo zuo	6800
-冇嘢	mao ye	6800
-冇错	mao cuo	6800
+冇嘢	mou ye	6800
+冇错	mou cuo	6800
 几好	ji hao	6800
 呢个	ni ge	6800
 唔得	wu de	6800
 唔记得	wu ji de	6800
-喺屋企	xi wu qi	6800
+喺屋企	hai wu qi	6800
 嚟咗	li zuo	6800
 多谢晒	duo xie shai	6800
 好嘢	hao ye	6800
 好彩	hao cai	6800
-好睇	hao di	6800
+好睇	hao tai	6800
 好耐	hao nai	6800
 好靓	hao liang	6800
 好食	hao shi	6800
-定係	ding xi	6800
+定係	ding hai	6800
 寻晚	xun wan	6800
 拍拖	pai tuo	6800
 搞唔掂	gao wu dian	6800
 早唞	zao tou	6800
 晏昼	yan zhou	6800
-畀你	bi ni	6800
-畀佢	bi qu	6800
-睇咗	di zuo	6800
-睇唔到	di wu dao	6800
+有冇	you mao	6800
+畀你	bei ni	6800
+畀佢	bei qu	6800
+睇咗	tai zuo	6800
+睇唔到	tai wu dao	6800
 瞓唔着	fen wu zhao	6800
 细佬	xi lao	6800
 细路仔	xi lu zai	6800
@@ -153,6 +168,7 @@ use_preset_vocabulary: false
 谂到	shen dao	6800
 谂法	shen fa	6800
 谂起	shen qi	6800
+返嚟	fan lai	6800
 返学	fan xue	6800
 食咗饭未	shi zuo fan wei	6800
 饮茶	yin cha	6800
@@ -162,23 +178,27 @@ use_preset_vocabulary: false
 一阵间	yi zhen jian	6500
 上嚟	shang li	6500
 云吞面	yun tun mian	6500
-亦都係	yi dou xi	6500
+亦都係	yi dou hai	6500
 仲要	zhong yao	6500
+佢	qu	6500
 做乜	zuo mie	6500
 入嚟	ru li	6500
-冇晒	mao shai	6500
-冇用	mao yong	6500
-冇钱	mao qian	6500
+冇	mou	6500
+冇晒	mou shai	6500
+冇用	mou yong	6500
+冇钱	mou qian	6500
 冻柠茶	dong ning cha	6500
 几耐	ji nai	6500
 出粮	chu liang	6500
-又係	you xi	6500
+又係	you hai	6500
 后生仔	hou sheng zai	6500
 听朝	ting zhao	6500
 吹水	chui shui	6500
 咁好	gan hao	6500
 咁快	gan kuai	6500
 咁耐	gan nai	6500
+咗	zuo	6500
+唔	wu	6500
 唔客气	wu ke qi	6500
 唔少	wu shao	6500
 唔怪得	wu guai de	6500
@@ -186,9 +206,10 @@ use_preset_vocabulary: false
 唔见咗	wu jian zuo	6500
 唔识	wu shi	6500
 啲嘢	di ye	6500
-喺香港	xi xiang gang	6500
+喺	hai	6500
+喺香港	hai xiang gang	6500
 嗰度	ge du	6500
-嘅	ge	6500
+嘢	ye	6500
 埋单	mai dan	6500
 大镬	da huo	6500
 好劲	hao jin	6500
@@ -203,9 +224,9 @@ use_preset_vocabulary: false
 执笠	zhi li	6500
 抵死	di si	6500
 搞错	gao cuo	6500
-搵人	wen ren	6500
-搵你	wen ni	6500
-搵我	wen wo	6500
+搵人	wan ren	6500
+搵你	wan ni	6500
+搵我	wan wo	6500
 是但	shi dan	6500
 是旦	shi dan	6500
 求其	qiu qi	6500
@@ -213,12 +234,12 @@ use_preset_vocabulary: false
 点知	dian zhi	6500
 煲剧	bao ju	6500
 煲汤	bao tang	6500
-畀人	bi ren	6500
-畀心机	bi xin ji	6500
-畀面	bi mian	6500
-睇书	di shu	6500
-睇医生	di yi sheng	6500
-睇唔起	di wu qi	6500
+畀人	bei ren	6500
+畀心机	bei xin ji	6500
+畀面	bei mian	6500
+睇书	tai shu	6500
+睇医生	tai yi sheng	6500
+睇唔起	tai wu qi	6500
 瞓醒	fen xing	6500
 细路	xi lu	6500
 菠萝油	bo luo you	6500
@@ -228,40 +249,56 @@ use_preset_vocabulary: false
 谂唔到	shen wu dao	6500
 饮嘢	yin ye	6500
 鬼佬	gui lao	6500
+冇事	mao shi	6375
+出嚟	chu lai	6375
 呢啲	ni di	6375
 咁多	han duo	6375
 啱啱	an an	6375
 啱啱	an yan	6375
 啱啱	yan an	6375
 嗰个	guo ge	6375
+嚟讲	lai jiang	6375
+搵到	wen dao	6375
+搵工	wen gong	6375
+睇下	di xia	6375
 睇下	ti xia	6375
+睇戏	di xi	6375
 睇戏	ti xi	6375
-俾我	bi wo	6200
-冇人	mao ren	6200
-冇关系	mao guan xi	6200
-冇得顶	mao de ding	6200
-冇时间	mao shi jian	6200
+过嚟	guo lai	6375
+俾我	bei wo	6200
+冇人	mou ren	6200
+冇关系	mou guan xi	6200
+冇得顶	mou de ding	6200
+冇时间	mou shi jian	6200
 后生女	hou sheng nv	6200
 唔钟意	wu zhong yi	6200
-嚟睇	li di	6200
+啲	di	6200
+嚟睇	li tai	6200
 好得意	hao de yi	6200
 巴闭	ba bi	6200
 带嚟	dai li	6200
 悭钱	qian qian	6200
 捱夜	ai ye	6200
 搞乜	gao mie	6200
-搵咗	wen zuo	6200
-搵日	wen ri	6200
+搵咗	wan zuo	6200
+搵日	wan ri	6200
 样衰	yang shuai	6200
 核突	he tu	6200
 湿碎	shi sui	6200
-睇电视	di dian shi	6200
+睇电视	tai dian shi	6200
 细妹	xi mei	6200
 老火汤	lao huo tang	6200
 衰仔	shuai zai	6200
 谂办法	shen ban fa	6200
 车仔面	che zai mian	6200
 醒目	xing mu	6200
+係唔係	hai wu xi	6120
+係唔係	xi wu hai	6120
+係唔係	xi wu xi	6120
+搵唔到	wen wu dao	6120
+搵钱	wen qian	6120
+畀我	bi wo	6120
+睇到	di dao	6120
 睇到	ti dao	6120
 一阵	yi zhen	6000
 乖仔	guai zai	6000
@@ -270,16 +307,17 @@ use_preset_vocabulary: false
 仲好	zhong hao	6000
 伙记	huo ji	6000
 使钱	shi qian	6000
-係咩	xi mie	6000
-係啦	xi la	6000
-係啰	xi luo	6000
-俾钱	bi qian	6000
+係	xi	6000
+係咩	hai mie	6000
+係啦	hai la	6000
+係啰	hai luo	6000
+俾钱	bei qian	6000
 入咗	ru zuo	6000
-冇可能	mao ke neng	6000
-冇理由	mao li you	6000
-冇眼睇	mao yan di	6000
+冇可能	mou ke neng	6000
+冇理由	mou li you	6000
+冇眼睇	mou yan tai	6000
 加人工	jia ren gong	6000
-原来係	yuan lai xi	6000
+原来係	yuan lai hai	6000
 后生	hou sheng	6000
 听咗	ting zuo	6000
 呢边	ne bian	6000
@@ -295,18 +333,18 @@ use_preset_vocabulary: false
 唔知道	wu zhi dao	6000
 唔错	wu cuo	6000
 啱晒	yan shai	6000
-喺公司	xi gong si	6000
+喺公司	hai gong si	6000
 嚟做	li zuo	6000
 型仔	xing zai	6000
 大件事	da jian shi	6000
 大头虾	da tou xia	6000
-好似係	hao si xi	6000
+好似係	hao si hai	6000
 好冻	hao dong	6000
 好抵	hao di	6000
 好饮	hao yin	6000
 威水	wei shui	6000
 差佬	chai lao	6000
-应该係	ying gai xi	6000
+应该係	ying gai hai	6000
 快啲	kuai di	6000
 打波	da bo	6000
 找数	zhao shu	6000
@@ -319,9 +357,9 @@ use_preset_vocabulary: false
 炒鱿鱼	chao you yu	6000
 点做	dian zuo	6000
 点讲	dian jiang	6000
-畀咗	bi zuo	6000
-睇波	di bo	6000
-睇清楚	di qing chu	6000
+畀咗	bei zuo	6000
+睇波	tai bo	6000
+睇清楚	tai qing chu	6000
 糖水	tang shui	6000
 细路哥	xi lu ge	6000
 肉酸	rou suan	6000
@@ -331,26 +369,37 @@ use_preset_vocabulary: false
 踢波	ti bo	6000
 饮咗	yin zuo	6000
 饮早茶	yin zao cha	6000
+係呀	xi ya	5950
+冇办法	mao ban fa	5950
+冇所谓	mao suo wei	5950
+只係	zhi xi	5950
 呢度	ni du	5950
+喺边	xi bian	5950
+喺边度	xi bian du	5950
 嗰啲	guo di	5950
-一定係	yi ding xi	5800
-俾人	bi ren	5800
-俾你	bi ni	5800
-俾佢	bi qu	5800
-俾面	bi mian	5800
-冇心机	mao xin ji	5800
-冇意思	mao yi si	5800
-冇计	mao ji	5800
+搵食	wen shi	5950
+有冇搞错	you mao gao cuo	5950
+畀钱	bi qian	5950
+一定係	yi ding hai	5800
+俾人	bei ren	5800
+俾你	bei ni	5800
+俾佢	bei qu	5800
+俾面	bei mian	5800
+冇心机	mou xin ji	5800
+冇意思	mou yi si	5800
+冇计	mou ji	5800
 写咗	xie zuo	5800
 几靓	ji liang	5800
 卖咗	mai zuo	5800
-可能係	ke neng xi	5800
+可能係	ke neng hai	5800
 咁早	gan zao	5800
 咁正	gan zheng	5800
 咁点算	gan dian suan	5800
 咁犀利	gan xi li	5800
 咁贵	gan gui	5800
 咁迟	gan chi	5800
+哋	di	5800
+哋	die	5800
 唔单止	wu dan zhi	5800
 唔够	wu gou	5800
 唔小心	wu xiao xin	5800
@@ -361,17 +410,17 @@ use_preset_vocabulary: false
 好得闲	hao de xian	5800
 好惊	hao jing	5800
 好惨	hao can	5800
-或者係	huo zhe xi	5800
+或者係	huo zhe hai	5800
 拎咗	lin zuo	5800
 拎嚟	lin li	5800
 搏命	bo ming	5800
 搞边科	gao bian ke	5800
-搵笨	wen ben	5800
+搵笨	wan ben	5800
 攞咗	luo zuo	5800
 正话	zheng hua	5800
 炒散	chao san	5800
 百厌	bai yan	5800
-真係㗎	zhen xi jia	5800
+真係㗎	zhen hai jia	5800
 秘捞	mi lao	5800
 行嚟行去	xing li xing qu	5800
 衰人	shuai ren	5800
@@ -379,38 +428,68 @@ use_preset_vocabulary: false
 论尽	lun jin	5800
 谂计	shen ji	5800
 迟啲	chi di	5800
+仲係	zhong xi	5780
+冇嘢	mao ye	5780
+冇错	mao cuo	5780
+喺屋企	xi wu qi	5780
+嚟咗	lai zuo	5780
+好睇	hao di	5780
 好睇	hao ti	5780
+定係	ding xi	5780
+畀你	bi ni	5780
+畀佢	bi qu	5780
+睇咗	di zuo	5780
 睇咗	ti zuo	5780
+睇唔到	di wu dao	5780
 睇唔到	ti wu dao	5780
+上嚟	shang lai	5525
+亦都係	yi dou xi	5525
+入嚟	ru lai	5525
+冇晒	mao shai	5525
+冇用	mao yong	5525
+冇钱	mao qian	5525
+又係	you xi	5525
 咁好	han hao	5525
 咁快	han kuai	5525
 咁耐	han nai	5525
+喺香港	xi xiang gang	5525
 嗰度	guo du	5525
+搵人	wen ren	5525
+搵你	wen ni	5525
+搵我	wen wo	5525
+畀人	bi ren	5525
+畀心机	bi xin ji	5525
+畀面	bi mian	5525
+睇书	di shu	5525
 睇书	ti shu	5525
+睇医生	di yi sheng	5525
 睇医生	ti yi sheng	5525
+睇唔起	di wu qi	5525
 睇唔起	ti wu qi	5525
+瞓醒	fan xing	5525
+落嚟	luo lai	5525
 乜事	mie shi	5500
 仲多	zhong duo	5500
-佢	qu	5500
-係咪真㗎	xi mi zhen jia	5500
-俾咗	bi zuo	5500
+係咪真㗎	hai mi zhen jia	5500
+俾咗	bei zuo	5500
 做乜嘢	zuo mie ye	5500
-冇厘头	mao li tou	5500
-冇得	mao de	5500
-冇得倾	mao de qing	5500
-冇得弹	mao de tan	5500
+冇	mao	5500
+冇厘头	mou li tou	5500
+冇得	mou de	5500
+冇得倾	mou de qing	5500
+冇得弹	mou de tan	5500
 几劲	ji jin	5500
 几大	ji da	5500
 几正	ji zheng	5500
 几贵	ji gui	5500
-咁即係	gan ji xi	5500
+咁	gan	5500
+咁即係	gan ji hai	5500
 咁平	gan ping	5500
 咁慢	gan man	5500
 咁搞笑	gan gao xiao	5500
 咁细	gan xi	5500
-唔	wu	5500
 唔一定	wu yi ding	5500
-唔係呀嘛	wu xi ya ma	5500
+唔係呀嘛	wu hai ya ma	5500
 唔好喐	wu hao yu	5500
 唔应该	wu ying gai	5500
 唔怕	wu pa	5500
@@ -421,34 +500,60 @@ use_preset_vocabulary: false
 唔需要	wu xu yao	5500
 啱听	yan ting	5500
 啱数	yan shu	5500
-喺街	xi jie	5500
+喺	xi	5500
+喺街	hai jie	5500
 嗰边	ge bian	5500
+嚟	li	5500
 多啲	duo di	5500
 好啲	hao di	5500
 好平	hao ping	5500
 射波	she bo	5500
+搵	wan	5500
 早啲	zao di	5500
-本来係	ben lai xi	5500
+本来係	ben lai hai	5500
 点先	dian xian	5500
 点都好	dian dou hao	5500
-睇死	di si	5500
+睇	tai	5500
+睇死	tai si	5500
 蛇王	she wang	5500
+俾我	bi wo	5270
+冇人	mao ren	5270
+冇关系	mao guan xi	5270
+冇得顶	mao de ding	5270
+冇时间	mao shi jian	5270
+嚟睇	lai di	5270
+嚟睇	lai tai	5270
+嚟睇	lai ti	5270
+嚟睇	li di	5270
 嚟睇	li ti	5270
+带嚟	dai lai	5270
+搵咗	wen zuo	5270
+搵日	wen ri	5270
+睇电视	di dian shi	5270
 睇电视	ti dian shi	5270
-係	xi	5200
-冇瘾	mao yin	5200
+冇瘾	mou yin	5200
 几开心	ji kai xin	5200
-唔係咁	wu xi gan	5200
+唔係咁	wu hai gan	5200
 唔准	wu zhun	5200
 唔妥	wu tuo	5200
 唔容易	wu rong yi	5200
 唔止	wu zhi	5200
 唔算	wu suan	5200
 唔觉意	wu jue yi	5200
-啲	di	5200
 喐动	yu dong	5200
 黐埋	chi mai	5200
+係咩	xi mie	5100
+係啦	xi la	5100
+係啰	xi luo	5100
+俾钱	bi qian	5100
+冇可能	mao ke neng	5100
+冇理由	mao li you	5100
+冇眼睇	mao yan di	5100
+冇眼睇	mao yan tai	5100
 冇眼睇	mao yan ti	5100
+冇眼睇	mou yan di	5100
+冇眼睇	mou yan ti	5100
+原来係	yuan lai xi	5100
 呢边	ni bian	5100
 咁劲	han jin	5100
 咁大	han da	5100
@@ -457,17 +562,39 @@ use_preset_vocabulary: false
 咁靓	han liang	5100
 唔啱	wu an	5100
 啱晒	an shai	5100
+喺公司	xi gong si	5100
+嚟做	lai zuo	5100
+好似係	hao si xi	5100
+应该係	ying gai xi	5100
+攞嚟	luo lai	5100
+畀咗	bi zuo	5100
+睇波	di bo	5100
 睇波	ti bo	5100
+睇清楚	di qing chu	5100
 睇清楚	ti qing chu	5100
+㗎	ga	5000
+㗎	jia	5000
+乜	mie	5000
 乜都	mie dou	5000
 仲快	zhong kuai	5000
 仲贵	zhong gui	5000
-係啩	xi gua	5000
-咗	zuo	5000
+係啩	hai gua	5000
 唔理	wu li	5000
 噉样	gan yang	5000
 少啲	shao di	5000
+搵	wen	5000
+畀	bei	5000
 边啲	bian di	5000
+靓	liang	5000
+一定係	yi ding xi	4930
+俾人	bi ren	4930
+俾你	bi ni	4930
+俾佢	bi qu	4930
+俾面	bi mian	4930
+冇心机	mao xin ji	4930
+冇意思	mao yi si	4930
+冇计	mao ji	4930
+可能係	ke neng xi	4930
 咁早	han zao	4930
 咁正	han zheng	4930
 咁点算	han dian suan	4930
@@ -475,138 +602,161 @@ use_preset_vocabulary: false
 咁贵	han gui	4930
 咁迟	han chi	4930
 嗰阵	guo zhen	4930
+或者係	huo zhe xi	4930
+拎嚟	lin lai	4930
+搵笨	wen ben	4930
+真係㗎	zhen hai ga	4930
 真係㗎	zhen xi ga	4930
+真係㗎	zhen xi jia	4930
+行嚟行去	xing lai xing qu	4930
 呢排	ne pai	4800
 呢次	ne ci	4800
-喺	xi	4800
+咩	mie	4800
+嗰	ge	4800
 嗰阵时	ge zhen shi	4800
-嘢	ye	4800
 慢啲	man di	4800
 讲乜	jiang mie	4800
+係咪真㗎	hai mi zhen ga	4675
 係咪真㗎	xi mi zhen ga	4675
+係咪真㗎	xi mi zhen jia	4675
+俾咗	bi zuo	4675
+冇厘头	mao li tou	4675
+冇得	mao de	4675
+冇得倾	mao de qing	4675
+冇得弹	mao de tan	4675
+咁即係	gan ji xi	4675
+咁即係	han ji hai	4675
 咁即係	han ji xi	4675
 咁平	han ping	4675
 咁慢	han man	4675
 咁搞笑	han gao xiao	4675
 咁细	han xi	4675
+唔係呀嘛	wu xi ya ma	4675
 啱听	an ting	4675
 啱数	an shu	4675
+喺街	xi jie	4675
 嗰边	guo bian	4675
+本来係	ben lai xi	4675
+睇死	di si	4675
 睇死	ti si	4675
-乜	mie	4500
 乜鬼	mie gui	4500
-冇	mao	4500
-咁	gan	4500
 唔睬	wu cai	4500
 嗰日	ge ri	4500
 嗰次	ge ci	4500
-嚟	li	4500
+嘅	kai	4500
+嚟	lai	4500
 大啲	da di	4500
 平啲	ping di	4500
-睇乜	di mie	4500
+睇	di	4500
+睇	ti	4500
+睇乜	tai mie	4500
+瞓	fen	4500
 细啲	xi di	4500
 贵啲	gui di	4500
 边位	bian wei	4500
 边间	bian jian	4500
-靓	liang	4500
 食乜	shi mie	4500
+冇瘾	mao yin	4420
+唔係咁	wu hai han	4420
+唔係咁	wu xi gan	4420
 唔係咁	wu xi han	4420
+係啩	xi gua	4250
 噉样	dan yang	4250
-㗎	jia	4200
 买乜	mai mie	4200
+俾	bei	4200
 呢阵时	ne zhen shi	4200
-咩	mie	4200
-哋	di	4200
-搵	wen	4200
+嗰	guo	4200
+攞	luo	4200
+畀	bi	4200
+瞓	fan	4200
+谂	shen	4200
 边只	bian zhi	4200
 饮乜	yin mie	4200
 呢排	ni pai	4080
 呢次	ni ci	4080
 嗰阵时	guo zhen shi	4080
 唔系	wu xi	4000
-嗰	ge	4000
-嘅	kai	4000
 惊乜	jing mie	4000
 嗰日	guo ri	3825
 嗰次	guo ci	3825
+睇乜	di mie	3825
 睇乜	ti mie	3825
-哋	die	3800
-攞	luo	3800
-畀	bi	3800
-睇	di	3800
-睇	ti	3800
-瞓	fen	3800
-谂	shen	3800
+咪	mi	3800
+啫	zhe	3800
+啰	luo	3800
+啩	gua	3600
 呢阵时	ni zhen shi	3570
-咪	mi	3500
-啫	zhe	3500
-啰	luo	3500
-嗰	guo	3500
+俾	bi	3500
+掂	dian	3500
 攰	gui	3500
 钟意	zhong yi	3500
-㗎	ga	3200
-俾	bi	3200
+偈	ji	3200
+偈	jie	3200
+咁	han	3200
 咋	za	3200
-啩	gua	3200
 啱	an	3200
 啱	yan	3200
 喇	la	3200
 嬲	niao	3200
 拎	lin	3200
-掂	dian	3200
 嘛	ma	3000
-偈	ji	2800
-偈	jie	2800
 吖	a	2800
-咁	han	2800
 唞	tou	2800
 嘞	le	2800
+噃	bo	2800
 拎	ling	2800
+揾	wan	2800
+揾	wen	2800
 晒	shai	2800
 喐	yu	2600
 煲	bao	2600
 黐	chi	2600
-噃	bo	2500
+唔	en	2500
 啖	dan	2400
+噉	gan	2400
 悭	qian	2400
 捱	ai	2400
 镬	huo	2400
 吖	ya	2200
-噉	gan	2200
 抌	dan	2200
-揾	wen	2200
 曳	ye	2200
 氹	dang	2200
 乸	na	2000
-唔	en	2000
 噃	fan	1800
 噉	dan	1800
 唔到	wu dao	1598
 哩个	li ge	1185
-都冇	dou mao	1185
+都冇	dou mou	1185
 先至	xian zhi	1117
 唔见	wu jian	1111
 件事	jian shi	1054
-真係好	zhen xi hao	1033
-住喺	zhu xi	1028
-家喺	jia xi	1023
-净係	jing xi	992
+真係好	zhen hai hao	1033
+住喺	zhu hai	1028
+家喺	jia hai	1023
+都冇	dou mao	1007
+净係	jing hai	992
 星期	xing qi	977
 做嘢	zuo ye	931
-梗係	geng xi	922
+梗係	geng hai	922
 佢话	qu hua	915
 我谂	wo shen	914
-但係唔知	dan xi wu zhi	913
+但係唔知	dan hai wu zhi	913
 话佢	hua qu	907
+真係好	zhen xi hao	878
 唔见左	wu jian zuo	876
 个女	ge nv	875
+住喺	zhu xi	873
 入边	ru bian	872
+家喺	jia xi	869
 样嘢	yang ye	844
+净係	jing xi	843
 唔知点	wu zhi dian	823
 落去	luo qu	811
-冇乜	mao mie	789
+冇乜	mou mie	789
 哩啲	li di	789
 有乜	you mie	787
+梗係	geng xi	783
+但係唔知	dan xi wu zhi	776
 讲嘢	jiang ye	759
 都唔知	dou wu zhi	753
 家姐	jia jie	751
@@ -615,41 +765,47 @@ use_preset_vocabulary: false
 位议员	wei yi yuan	732
 架车	jia che	704
 议员提出	yi yuan ti chu	699
-係非常	xi fei chang	697
-喺元朗	xi yuan lang	694
-你睇	ni di	686
-咧就係	lie jiu xi	683
+係非常	hai fei chang	697
+喺元朗	hai yuan lang	694
+你睇	ni tai	686
+咧就係	lie jiu hai	683
 嗰时	ge shi	672
-喺今	xi jin	670
+冇乜	mao mie	670
+喺今	hai jin	670
 见到有	jian dao you	662
 唔能够	wu neng gou	657
 粉岭	fen ling	648
-喺九龙	xi jiu long	644
-搵个	wen ge	638
+喺九龙	hai jiu long	644
+搵个	wan ge	638
 积金	ji jin	637
 间公司	jian gong si	637
-去睇	qu di	636
+去睇	qu tai	636
 葵涌	kui yong	634
 嗰间	guo jian	629
 差唔多	chai wu duo	622
 随住	sui zhu	612
 间屋	jian wu	609
 去元朗	qu yuan lang	608
-喺西	xi xi	608
-街係喺	jie xi xi	606
+喺西	hai xi	608
+街係喺	jie hai hai	606
+係非常	xi fei chang	592
 㓥房	tang fang	590
+喺元朗	xi yuan lang	589
 你仲	ni zhong	585
+你睇	ni di	583
 你睇	ni ti	583
 变咗	bian zuo	581
+咧就係	lie jiu xi	580
 得㗎	de jia	579
-喺北	xi bei	578
+喺北	hai bei	578
 现咗	xian zuo	578
 走咗	zou zuo	576
 越嚟越	yue li yue	576
 百蚊	bai wen	573
-喺呢度	xi ne du	571
+喺呢度	hai ne du	571
 嗰时	guo shi	571
 立咗	li zuo	570
+喺今	xi jin	569
 提出咗	ti chu zuo	569
 晒啲	shai di	569
 业权	ye quan	564
@@ -657,21 +813,24 @@ use_preset_vocabulary: false
 政府当局	zheng fu dang ju	561
 洪水桥	hong shui qiao	561
 有啲人	you di ren	555
-睇吓	di xia	555
+睇吓	tai xia	555
 返来	fan lai	555
 修例	xiu li	550
 十蚊	shi wen	550
 仔女	zai nv	548
-喺今年	xi jin nian	546
+喺九龙	xi jiu long	547
+喺今年	hai jin nian	546
 深水埗	shen shui bu	546
 个细路	ge xi lu	542
+搵个	wen ge	542
 中小企	zhong xiao qi	541
 条友	tiao you	541
+去睇	qu di	540
 去睇	qu ti	540
-议题係	yi ti xi	540
+议题係	yi ti hai	540
 份工	fen gong	535
 提供更	ti gong geng	535
-话畀	hua bi	535
+话畀	hua bei	535
 博彩	bo cai	533
 个男	ge nan	529
 各位议员	ge wei yi yuan	529
@@ -679,22 +838,26 @@ use_preset_vocabulary: false
 赌博	du bo	526
 安老	an lao	523
 持份者	chi fen zhe	522
-坐喺	zuo xi	521
+坐喺	zuo hai	521
 帮佢	bang qu	521
-话俾	hua bi	517
-係非常之	xi fei chang zhi	516
+话俾	hua bei	517
+係非常之	hai fei chang zhi	516
+喺西	xi xi	516
 将军澳	jiang jun ao	516
 想讲	xiang jiang	515
+街係喺	jie hai xi	515
+街係喺	jie xi hai	515
+街係喺	jie xi xi	515
 个女仔	ge nv zai	513
 千蚊	qian wen	513
-即係话	ji xi hua	512
+即係话	ji hai hua	512
 去沙田	qu sha tian	512
 大围	da wei	511
 埋一齐	mai yi qi	510
 点样去	dian yang qu	510
 叫佢	jiao qu	508
-揾到	wen dao	508
-无论係	wu lun xi	506
+揾到	wan dao	508
+无论係	wu lun hai	506
 嘢食	ye shi	505
 搅到	jiao dao	505
 先至可以	xian zhi ke yi	504
@@ -709,22 +872,26 @@ use_preset_vocabulary: false
 皇岗口岸	huang gang kou an	495
 隔篱	ge li	495
 得㗎	de ga	492
+喺北	xi bei	491
 死咗	si zuo	491
 土瓜湾	tu gua wan	490
+越嚟越	yue lai yue	489
 噉做	gan zuo	488
 嚟自	li zi	488
 钟意食	zhong yi shi	487
 万蚊	wan wen	486
 瞓觉	fen jue	486
+喺呢度	hai ni du	485
+喺呢度	xi ne du	485
 喺呢度	xi ni du	485
-就係话	jiu xi hua	485
+就係话	jiu hai hua	485
 后尾	hou wei	484
 条女	tiao nv	484
-唔单止係	wu dan zhi xi	483
+唔单止係	wu dan zhi hai	483
 免税额	mian shui e	481
 去屯门	qu tun men	481
-放喺	fang xi	480
-係一种	xi yi zhong	479
+放喺	fang hai	480
+係一种	hai yi zhong	479
 唔好再	wu hao zai	479
 医健通	yi jian tong	477
 哩样	li yang	475
@@ -732,68 +899,78 @@ use_preset_vocabulary: false
 好多嘢	hao duo ye	474
 讲紧	jiang jin	474
 譬如话	pi ru hua	472
-仍然係	reng ran xi	471
-喺沙田	xi sha tian	471
+仍然係	reng ran hai	471
+喺沙田	hai sha tian	471
 最钟意	zui zhong yi	471
+睇吓	di xia	471
 睇吓	ti xia	471
 食环署	shi huan shu	471
 得唔得	de wu de	470
 我同佢	wo tong qu	468
 政策局	zheng ce ju	467
-喺屯门	xi tun men	464
+喺今年	xi jin nian	464
+喺屯门	hai tun men	464
 都唔识	dou wu shi	464
 做紧	zuo jin	460
 宏福苑	hong fu yuan	460
-又冇	you mao	459
-喺葵涌	xi kui yong	459
-睇住	di zhu	459
-真係冇	zhen xi mao	458
+又冇	you mou	459
+喺葵涌	hai kui yong	459
+睇住	tai zhu	459
+议题係	yi ti xi	459
+真係冇	zhen hai mou	458
 发言支持	fa yan zhi chi	456
 上环	shang huan	455
 唔敢	wu gan	455
+话畀	hua bi	454
 阵间	zhen jian	454
-喺铜锣湾	xi tong luo wan	453
+喺铜锣湾	hai tong luo wan	453
 间舖	jian pu	453
-喺大埔	xi da pu	452
+喺大埔	hai da pu	452
 西九	xi jiu	452
 起嚟	qi li	451
 附属法例	fu shu fa li	451
 二读	er du	450
-留喺	liu xi	449
-要搵	yao wen	447
+留喺	liu hai	449
+要搵	yao wan	447
 利亚	li ya	446
-喺粉岭	xi fen ling	445
+喺粉岭	hai fen ling	445
 天水围	tian shui wei	445
 单嘢	dan ye	444
-喺湾仔	xi wan zai	441
+坐喺	zuo xi	442
+喺湾仔	hai wan zai	441
 推出咗	tui chu zuo	441
-如果唔係	ru guo wu xi	440
+如果唔係	ru guo wu hai	440
 柴湾	chai wan	439
+话俾	hua bi	439
+係非常之	xi fei chang zhi	438
 长沙湾	chang sha wan	438
 一样嘢	yi yang ye	437
 噉讲	gan jiang	437
-因为佢哋	yin wei qu di	437
+因为佢哋	yin wei qu dei	437
 大角咀	da jiao ju	436
+即係话	ji xi hua	435
 咁啱	gan yan	435
 期望政府	qi wang zheng fu	435
-睇法	di fa	433
-喺中环	xi zhong huan	431
-并唔係	bing wu xi	431
+睇法	tai fa	433
+喺中环	hai zhong huan	431
+并唔係	bing wu hai	431
+揾到	wen dao	431
 使乜	shi mie	430
+无论係	wu lun xi	430
 咁样去	gan yang qu	429
 你谂	ni shen	427
 嗰只	ge zhi	427
 朝早	zhao zao	426
 营商	ying shang	426
 运输署	yun shu shu	426
-令到我哋	ling dao wo di	424
+令到我哋	ling dao wo dei	424
 望住	wang zhu	424
 去大埔	qu da pu	423
 嚟紧	li jin	423
 攞到	luo dao	423
-係值得	xi zhi de	421
+係值得	hai zhi de	421
 无家者	wu jia zhe	421
-喺深	xi shen	419
+喺深	hai shen	419
 小心啲	xiao xin di	419
 法团	fa tuan	419
 待决议题	dai jue yi ti	417
@@ -805,19 +982,25 @@ use_preset_vocabulary: false
 离境税	li jing shui	415
 附近有无	fu jin you wu	415
 利街	li jie	414
-即係譬如	ji xi pi ru	414
+即係譬如	ji hai pi ru	414
 噉做	dan zuo	414
+嚟自	lai zi	414
 去九龙	qu jiu long	413
-係咪可以	xi mi ke yi	412
+瞓觉	fan jue	413
+係咪可以	hai mi ke yi	412
+就係话	jiu xi hua	412
 强议员	qiang yi yuan	412
 私营医疗	si ying yi liao	412
 订明	ding ming	412
 鲗鱼涌	zei yu yong	412
 千祈唔好	qian qi wu hao	410
+唔单止係	wu dan zhi xi	410
 张台	zhang tai	410
 错咗	cuo zuo	410
-喺荃湾	xi quan wan	409
+喺荃湾	hai quan wan	409
 咁多人	gan duo ren	408
+放喺	fang xi	408
+係一种	xi yi zhong	407
 上堂	shang tang	406
 应用程式	ying yong cheng shi	406
 人口政策	ren kou zheng ce	405
@@ -825,14 +1008,16 @@ use_preset_vocabulary: false
 直程	zhi cheng	405
 锁匙	suo chi	405
 同性伴侣	tong xing ban lv	403
-喺过去	xi guo qu	403
-路係喺	lu xi xi	403
+喺过去	hai guo qu	403
+路係喺	lu hai hai	403
 建造业	jian zao ye	402
 依啲	yi di	401
-喺嗰度	xi ge du	401
+喺嗰度	hai ge du	401
+仍然係	reng ran xi	400
 咁多年	gan duo nian	400
+喺沙田	xi sha tian	400
 粤文	yue wen	399
-冇见	mao jian	398
+冇见	mou jian	398
 同佢讲	tong qu jiang	398
 哩度	li du	398
 我唔想	wo wu xiang	398
@@ -840,50 +1025,63 @@ use_preset_vocabulary: false
 赤柱	chi zhu	397
 跌咗	die zuo	397
 去荃湾	qu quan wan	395
-喺美国	xi mei guo	395
+喺美国	hai mei guo	395
 安街	an jie	395
 对接国家	dui jie guo jia	395
 湾海	wan hai	395
+喺屯门	xi tun men	394
 坏咗	huai zuo	394
 普通法	pu tong fa	394
 公帑	gong tang	393
-喺九龙塘	xi jiu long tang	392
+喺九龙塘	hai jiu long tang	392
 未能够	wei neng gou	392
 输咗	shu zuo	392
 公私营	gong si ying	391
 污糟	wu zao	391
 估唔到	gu wu dao	390
+又冇	you mao	390
+喺葵涌	xi kui yong	390
 我想讲	wo xiang jiang	390
+睇住	di zhu	390
 睇住	ti zhu	390
 谂过	shen guo	390
-睇落	di luo	389
+真係冇	zhen hai mao	389
+真係冇	zhen xi mao	389
+真係冇	zhen xi mou	389
+睇落	tai luo	389
 使唔使	shi wu shi	388
 入便	ru bian	387
 公众街市	gong zhong jie shi	387
 唔好食	wu hao shi	387
 个袋	ge dai	385
+喺铜锣湾	xi tong luo wan	385
 市建局	shi jian ju	385
 识讲	shi jiang	385
 都几好	dou ji hao	385
+喺大埔	xi da pu	384
 得滞	de zhi	384
 烂咗	lan zuo	384
 成立咗	cheng li zuo	383
 案提出	an ti chu	383
-喺呢方面	xi ne fang mian	382
+起嚟	qi lai	383
+喺呢方面	hai ne fang mian	382
 好叻	hao le	382
 百几	bai ji	382
-喺西贡	xi xi gong	381
+喺西贡	hai xi gong	381
 嗰啲嘢	ge di ye	381
 新订	xin ding	381
+留喺	liu xi	381
 入边咧	ru bian lie	380
 劳工处	lao gong chu	380
 协同立法	xie tong li fa	380
-喺北角	xi bei jiao	379
+喺北角	hai bei jiao	379
 增加咗	zeng jia zuo	379
+要搵	yao wen	379
 低咗	di zuo	378
 佢个样	qu ge yang	378
 北都发展	bei dou fa zhan	378
 唔切	wu qie	378
+喺粉岭	xi fen ling	378
 屋邨	wu cun	378
 巩固香港	gong gu xiang gang	378
 波士	bo shi	377
@@ -892,14 +1090,16 @@ use_preset_vocabulary: false
 几蚊	ji wen	376
 去红磡	qu hong kan	376
 唔好讲	wu hao jiang	376
-正正係	zheng zheng xi	376
+正正係	zheng zheng hai	376
 唔顺	wu shun	375
 留低	liu di	375
 百五十	bai wu shi	375
 适切	shi qie	375
 咁多嘢	gan duo ye	374
 唔知点解	wu zhi dian jie	374
-睇睇	di di	374
+喺湾仔	xi wan zai	374
+如果唔係	ru guo wu xi	374
+睇睇	tai tai	374
 间舖头	jian pu tou	374
 人口老化	ren kou lao hua	373
 勤力	qin li	373
@@ -907,9 +1107,10 @@ use_preset_vocabulary: false
 食烟	shi yan	372
 华街	hua jie	371
 去西贡	qu xi gong	371
-可以睇到	ke yi di dao	371
-喺石	xi shi	371
+可以睇到	ke yi tai dao	371
+喺石	hai shi	371
 噉讲	dan jiang	371
+因为佢哋	yin wei qu di	371
 因为佢哋	yin wei qu die	371
 纳咗	na zuo	371
 西兰	xi lan	371
@@ -918,25 +1119,28 @@ use_preset_vocabulary: false
 咁啱	han an	369
 咁啱	han yan	369
 咁大个	gan da ge	369
-唔好睇	wu hao di	369
+唔好睇	wu hao tai	369
 终审法院	zhong shen fa yuan	369
 做唔到	zuo wu dao	368
 其他议员	qi ta yi yuan	368
 把声	ba sheng	368
+睇法	di fa	368
 睇法	ti fa	368
 力推动	li tui dong	367
-道係喺	dao xi xi	367
-摆喺	bai xi	365
+道係喺	dao hai hai	367
+喺中环	xi zhong huan	366
+并唔係	bing wu xi	366
+摆喺	bai hai	365
 某啲	mou di	365
 特登	te deng	365
 细个嗰阵	xi ge ge zhen	365
 院舍	yuan she	365
 今届	jin jie	364
-俾佢哋	bi qu di	364
+俾佢哋	bei qu dei	364
 去铜锣湾	qu tong luo wan	364
 咁样去	han yang qu	364
 唔好成日	wu hao cheng ri	364
-睇见	di jian	364
+睇见	tai jian	364
 输入劳工	shu ru lao gong	364
 骗案	pian an	364
 咁上下	gan shang xia	363
@@ -944,60 +1148,68 @@ use_preset_vocabulary: false
 未见过	wei jian guo	363
 访港	fang gang	363
 长者友善	chang zhe you shan	363
-全部都係	quan bu dou xi	362
+全部都係	quan bu dou hai	362
 嗰只	guo zhi	362
 乐龄科技	le ling ke ji	361
 嚟到香港	li dao xiang gang	361
 一百蚊	yi bai wen	360
+令到我哋	ling dao wo di	360
 令到我哋	ling dao wo die	360
 先导计划	xian dao ji hua	360
 手尾	shou wei	360
 社福	she fu	360
-去搵	qu wen	359
+去搵	qu wan	359
+嚟紧	lai jin	359
 尼亚	ni ya	359
 创科产业	chuang ke chan ye	358
 泊车位	bo che wei	358
 牛头角	niu tou jiao	358
 随著	sui zhu	358
 专上教育	zhuan shang jiao yu	357
-喺何文田	xi he wen tian	357
+係值得	xi zhi de	357
+喺何文田	hai he wen tian	357
 教育枢纽	jiao yu shu niu	357
-喺西营盘	xi xi ying pan	356
-将会喺	jiang hui xi	356
+喺深	xi shen	356
+喺西营盘	hai xi ying pan	356
+将会喺	jiang hui hai	356
 承办商	cheng ban shang	356
 揸住	zha zhu	356
 下昼	xia zhou	355
 先至能够	xian zhi neng gou	355
 有啲乜嘢	you di mie ye	355
 白石角	bai shi jiao	355
-里係喺	li xi xi	355
+里係喺	li hai hai	355
 围标	wei biao	353
+翻嚟	fan lai	353
 跑马地	pao ma di	353
-即係噉样	ji xi gan yang	352
+即係噉样	ji hai gan yang	352
 建议当局	jian yi dang ju	352
-係十分	xi shi fen	351
+係十分	hai shi fen	351
+即係譬如	ji xi pi ru	351
 成为咗	cheng wei zuo	351
 架巴士	jia ba shi	351
-绝对係	jue dui xi	351
+绝对係	jue dui hai	351
 荔枝角	li zhi jiao	351
 迁册	qian ce	351
 佢讲嘢	qu jiang ye	350
-即係哩	ji xi li	350
+係咪可以	xi mi ke yi	350
+即係哩	ji hai li	350
 去咗边	qu zuo bian	350
 多年嚟	duo nian li	350
-畀佢哋	bi qu di	350
+畀佢哋	bei qu dei	350
 老窦	lao dou	350
-喺油麻地	xi you ma di	349
+喺油麻地	hai you ma di	349
 税务优惠	shui wu you hui	349
-让我哋	rang wo di	349
+让我哋	rang wo dei	349
 个肚	ge du	348
-俾老	bi lao	348
+俾老	bei lao	348
 去粉岭	qu fen ling	348
-喺大围	xi da wei	348
+喺大围	hai da wei	348
 支持通过	zhi chi tong guo	348
 句话	ju hua	347
 咁简单	gan jian dan	347
-喺广州	xi guang zhou	347
+喺广州	hai guang zhou	347
+喺荃湾	xi quan wan	347
 坪洲	ping zhou	347
 填海工程	tian hai gong cheng	347
 西湾河	xi wan he	347
@@ -1005,7 +1217,7 @@ use_preset_vocabulary: false
 越嚟越多	yue li yue duo	347
 出现咗	chu xian zuo	346
 分间单位	fen jian dan wei	346
-助佢哋	zhu qu di	346
+助佢哋	zhu qu dei	346
 咁多人	han duo ren	346
 都唔知点	dou wu zhi dian	346
 阻住	zu zhu	346
@@ -1014,26 +1226,33 @@ use_preset_vocabulary: false
 十年代	shi nian dai	345
 成班	cheng ban	345
 新发展区	xin fa zhan qu	344
-喺观塘	xi guan tang	343
-坐喺度	zuo xi du	343
+喺观塘	hai guan tang	343
+坐喺度	zuo hai du	343
 好多唔同	hao duo wu tong	343
 道西	dao xi	343
-都冇用	dou mao yong	343
+都冇用	dou mou yong	343
 露宿者	lu su zhe	343
+喺过去	xi guo qu	342
 揸车	zha che	342
 篮球博彩	lan qiu bo cai	342
 试吓	shi xia	342
+路係喺	lu hai xi	342
+路係喺	lu xi hai	342
+路係喺	lu xi xi	342
 部电脑	bu dian nao	342
 饮食业	yin shi ye	342
 使用电子	shi yong dian zi	341
 六合彩	liu he cai	340
 咁多年	han duo nian	340
+喺嗰度	hai guo du	340
+喺嗰度	xi ge du	340
 喺嗰度	xi guo du	340
 嗰种	ge zhong	340
 非本地	fei ben di	340
 得掂	de dian	339
-喺旺角	xi wang jiao	338
-喺红磡	xi hong kan	338
+冇见	mao jian	338
+喺旺角	hai wang jiao	338
+喺红磡	hai hong kan	338
 渔农	yu nong	338
 个贼	ge zei	337
 去中环	qu zhong huan	337
@@ -1042,19 +1261,21 @@ use_preset_vocabulary: false
 议员发言	yi yuan fa yan	337
 兴街	xing jie	336
 唔记得咗	wu ji de zuo	336
-喺呢间	xi ne jian	336
+喺呢间	hai ne jian	336
 坚尼地城	jian ni di cheng	336
 起上嚟	qi shang li	336
 配合国家	pei he guo jia	336
 阻吓	zu xia	336
 个男仔	ge nan zai	335
-剩係	sheng xi	335
+剩係	sheng hai	335
+喺美国	xi mei guo	335
 坐低	zuo di	335
 搅掂	jiao dian	335
 营办	ying ban	335
-令佢哋	ling qu di	334
+令佢哋	ling qu dei	334
 发生咗	fa sheng zuo	334
 差啲	chai di	334
+喺九龙塘	xi jiu long tang	333
 雀仔	que zai	333
 去湾仔	qu wan zai	332
 唔抵	wu di	332
@@ -1063,18 +1284,19 @@ use_preset_vocabulary: false
 仲有好多	zhong you hao duo	331
 咁滞	gan zhi	331
 屋宇署	wu yu shu	331
-的确係	de que xi	331
+的确係	de que hai	331
 钱买	qian mai	331
-可以话係	ke yi hua xi	330
+可以话係	ke yi hua hai	330
 咁易	gan yi	330
 摊档	tan dang	330
+睇落	di luo	330
 睇落	ti luo	330
 财赤	cai chi	330
-你睇下	ni di xia	329
-係相当	xi xiang dang	329
+你睇下	ni tai xia	329
+係相当	hai xiang dang	329
 保护儿童	bao hu er tong	329
 反映咗	fan ying zuo	329
-喺九龙城	xi jiu long cheng	329
+喺九龙城	hai jiu long cheng	329
 嗰啲噉	ge di gan	329
 够晒	gou shai	329
 文体旅	wen ti lv	329
@@ -1082,7 +1304,7 @@ use_preset_vocabulary: false
 消防处	xiao fang chu	329
 牛池湾	niu chi wan	329
 艾尔顿	ai er dun	329
-话俾我	hua bi wo	329
+话俾我	hua bei wo	329
 跟著	gen zhu	329
 低税	di shui	328
 村路	cun lu	328
@@ -1092,7 +1314,7 @@ use_preset_vocabulary: false
 政府一直	zheng fu yi zhi	327
 条裤	tiao ku	327
 炒咗	chao zuo	327
-睇翻	di fan	327
+睇翻	tai fan	327
 不嬲	bu niao	326
 加味烟	jia wei yan	326
 水喉	shui hou	326
@@ -1100,43 +1322,48 @@ use_preset_vocabulary: false
 西九龙	xi jiu long	326
 警务处	jing wu chu	326
 都唔明	dou wu ming	326
-喺将军澳	xi jiang jun ao	325
+喺将军澳	hai jiang jun ao	325
 落户香港	luo hu xiang gang	325
 以为佢	yi wei qu	324
 咪话	mi hua	324
-喺九龙湾	xi jiu long wan	324
+喺九龙湾	hai jiu long wan	324
+喺呢方面	hai ni fang mian	324
+喺呢方面	xi ne fang mian	324
 喺呢方面	xi ni fang mian	324
 所有嘢	suo you ye	324
 直头	zhi tou	324
-话畀我	hua bi wo	324
+话畀我	hua bei wo	324
 香港园区	xiang gang yuan qu	324
-喺度做	xi du zuo	323
+喺度做	hai du zuo	323
+喺西贡	xi xi gong	323
 嗰啲嘢	guo di ye	323
-揾工	wen gong	323
+揾工	wan gong	323
 注册制度	zhu ce zhi du	323
 留咗	liu zuo	323
 今个月	jin ge yue	322
 利是	li shi	322
 唔会再	wu hui zai	322
+喺北角	xi bei jiao	322
 嗰啲嗰啲	ge di ge di	322
 返转	fan zhuan	322
 三读	san du	321
 创科发展	chuang ke fa zhan	321
-喺深水埗	xi shen shui bu	321
+喺深水埗	hai shen shui bu	321
 旅发局	lv fa ju	321
 眼瞓	yan fen	321
-睇完	di wan	321
+睇完	tai wan	321
 近排	jin pai	321
 高增值	gao zeng zhi	321
 一啖	yi dan	320
 咁多钱	gan duo qian	320
-喺土瓜湾	xi tu gua wan	320
+喺土瓜湾	hai tu gua wan	320
 数字教育	shu zi jiao yu	320
 部门首长	bu men shou chang	320
-都仲係	dou zhong xi	320
+都仲係	dou zhong hai	320
 零三	ling san	320
-净係识	jing xi shi	319
+净係识	jing hai shi	319
 吓先	xia xian	319
+正正係	zheng zheng xi	319
 里便	li bian	319
 专才	zhuan cai	318
 体现咗	ti xian zuo	318
@@ -1144,30 +1371,35 @@ use_preset_vocabulary: false
 再培训	zai pei xun	317
 咁多嘢	han duo ye	317
 唔好乱	wu hao luan	317
+睇睇	di di	317
+睇睇	di tai	317
 睇睇	di ti	317
-睇睇	ti di	317
-睇睇	ti ti	317
+睇睇	tai di	317
+睇睇	tai ti	317
 黄竹坑	huang zhu keng	317
 嗰个女	ge ge nv	316
-成日喺度	cheng ri xi du	316
-曾经喺	ceng jing xi	316
+成日喺度	cheng ri hai du	316
+曾经喺	ceng jing hai	316
 非法劳工	fei fa lao gong	316
 几廿	ji nian	315
+可以睇到	ke yi di dao	315
 可以睇到	ke yi ti dao	315
-喺洪水桥	xi hong shui qiao	315
-要揾	yao wen	315
-睇返	di fan	314
+喺洪水桥	hai hong shui qiao	315
+喺石	xi shi	315
+要揾	yao wan	315
+睇返	tai fan	314
 科学园	ke xue yuan	314
-都係由	dou xi you	314
+都係由	dou hai you	314
 上边咧	shang bian lie	313
 咁大个	han da ge	313
+唔好睇	wu hao di	313
 唔好睇	wu hao ti	313
 啊噉样	a gan yang	313
-喺上环	xi shang huan	313
-喺去年	xi qu nian	313
-好耐冇	hao nai mao	313
+喺上环	hai shang huan	313
+喺去年	hai qu nian	313
+好耐冇	hao nai mou	313
 希望当局	xi wang dang ju	313
-冇谂过	mao shen guo	312
+冇谂过	mou shen guo	312
 急症室	ji zheng shi	312
 百二十	bai er shi	312
 议员同事	yi yuan tong shi	312
@@ -1175,27 +1407,36 @@ use_preset_vocabulary: false
 司法覆核	si fa fu he	311
 朝头早	zhao tou zao	311
 着数	zhao shu	311
+道係喺	dao hai xi	311
+道係喺	dao xi hai	311
+道係喺	dao xi xi	311
 一镬	yi huo	310
 做嘢好	zuo ye hao	310
 去葵涌	qu kui yong	310
 哩样嘢	li yang ye	310
 完成咗	wan cheng zuo	310
 招标妥	zhao biao tuo	310
+摆喺	bai xi	310
 细个嗰阵	xi ge guo zhen	310
 耳仔	er zai	310
 一嚿	yi huo	309
+俾佢哋	bei qu di	309
+俾佢哋	bei qu die	309
+俾佢哋	bi qu dei	309
+俾佢哋	bi qu di	309
 俾佢哋	bi qu die	309
 公布咗	gong bu zuo	309
 外判	wai pan	309
 条裙	tiao qun	309
+睇见	di jian	309
 睇见	ti jian	309
 会提交	hui ti jiao	308
 咁上下	han shang xia	308
 咁热	gan re	308
-唔好喺度	wu hao xi du	308
+唔好喺度	wu hao hai du	308
 嗰班	ge ban	308
 四旋翼	si xuan yi	308
-我哋睇到	wo di di dao	308
+我哋睇到	wo dei tai dao	308
 支援服务	zhi yuan fu wu	308
 服务质素	fu wu zhi su	308
 林荣基	lin rong ji	308
@@ -1204,23 +1445,26 @@ use_preset_vocabulary: false
 锦田	jin tian	308
 香港邮政	xiang gang you zheng	308
 事务局	shi wu ju	307
-喺新田	xi xin tian	307
+全部都係	quan bu dou xi	307
+喺新田	hai xin tian	307
 嚟帮	li bang	307
-想搵	xiang wen	307
+想搵	xiang wan	307
 本地工人	ben di gong ren	307
 假难民	jia nan min	306
 咁样做	gan yang zuo	306
 唔合格	wu he ge	306
-喺尖沙咀	xi jian sha ju	306
+喺尖沙咀	hai jian sha ju	306
+嚟到香港	lai dao xiang gang	306
 头先讲	tou xian jiang	306
 手提电话	shou ti dian hua	306
 抵得	di de	306
-揾唔到	wen wu dao	306
-人哋话	ren di hua	305
+揾唔到	wan wu dao	306
+人哋话	ren dei hua	305
+去搵	qu wen	305
 富街	fu jie	305
 晨早	chen zao	305
 优化计划	you hua ji hua	304
-係讲紧	xi jiang jin	304
+係讲紧	hai jiang jin	304
 发挥香港	fa hui xiang gang	304
 回应咗	hui ying zuo	304
 场波	chang bo	304
@@ -1228,31 +1472,37 @@ use_preset_vocabulary: false
 定额罚款	ding e fa kuan	304
 富城	fu cheng	304
 最尾	zui wei	304
-眼睇	yan di	304
+眼睇	yan tai	304
 乡郊旅游	xiang jiao lv you	303
 保护海港	bao hu hai gang	303
-冇带	mao dai	303
-喺黄大仙	xi huang da xian	303
+冇带	mou dai	303
+喺何文田	xi he wen tian	303
+喺黄大仙	hai huang da xian	303
 提速提效	ti su ti xiao	303
 社署	she shu	303
 卒之	zu zhi	302
 咁鬼	gan gui	302
-唔係净係	wu xi jing xi	302
+唔係净係	wu hai jing hai	302
 啱先	yan xian	302
+喺西营盘	xi xi ying pan	302
 大厦维修	da xia wei xiu	302
+将会喺	jiang hui xi	302
 效率同埋	xiao lv tong mai	302
 条绳	tiao sheng	302
 陈议员	chen yi yuan	302
-冇几耐	mao ji nai	301
+冇几耐	mou ji nai	301
 山径	shan jing	301
 楼宇维修	lou yu wei xiu	301
 简约公屋	jian yue gong wu	301
 结咗婚	jie zuo hun	301
-一直都係	yi zhi dou xi	300
+里係喺	li hai xi	301
+里係喺	li xi hai	301
+里係喺	li xi xi	301
+一直都係	yi zhi dou hai	300
 乌蝇	wu ying	300
 些少	xie shao	300
 侍应	shi ying	300
-喺网上	xi wang shang	300
+喺网上	hai wang shang	300
 好嘈	hao cao	300
 故仔	gu zai	300
 梳化	shu hua	300
@@ -1261,67 +1511,84 @@ use_preset_vocabulary: false
 业权注册	ye quan zhu ce	299
 保障本地	bao zhang ben di	299
 医疗收费	yi liao shou fei	299
+即係噉样	ji hai dan yang	299
 即係噉样	ji xi dan yang	299
-喺上水	xi shang shui	299
+即係噉样	ji xi gan yang	299
+喺上水	hai shang shui	299
 晚黑	wan hei	299
 景街	jing jie	299
 枝笔	zhi bi	299
 照顾服务	zhao gu fu wu	299
 输入外劳	shu ru wai lao	299
 都唔够	dou wu gou	299
-钟意睇	zhong yi di	299
+钟意睇	zhong yi tai	299
 下半	xia ban	298
-係咪真	xi mi zhen	298
-喺筲箕湾	xi shao ji wan	298
-确实係	que shi xi	298
+係十分	xi shi fen	298
+係咪真	hai mi zhen	298
+喺筲箕湾	hai shao ji wan	298
+确实係	que shi hai	298
 福街	fu jie	298
+绝对係	jue dui xi	298
 主体答复	zhu ti da fu	297
-係一件	xi yi jian	297
+係一件	hai yi jian	297
+即係哩	ji xi li	297
+多年嚟	duo nian lai	297
 康健中心	kang jian zhong xin	297
 把口	ba kou	297
+畀佢哋	bei qu di	297
+畀佢哋	bei qu die	297
+畀佢哋	bi qu dei	297
+畀佢哋	bi qu di	297
 畀佢哋	bi qu die	297
 秀茂坪	xiu mao ping	297
-都係非常	dou xi fei chang	297
+都係非常	dou hai fei chang	297
 入息	ru xi	296
 出车音乐	chu che yin le	296
-唔好畀	wu hao bi	296
+唔好畀	wu hao bei	296
+喺油麻地	xi you ma di	296
 将呢啲	jiang ne di	296
 新型工业	xin xing gong ye	296
 而家仲	er jia zhong	296
+让我哋	rang wo di	296
 让我哋	rang wo die	296
-俾人打	bi ren da	295
+俾人打	bei ren da	295
+俾老	bi lao	295
 吸引咗	xi yin zuo	295
+喺大围	xi da wei	295
 我谂住	wo shen zhu	295
 佢就话	qu jiu hua	294
+助佢哋	zhu qu di	294
 助佢哋	zhu qu die	294
 医疗券	yi liao quan	294
 去长洲	qu chang zhou	294
 咁简单	han jian dan	294
-喺柴湾	xi chai wan	294
+喺广州	xi guang zhou	294
+喺柴湾	hai chai wan	294
 新蒲岗	xin pu gang	294
 研发院	yan fa yuan	294
+越嚟越多	yue lai yue duo	294
 佢个仔	qu ge zai	293
 佢老公	qu lao gong	293
 到唔少	dao wu shao	293
 去将军澳	qu jiang jun ao	293
 唔记得带	wu ji de dai	293
-喺半山区	xi ban shan qu	293
+喺半山区	hai ban shan qu	293
 噉样样	gan yang yang	293
-嚟搵	li wen	293
+嚟搵	li wan	293
 安老院	an lao yuan	293
 月二十	yue er shi	293
 果阵	guo zhen	293
 百零	bai ling	293
-睇起	di qi	293
+睇起	tai qi	293
 细蚊仔	xi wen zai	293
 训读	xun du	293
-话畀你	hua bi ni	293
-都冇乜	dou mao mie	293
+话畀你	hua bei ni	293
+都冇乜	dou mou mie	293
 韵图	yun tu	293
 食完饭	shi wan fan	293
 从业员	cong ye yuan	292
 千五百	qian wu bai	292
-只不过係	zhi bu guo xi	292
+只不过係	zhi bu guo hai	292
 市民提供	shi min ti gong	292
 提供一啲	ti gong yi di	292
 断咗	duan zuo	292
@@ -1331,17 +1598,20 @@ use_preset_vocabulary: false
 乐街	le jie	291
 保障市民	bao zhang shi min	291
 关爱队	guan ai dui	291
+喺观塘	xi guan tang	291
+坐喺度	zuo xi du	291
 大湾区内	da wan qu nei	291
 宪制	xian zhi	291
 工务工程	gong wu gong cheng	291
 想同你	xiang tong ni	291
 角站	jiao zhan	291
+都冇用	dou mao yong	291
 雪柜	xue gui	291
 饮杯	yin bei	291
 个样好	ge yang hao	290
-令到佢哋	ling dao qu di	290
-冇厘	mao li	290
-冇料	mao liao	290
+令到佢哋	ling dao qu dei	290
+冇厘	mou li	290
+冇料	mou liao	290
 几时先	ji shi xian	290
 去上水	qu shang shui	290
 合并辩论	he bing bian lun	290
@@ -1361,6 +1631,8 @@ use_preset_vocabulary: false
 航空枢纽	hang kong shu niu	288
 返返	fan fan	288
 位同事	wei tong shi	287
+喺旺角	xi wang jiao	287
+喺红磡	xi hong kan	287
 嗰啲乜嘢	ge di mie ye	287
 德街	de jie	287
 拆船	chai chuan	287
@@ -1374,7 +1646,7 @@ use_preset_vocabulary: false
 句说话	ju shuo hua	286
 天后庙	tian hou miao	286
 常任	chang ren	286
-搵紧	wen jin	286
+搵紧	wan jin	286
 政府近年	zheng fu jin nian	286
 晒所有	shai suo you	286
 个谂法	ge shen fa	285
@@ -1382,7 +1654,9 @@ use_preset_vocabulary: false
 劣质㓥房	lie zhi tang fang	285
 发现咗	fa xian zuo	285
 可以帮到	ke yi bang dao	285
-咪又係	mi you xi	285
+咪又係	mi you hai	285
+喺呢间	hai ni jian	285
+喺呢间	xi ne jian	285
 喺呢间	xi ni jian	285
 基层市民	ji ceng shi min	285
 声气	sheng qi	285
@@ -1391,29 +1665,32 @@ use_preset_vocabulary: false
 滚水	gun shui	285
 瞓得	fen de	285
 研讯	yan xun	285
+起上嚟	qi shang lai	285
 陈勇议员	chen yong yi yuan	285
 非法赌博	fei fa du bo	285
 一直以嚟	yi zhi yi li	284
-住喺九龙	zhu xi jiu long	284
+住喺九龙	zhu hai jiu long	284
+剩係	sheng xi	284
 宽减	kuan jian	284
-径係喺	jing xi xi	284
+径係喺	jing hai hai	284
 改变咗	gai bian zuo	284
-梗係要	geng xi yao	284
+梗係要	geng hai yao	284
 直情	zhi qing	284
 薯仔	shu zai	284
 超过三	chao guo san	284
 返到屋企	fan dao wu qi	284
 青山公路	qing shan gong lu	284
+令佢哋	ling qu di	283
 令佢哋	ling qu die	283
 和街	he jie	283
-完全冇	wan quan mao	283
+完全冇	wan quan mou	283
 强化香港	qiang hua xiang gang	283
 款额	kuan e	283
 湾区标准	wan qu biao zhun	283
 激到	ji dao	283
 会带嚟	hui dai li	282
 有几多人	you ji duo ren	282
-正正就係	zheng zheng jiu xi	282
+正正就係	zheng zheng jiu hai	282
 石硖尾	shi xia wei	282
 统计处	tong ji chu	282
 谂通	shen tong	282
@@ -1430,11 +1707,13 @@ use_preset_vocabulary: false
 埲墙	beng qiang	281
 推出更	tui chu geng	281
 本地消费	ben di xiao fei	281
-电话畀	dian hua bi	281
+电话畀	dian hua bei	281
+的确係	de que xi	281
 细声	xi sheng	281
 食咁多	shi gan duo	281
-仲有冇	zhong you mao	280
+仲有冇	zhong you mou	280
 企业出海	qi ye chu hai	280
+可以话係	ke yi hua xi	280
 咁易	han yi	280
 外佣	wai yong	280
 挤塞	ji sai	280
@@ -1444,19 +1723,23 @@ use_preset_vocabulary: false
 严刚议员	yan gang yi yuan	279
 令到市民	ling dao shi min	279
 作模式	zuo mo shi	279
+你睇下	ni di xia	279
 你睇下	ni ti xia	279
-係嚟自	xi li zi	279
-喺台湾	xi tai wan	279
+係嚟自	hai li zi	279
+係相当	xi xiang dang	279
+喺九龙城	xi jiu long cheng	279
+喺台湾	hai tai wan	279
 嗰啲噉	ge di dan	279
 嗰啲噉	guo di dan	279
 嗰啲噉	guo di gan	279
 客嚟	ke li	279
 打晒	da shai	279
-电话俾	dian hua bi	279
+电话俾	dian hua bei	279
 石澳	shi ao	279
 私烟	si yan	279
+话俾我	hua bi wo	279
 走晒	zou shai	279
-都唔係好	dou wu xi hao	279
+都唔係好	dou wu hai hao	279
 间酒店	jian jiu dian	279
 阻吓力	zu xia li	279
 阻街	zu jie	279
@@ -1471,15 +1754,17 @@ use_preset_vocabulary: false
 法律科技	fa lv ke ji	277
 海滨长廊	hai bin chang lang	277
 田街	tian jie	277
+睇翻	di fan	277
 睇翻	ti fan	277
 福道	fu dao	277
 鸡扒	ji ba	277
-交俾	jiao bi	276
+交俾	jiao bei	276
 仲想	zhong xiang	276
-会喺今年	hui xi jin nian	276
-协助佢哋	xie zhu qu di	276
+会喺今年	hui hai jin nian	276
+协助佢哋	xie zhu qu dei	276
 啱唔啱	yan wu yan	276
-喺地下	xi di xia	276
+喺地下	hai di xia	276
+喺将军澳	xi jiang jun ao	276
 持续推	chi xu tui	276
 自资院校	zi zi yuan xiao	276
 都讲咗	dou jiang zuo	276
@@ -1487,21 +1772,25 @@ use_preset_vocabulary: false
 九龙东	jiu long dong	275
 佢老豆	qu lao dou	275
 唔使惊	wu shi jing	275
+喺九龙湾	xi jiu long wan	275
 夹硬	jia ying	275
 审裁	shen cai	275
 种情况	zhong qing kuang	275
 膊头	bo tou	275
 规则衔接	gui ze xian jie	275
 议员分别	yi yuan fen bie	275
+话畀我	hua bi wo	275
 零蚊	ling wen	275
-仲喺度	zhong xi du	274
-值得我哋	zhi de wo di	274
+仲喺度	zhong hai du	274
+值得我哋	zhi de wo dei	274
 医疗专业	yi liao zhuan ye	274
 又一村	you yi cun	274
 唔好同佢	wu hao tong qu	274
-喺北京	xi bei jing	274
+喺北京	hai bei jing	274
+喺度做	xi du zuo	274
 嗰啲噉样	ge di gan yang	274
 康文署	kang wen shu	274
+揾工	wen gong	274
 激死	ji si	274
 着咗	zhao zuo	274
 粤车南下	yue che nan xia	274
@@ -1526,37 +1815,45 @@ use_preset_vocabulary: false
 占咗	zhan zuo	272
 咁多钱	han duo qian	272
 唔出奇	wu chu qi	272
-喺大角咀	xi da jiao ju	272
+喺土瓜湾	xi tu gua wan	272
+喺大角咀	hai da jiao ju	272
+喺深水埗	xi shen shui bu	272
 声请人	sheng qing ren	272
 康街	kang jie	272
 月一号	yue yi hao	272
-真係好难	zhen xi hao nan	272
+真係好难	zhen hai hao nan	272
+眼瞓	yan fan	272
+睇完	di wan	272
 睇完	ti wan	272
 至啱	zhi yan	272
 财爷	cai ye	272
 退咗	tui zuo	272
 遥距	yao ju	272
+都仲係	dou zhong xi	272
 万五千	wan wu qian	271
 专职医疗	zhuan zhi yi liao	271
 二读辩论	er du bian lun	271
-几好睇	ji hao di	271
+净係识	jing xi shi	271
+几好睇	ji hao tai	271
 卜卜	bu bu	271
 去油麻地	qu you ma di	271
 哩啲嘢	li di ye	271
-喺荔枝角	xi li zhi jiao	271
+喺荔枝角	hai li zhi jiao	271
 埋晒啲	mai shai di	271
 扭计	niu ji	271
 提供更加	ti gong geng jia	271
 新口岸	xin kou an	271
 每朝	mei zhao	271
 漏咗	lou zuo	271
-通常都係	tong chang dou xi	271
+通常都係	tong chang dou hai	271
 银纸	yin zhi	271
 马骝	ma liu	271
 骗徒	pian tu	271
-净係得	jing xi de	270
+净係得	jing hai de	270
 劳福局	lao fu ju	270
 吓亲	xia qin	270
+嚟呢度	lai ne du	270
+嚟呢度	lai ni du	270
 嚟呢度	li ni du	270
 好多同事	hao duo tong shi	270
 摆咗	bai zuo	270
@@ -1581,10 +1878,12 @@ use_preset_vocabulary: false
 听佢讲	ting qu jiang	268
 唔单只	wu dan zhi	268
 啡色	fei se	268
-喺清水湾	xi qing shui wan	268
+喺清水湾	hai qing shui wan	268
 嗰个女	guo ge nv	268
 嗰个男	ge ge nan	268
+成日喺度	cheng ri xi du	268
 拎住	lin zhu	268
+曾经喺	ceng jing xi	268
 期望当局	qi wang dang ju	268
 留学香港	liu xue xiang gang	268
 站再转	zhan zai zhuan	268
@@ -1592,9 +1891,10 @@ use_preset_vocabulary: false
 个盒	ge he	267
 人士提供	ren shi ti gong	267
 份报告	fen bao gao	267
-俾你听	bi ni ting	267
+俾你听	bei ni ting	267
 千二百	qian er bai	267
 唔会因为	wu hui yin wei	267
+喺洪水桥	xi hong shui qiao	267
 嘢叫	ye jiao	267
 失去咗	shi qu zuo	267
 宁街	ning jie	267
@@ -1602,13 +1902,20 @@ use_preset_vocabulary: false
 比亚	bi ya	267
 百四十	bai si shi	267
 行人路	xing ren lu	267
+要揾	yao wen	267
 采纳咗	cai na zuo	267
 啊噉样	a dan yang	266
+喺上环	xi shang huan	266
+喺去年	xi qu nian	266
+好耐冇	hao nai mao	266
+睇返	di fan	266
 睇返	ti fan	266
+都係由	dou xi you	266
 乐见政府	le jian zheng fu	265
 传译	chuan yi	265
+冇谂过	mao shen guo	265
 古洞	gu dong	265
-喺长沙湾	xi chang sha wan	265
+喺长沙湾	hai chang sha wan	265
 国际法律	guo ji fa lv	265
 夹埋	jia mai	265
 廿五	nian wu	265
@@ -1618,13 +1925,13 @@ use_preset_vocabulary: false
 油塘	you tang	265
 祥街	xiang jie	265
 间唔中	jian wu zhong	265
-企喺度	qi xi du	264
-係咪真係	xi mi zhen xi	264
+企喺度	qi hai du	264
+係咪真係	hai mi zhen hai	264
 变成咗	bian cheng zuo	264
 咁远	gan yuan	264
-唔係几好	wu xi ji hao	264
-唔係咁好	wu xi gan hao	264
-喺旧年	xi jiu nian	264
+唔係几好	wu hai ji hao	264
+唔係咁好	wu hai gan hao	264
+喺旧年	hai jiu nian	264
 嗌交	ai jiao	264
 土地注册	tu di zhu ce	264
 基本工程	ji ben gong cheng	264
@@ -1641,14 +1948,14 @@ use_preset_vocabulary: false
 听唔到	ting wu dao	263
 感谢陈	gan xie chen	263
 智方便	zhi fang bian	263
-根本冇	gen ben mao	263
+根本冇	gen ben mou	263
 火烛	huo zhu	263
 的士业界	de shi ye jie	263
 紧乜	jin mie	263
 讲咁多	jiang gan duo	263
 跨境交通	kua jing jiao tong	263
 发梦	fa meng	262
-哋倾	di qing	262
+哋倾	dei qing	262
 唔想做	wu xiang zuo	262
 宽免	kuan mian	262
 红筹	hong chou	262
@@ -1658,15 +1965,18 @@ use_preset_vocabulary: false
 只马	zhi ma	261
 咁热	han re	261
 唔出声	wu chu sheng	261
+唔好喺度	wu hao xi du	261
 嗰班	guo ban	261
 声援团	sheng yuan tuan	261
 大榄	da lan	261
 好正常	hao zheng chang	261
 居家安老	ju jia an lao	261
 幅图	fu tu	261
+我哋睇到	wo dei di dao	261
+我哋睇到	wo dei ti dao	261
+我哋睇到	wo di di dao	261
+我哋睇到	wo di tai dao	261
 我哋睇到	wo di ti dao	261
-我哋睇到	wo die di dao	261
-我哋睇到	wo die ti dao	261
 拍咗	pai zuo	261
 支援措施	zhi yuan cuo shi	261
 收屘	shou man	261
@@ -1683,16 +1993,22 @@ use_preset_vocabulary: false
 千零	qian ling	260
 咁样做	han yang zuo	260
 唔可以再	wu ke yi zai	260
-喺某	xi mou	260
+喺尖沙咀	xi jian sha ju	260
+喺新田	xi xin tian	260
+喺某	hai mou	260
+嚟帮	lai bang	260
 建立更	jian li geng	260
+想搵	xiang wen	260
+揾唔到	wen wu dao	260
 渗水问题	shen shui wen ti	260
 职专	zhi zhuan	260
 营办商	ying ban shang	260
 见唔到	jian wu dao	260
-让佢哋	rang qu di	260
+让佢哋	rang qu dei	260
 迟咗	chi zuo	260
+人哋话	ren di hua	259
 人哋话	ren die hua	259
-冇人知	mao ren zhi	259
+冇人知	mou ren zhi	259
 剩低	sheng di	259
 区里边	qu li bian	259
 医疗融资	yi liao rong zi	259
@@ -1710,45 +2026,55 @@ use_preset_vocabulary: false
 设立专	she li zhuan	259
 谂紧	shen jin	259
 食多啲	shi duo di	259
+係讲紧	xi jiang jin	258
+眼睇	yan di	258
 眼睇	yan ti	258
 三个钟	san ge zhong	257
 佢爸爸	qu ba ba	257
 公众卫生	gong zhong wei sheng	257
+冇带	mao dai	257
 冚唪唥	kan feng leng	257
 去西营盘	qu xi ying pan	257
 叫佢做	jiao qu zuo	257
-喺明年	xi ming nian	257
+喺明年	hai ming nian	257
+喺黄大仙	xi huang da xian	257
 噶厦	ga xia	257
 失魂	shi hun	257
 想同佢	xiang tong qu	257
 想唔想	xiang wu xiang	257
 搭的士	da de shi	257
 牙烟	ya yan	257
-畀大家	bi da jia	257
+畀大家	bei da jia	257
 留返	liu fan	257
 请你食	qing ni shi	257
 谂返	shen fan	257
-都係一样	dou xi yi yang	257
+都係一样	dou hai yi yang	257
 上昼	shang zhou	256
 五百蚊	wu bai wen	256
 偷食	tou shi	256
 利得税	li de shui	256
 加入咗	jia ru zuo	256
 咁鬼	han gui	256
+唔係净係	wu hai jing xi	256
+唔係净係	wu xi jing hai	256
+唔係净係	wu xi jing xi	256
 唔舍得	wu she de	256
 啱先	an xian	256
-喺澳门	xi ao men	256
+喺澳门	hai ao men	256
 够唔够	gou wu gou	256
 家庭友善	jia ting you shan	256
 换咗	huan zuo	256
 西九龙站	xi jiu long zhan	256
 贸发局	mao fa ju	256
 超过十	chao guo shi	256
+一直都係	yi zhi dou xi	255
 两蚊	liang wen	255
 伺服器	ci fu qi	255
 佢揸	qu zha	255
-俾大家	bi da jia	255
+俾大家	bei da jia	255
+冇几耐	mao ji nai	255
 唔介意	wu jie yi	255
+喺网上	xi wang shang	255
 工程顾问	gong cheng gu wen	255
 差饷	chai xiang	255
 托儿服务	tuo er fu wu	255
@@ -1757,40 +2083,45 @@ use_preset_vocabulary: false
 阴功	yin gong	255
 个演讲	ge yan jiang	254
 吓眼	xia yan	254
-咪睇	mi di	254
+咪睇	mi tai	254
 啱啱出	yan yan chu	254
+喺上水	xi shang shui	254
 大角嘴	da jiao zui	254
 幅相	fu xiang	254
 廿几	nian ji	254
 接纳咗	jie na zuo	254
 新界东	xin jie dong	254
-有冇睇	you mao di	254
+有冇睇	you mou tai	254
 条腰	tiao yao	254
 渗水办	shen shui ban	254
 立法建议	li fa jian yi	254
-简直係	jian zhi xi	254
+简直係	jian zhi hai	254
 细路女	xi lu nv	254
 经贸办	jing mao ban	254
 证明咗	zheng ming zuo	254
-话俾你	hua bi ni	254
+话俾你	hua bei ni	254
 赶唔切	gan wu qie	254
 超过四	chao guo si	254
 路政署	lu zheng shu	254
-送俾	song bi	254
+送俾	song bei	254
 都唔肯	dou wu ken	254
+钟意睇	zhong yi di	254
 钟意睇	zhong yi ti	254
-集中喺	ji zhong xi	254
+集中喺	ji zhong hai	254
 顿道	dun dao	254
 鼻哥	bi ge	254
-依然係	yi ran xi	253
+依然係	yi ran hai	253
+係咪真	xi mi zhen	253
 公众教育	gong zhong jiao yu	253
 初头	chu tou	253
 单车径	dan che jing	253
 唔公平	wu gong ping	253
 啖气	dan qi	253
-喺外国	xi wai guo	253
+喺外国	hai wai guo	253
+喺筲箕湾	xi shao ji wan	253
 收费改革	shou fei gai ge	253
 港铁公司	gang tie gong si	253
+确实係	que shi xi	253
 种唔同	zhong wu tong	253
 要唔要	yao wu yao	253
 都仲未	dou zhong wei	253
@@ -1798,19 +2129,23 @@ use_preset_vocabulary: false
 今次修例	jin ci xiu li	252
 代币化	dai bi hua	252
 体嚟讲	ti li jiang	252
+係一件	xi yi jian	252
 去咗边度	qu zuo bian du	252
 唔甩	wu shuai	252
-喺深圳	xi shen zhen	252
-喺鲗鱼涌	xi zei yu yong	252
+喺深圳	hai shen zhen	252
+喺鲗鱼涌	hai zei yu yong	252
 正式开	zheng shi kai	252
 牌费	pai fei	252
 百六十	bai liu shi	252
 能唔能够	neng wu neng gou	252
+都係非常	dou xi fei chang	252
 都留意到	dou liu yi dao	252
 项条文	xiang tiao wen	252
+唔好畀	wu hao bi	251
 将呢啲	jiang ni di	251
 你讲嘢	ni jiang ye	250
 信唔信	xin wu xin	250
+俾人打	bi ren da	250
 出一系列	chu yi xi lie	250
 去九龙城	qu jiu long cheng	250
 去何文田	qu he wen tian	250
@@ -1819,37 +2154,46 @@ use_preset_vocabulary: false
 听吓	ting xia	250
 咁衰	gan shuai	250
 商经局	shang jing ju	250
-喺长洲	xi chang zhou	250
+喺长洲	hai chang zhou	250
 套剧	tao ju	250
-就係诶	jiu xi ei	250
+就係诶	jiu hai ei	250
 手指公	shou zhi gong	250
-畀老	bi lao	250
+畀老	bei lao	250
 石岗	shi gang	250
 笪地	da di	250
-话俾佢	hua bi qu	250
+话俾佢	hua bei qu	250
 零舍	ling she	250
 一程多站	yi cheng duo zhan	249
 专上院校	zhuan shang yuan xiao	249
 再培训局	zai pei xun ju	249
-去睇医生	qu di yi sheng	249
+去睇医生	qu tai yi sheng	249
 后屘	hou man	249
+喺半山区	xi ban shan qu	249
+喺柴湾	xi chai wan	249
 噉样样	dan yang yang	249
+嚟搵	lai wan	249
+嚟搵	lai wen	249
+嚟搵	li wen	249
 展现咗	zhan xian zuo	249
 扮嘢	ban ye	249
 早排	zao pai	249
 最啱	zui yan	249
+睇起	di qi	249
 睇起	ti qi	249
 破咗	po zuo	249
 禁烟区	jin yan qu	249
+话畀你	hua bi ni	249
 豁免书	huo mian shu	249
+都冇乜	dou mao mie	249
 专上学院	zhuan shang xue yuan	248
 倾计	qing ji	248
 兔仔	tu zai	248
 全面推	quan mian tui	248
-分别喺	fen bie xi	248
+分别喺	fen bie hai	248
 制定咗	zhi ding zuo	248
+只不过係	zhi bu guo xi	248
 周街	zhou jie	248
-喺香港仔	xi xiang gang zai	248
+喺香港仔	hai xiang gang zai	248
 应该加强	ying gai jia qiang	248
 新一份	xin yi fen	248
 景台	jing tai	248
@@ -1862,16 +2206,16 @@ use_preset_vocabulary: false
 丰街	feng jie	247
 乱晒	luan shai	247
 佢太太	qu tai tai	247
-係世界上	xi shi jie shang	247
+係世界上	hai shi jie shang	247
 值得支持	zhi de zhi chi	247
-即係哩个	ji xi li ge	247
+即係哩个	ji hai li ge	247
 去九龙塘	qu jiu long tang	247
 只碟	zhi die	247
 唔知边个	wu zhi bian ge	247
 唔识得	wu shi de	247
 唔郁	wu yu	247
 唔食得	wu shi de	247
-喺英国	xi ying guo	247
+喺英国	hai ying guo	247
 应承咗	ying cheng zuo	247
 打造国际	da zao guo ji	247
 犯咗	fan zuo	247
@@ -1884,9 +2228,12 @@ use_preset_vocabulary: false
 部电视	bu dian shi	247
 香港打造	xiang gang da zao	247
 鬼死	gui si	247
+令到佢哋	ling dao qu di	246
 令到佢哋	ling dao qu die	246
+冇厘	mao li	246
+冇料	mao liao	246
 发牌制度	fa pai zhi du	246
-唔知係咪	wu zhi xi mi	246
+唔知係咪	wu zhi hai mi	246
 唔知点算	wu zhi dian suan	246
 好核突	hao he tu	246
 嫲嫲	ma ma	246
@@ -1905,23 +2252,23 @@ use_preset_vocabulary: false
 香港电台	xiang gang dian tai	246
 不单止	bu dan zhi	244
 作出更	zuo chu geng	244
-係咪应该	xi mi ying gai	244
+係咪应该	hai mi ying gai	244
 做啲乜	zuo di mie	244
-冇嘢做	mao ye zuo	244
-冇用㗎	mao yong jia	244
+冇嘢做	mou ye zuo	244
+冇用㗎	mou yong jia	244
 写低	xie di	244
 剩返	sheng fan	244
 匿埋	ni mai	244
 去唔去	qu wu qu	244
 去边度食	qu bian du shi	244
-只係一个	zhi xi yi ge	244
+只係一个	zhi hai yi ge	244
 咁容易	gan rong yi	244
 唔喐	wu yu	244
 啱啱先	yan yan xian	244
-喺火炭	xi huo tan	244
+喺火炭	hai huo tan	244
 山泥倾泻	shan ni qing xie	244
 房屋供应	fang wu gong ying	244
-揾食	wen shi	244
+揾食	wan shi	244
 搬屋	ban wu	244
 散咗	san zuo	244
 杀咗	sha zuo	244
@@ -1932,7 +2279,7 @@ use_preset_vocabulary: false
 藉住	jie zhu	244
 访港旅客	fang gang lv ke	244
 长者房屋	chang zhe fang wu	244
-係噉㗎	xi gan jia	243
+係噉㗎	hai gan jia	243
 去薄扶林	qu bo fu lin	243
 去跑马地	qu pao ma di	243
 只船	zhi chuan	243
@@ -1942,6 +2289,7 @@ use_preset_vocabulary: false
 好逼	hao bi	243
 抗胰岛素	kang yi dao su	243
 提高咗	ti gao zuo	243
+搵紧	wen jin	243
 早前咧	zao qian lie	243
 晒啲钱	shai di qian	243
 条友仔	tiao you zai	243
@@ -1953,42 +2301,50 @@ use_preset_vocabulary: false
 资助大学	zi zhu da xue	243
 起晒	qi shai	243
 阿蛇	a she	243
-俾佢听	bi qu ting	242
+俾佢听	bei qu ting	242
 做多啲	zuo duo di	242
 出黎	chu li	242
 去深水埗	qu shen shui bu	242
 发布咗	fa bu zuo	242
-唔止係	wu zhi xi	242
+咪又係	mi you xi	242
+唔止係	wu zhi hai	242
 嗰套	ge tao	242
 嚟到去	li dao qu	242
-始终都係	shi zhong dou xi	242
+始终都係	shi zhong dou hai	242
 投入服务	tou ru fu wu	242
 斯特	si te	242
 新土地	xin tu di	242
-有冇其他	you mao qi ta	242
+有冇其他	you mou qi ta	242
 浸会大学	jin hui da xue	242
 的而且确	de er qie que	242
+瞓得	fan de	242
 穿咗	chuan zuo	242
 要挨	yao ai	242
 讲稿附录	jiang gao fu lu	242
 辅助生育	fu zhu sheng yu	242
 非牟利	fei mou li	242
 黄大仙区	huang da xian qu	242
-不仅係	bu jin xi	241
+一直以嚟	yi zhi yi lai	241
+不仅係	bu jin hai	241
 举办咗	ju ban zuo	241
 企起身	qi qi shen	241
+住喺九龙	zhu xi jiu long	241
 佐敦	zuo dun	241
-係犯法	xi fan fa	241
-俾市民	bi shi min	241
+係犯法	hai fan fa	241
+俾市民	bei shi min	241
 创科人才	chuang ke ren cai	241
 创科企业	chuang ke qi ye	241
 又唔想	you wu xiang	241
 唔好彩	wu hao cai	241
-嘢都冇	ye dou mao	241
+嘢都冇	ye dou mou	241
 嘥气	sai qi	241
-成日俾	cheng ri bi	241
+径係喺	jing hai xi	241
+径係喺	jing xi hai	241
+径係喺	jing xi xi	241
+成日俾	cheng ri bei	241
 曱甴	yue zha	241
 机管局	ji guan ju	241
+梗係要	geng xi yao	241
 沙岭	sha ling	241
 由治及兴	you zhi ji xing	241
 结他	jie ta	241
@@ -1997,16 +2353,18 @@ use_preset_vocabulary: false
 都几难	dou ji nan	241
 长者提供	chang zhe ti gong	241
 高质素	gao zhi su	241
+完全冇	wan quan mao	240
 一啲专	yi di zhuan	239
 万八	wan ba	239
 东铁线	dong tie xian	239
 件褛	jian lv	239
+会带嚟	hui dai lai	239
 佢女朋友	qu nv peng you	239
-俾人呃	bi ren e	239
+俾人呃	bei ren e	239
 做错嘢	zuo cuo ye	239
 全面检视	quan mian jian shi	239
 兰街	lan jie	239
-冇益	mao yi	239
+冇益	mou yi	239
 去山顶	qu shan ding	239
 吸烟产品	xi yan chan pin	239
 咁冻	gan dong	239
@@ -2014,23 +2372,24 @@ use_preset_vocabulary: false
 唔使再	wu shi zai	239
 唔想再	wu xiang zai	239
 唔认得	wu ren de	239
-喺山顶	xi shan ding	239
-喺纽约	xi niu yue	239
-喺跑马地	xi pao ma di	239
+喺山顶	hai shan ding	239
+喺纽约	hai niu yue	239
+喺跑马地	hai pao ma di	239
 嗰个诶	ge ge ei	239
-嚟揾	li wen	239
+嚟揾	li wan	239
 就走咗	jiu zou zuo	239
 带遮	dai zhe	239
 应该积极	ying gai ji ji	239
 德道	de dao	239
 愈嚟愈	yu li yu	239
 我问佢	wo wen qu	239
-揾返	wen fan	239
+揾返	wan fan	239
 搬咗	ban zuo	239
 星加坡	xing jia po	239
-畀你哋	bi ni di	239
+正正就係	zheng zheng jiu xi	239
+畀你哋	bei ni dei	239
 百一十	bai yi shi	239
-睇落好	di luo hao	239
+睇落好	tai luo hao	239
 羁留	ji liu	239
 落大雨	luo da yu	239
 裇衫	xu shan	239
@@ -2038,28 +2397,35 @@ use_preset_vocabulary: false
 部相机	bu xiang ji	239
 醒咗	xing zuo	239
 阿嫲	a ma	239
-麻麻哋	ma ma di	239
-俾我听	bi wo ting	238
+麻麻哋	ma ma dei	239
+仲有冇	zhong you mao	238
+俾我听	bei wo ting	238
 内联外通	nei lian wai tong	238
 十亿元	shi yi yuan	238
 唔好搞	wu hao gao	238
-喺床	xi chuang	238
+喺床	hai chuang	238
 嗰样嘢	ge yang ye	238
 坐监	zuo jian	238
 外汇基金	wai hui ji jin	238
 大厦管理	da xia guan li	238
 实施咗	shi shi zuo	238
 形成咗	xing cheng zuo	238
-想揾	xiang wen	238
-睇得到	di de dao	238
+想揾	xiang wan	238
+电话畀	dian hua bi	238
+睇得到	tai de dao	238
 都提出咗	dou ti chu zuo	238
 铺头	pu tou	238
 食咁多	shi han duo	238
-係有必要	xi you bi yao	237
-冇见过	mao jian guo	237
+係嚟自	hai lai zi	237
+係嚟自	xi lai zi	237
+係嚟自	xi li zi	237
+係有必要	hai you bi yao	237
+冇见过	mou jian guo	237
 咁恶	gan e	237
 唔好嘈	wu hao cao	237
+喺台湾	xi tai wan	237
 嗰段	ge duan	237
+客嚟	ke lai	237
 市民大众	shi min da zhong	237
 廉署	lian shu	237
 戆居	gang ju	237
@@ -2067,13 +2433,15 @@ use_preset_vocabulary: false
 排档	pai dang	237
 申索	shen suo	237
 电子驾照	dian zi jia zhao	237
+电话俾	dian hua bi	237
 细细个	xi xi ge	237
 自愿医保	zi yuan yi bao	237
 营运基金	ying yun ji jin	237
 讲说话	jiang shuo hua	237
+都唔係好	dou wu xi hao	237
 都有一啲	dou you yi di	237
 都有唔少	dou you wu shao	237
-都算係	dou suan xi	237
+都算係	dou suan hai	237
 预留咗	yu liu zuo	237
 马湾	ma wan	237
 三十蚊	san shi wen	235
@@ -2090,14 +2458,14 @@ use_preset_vocabulary: false
 咁开心	gan kai xin	235
 唔识讲	wu shi jiang	235
 唔高兴	wu gao xing	235
-喺牛池湾	xi niu chi wan	235
+喺牛池湾	hai niu chi wan	235
 嗱嗱	na na	235
 嚟食饭	li shi fan	235
 大潭	da tan	235
 大耳窿	da er long	235
 好唔开心	hao wu kai xin	235
-妈住喺	ma zhu xi	235
-宜家我哋	yi jia wo di	235
+妈住喺	ma zhu hai	235
+宜家我哋	yi jia wo dei	235
 屙尿	e niao	235
 度做乜	du zuo mie	235
 廿岁	nian sui	235
@@ -2115,45 +2483,49 @@ use_preset_vocabulary: false
 职系	zhi xi	235
 觉得哩个	jue de li ge	235
 角度嚟	jiao du li	235
-话畀佢	hua bi qu	235
+话畀佢	hua bei qu	235
 返乡下	fan xiang xia	235
 钟意玩	zhong yi wan	235
 间茶餐厅	jian cha can ting	235
 香港出世	xiang gang chu shi	235
 九八	jiu ba	234
-係关乎	xi guan hu	234
+交俾	jiao bi	234
+会喺今年	hui xi jin nian	234
+係关乎	hai guan hu	234
+协助佢哋	xie zhu qu di	234
 协助佢哋	xie zhu qu die	234
 啱唔啱	an wu an	234
 啱唔啱	an wu yan	234
 啱唔啱	yan wu an	234
-好好睇	hao hao di	234
+喺地下	xi di xia	234
+好好睇	hao hao tai	234
 客量	ke liang	234
 就得㗎	jiu de jia	234
 屋企食饭	wu qi shi fan	234
 年以嚟	nian yi li	234
 忽略咗	hu lve zuo	234
-打电话俾	da dian hua bi	234
+打电话俾	da dian hua bei	234
 旅客嚟	lv ke li	234
-易俾人	yi bi ren	234
+易俾人	yi bei ren	234
 楼面面积	lou mian mian ji	234
 牌证	pai zheng	234
 玩嘢	wan ye	234
 申诉专员	shen su zhuan yuan	234
 蚀底	shi di	234
 走咗去	zou zuo qu	234
-预计喺	yu ji xi	234
+预计喺	yu ji hai	234
 食物业	shi wu ye	234
 五十蚊	wu shi wen	233
-从来冇	cong lai mao	233
+从来冇	cong lai mou	233
 促请当局	cu qing dang ju	233
-冇做过	mao zuo guo	233
+冇做过	mou zuo guo	233
 冧咗	lin zuo	233
 出嚟做	chu li zuo	233
 十分支持	shi fen zhi chi	233
-即係比较	ji xi bi jiao	233
+即係比较	ji hai bi jiao	233
 咁嘈	gan cao	233
 唔知做乜	wu zhi zuo mie	233
-喺机场	xi ji chang	233
+喺机场	hai ji chang	233
 嗰件事	ge jian shi	233
 嘈到	cao dao	233
 嚟探	li tan	233
@@ -2167,7 +2539,10 @@ use_preset_vocabulary: false
 积极咁样	ji ji gan yang	233
 讲出嚟	jiang chu li	233
 香园围	xiang yuan wei	233
+仲喺度	zhong xi du	232
+值得我哋	zhi de wo di	232
 值得我哋	zhi de wo die	232
+喺北京	xi bei jing	232
 嗰啲噉样	ge di dan yang	232
 嗰啲噉样	guo di dan yang	232
 嗰啲噉样	guo di gan yang	232
@@ -2179,21 +2554,22 @@ use_preset_vocabulary: false
 估唔到佢	gu wu dao qu	231
 你有乜嘢	ni you mie ye	231
 你讲乜	ni jiang mie	231
-係好明	xi hao ming	231
+係好明	hai hao ming	231
 保持紧密	bao chi jin mi	231
-俾老细	bi lao xi	231
+俾老细	bei lao xi	231
 倾下	qing xia	231
 全港市民	quan gang shi min	231
 具前瞻性	ju qian zhan xing	231
 几得意	ji de yi	231
-咪喺度	mi xi du	231
+咪喺度	mi hai du	231
 喐手	yu shou	231
-喺薄扶林	xi bo fu lin	231
+喺大角咀	xi da jiao ju	231
+喺薄扶林	hai bo fu lin	231
 嗰个女仔	ge ge nv zai	231
 嚿石	huo shi	231
 好挂住	hao gua zhu	231
 市区重建	shi qu zhong jian	231
-打电话畀	da dian hua bi	231
+打电话畀	da dian hua bei	231
 把炮	ba pao	231
 拉哥斯	la ge si	231
 拉斯	la si	231
@@ -2202,6 +2578,7 @@ use_preset_vocabulary: false
 旅游业界	lv you ye jie	231
 林议员	lin yi yuan	231
 标志住	biao zhi zhu	231
+真係好难	zhen xi hao nan	231
 离开咗	li kai zuo	231
 等韵	deng yun	231
 至啱	zhi an	231
@@ -2214,11 +2591,13 @@ use_preset_vocabulary: false
 预早	yu zao	231
 便利市民	bian li shi min	230
 全自由行	quan zi you xing	230
+几好睇	ji hao di	230
 几好睇	ji hao ti	230
 前线人员	qian xian ren yuan	230
 千六百	qian liu bai	230
 叫咩名	jiao mie ming	230
-喺金钟	xi jin zhong	230
+喺荔枝角	xi li zhi jiao	230
+喺金钟	hai jin zhong	230
 完税	wan shui	230
 工程开支	gong cheng kai zhi	230
 带嚟更	dai li geng	230
@@ -2233,15 +2612,17 @@ use_preset_vocabulary: false
 等一阵	deng yi zhen	230
 见过佢	jian guo qu	230
 跌落嚟	die luo li	230
+通常都係	tong chang dou xi	230
 都有唔同	dou you wu tong	230
-都睇唔到	dou di wu dao	230
-难揾	nan wen	230
+都睇唔到	dou tai wu dao	230
+难揾	nan wan	230
 高才通	gao cai tong	230
 默书	mo shu	230
 与大湾区	yu da wan qu	229
 偷咗	tou zuo	229
 僭建	jian jian	229
-净係识得	jing xi shi de	229
+净係得	jing xi de	229
+净係识得	jing hai shi de	229
 出去食	chu qu shi	229
 刊宪	kan xian	229
 唔使担心	wu shi dan xin	229
@@ -2255,7 +2636,7 @@ use_preset_vocabulary: false
 民政事务	min zheng shi wu	229
 渔农业	yu nong ye	229
 环保斗	huan bao dou	229
-睇起嚟	di qi li	229
+睇起嚟	tai qi li	229
 营运模式	ying yun mo shi	229
 落马洲	luo ma zhou	229
 要谂下	yao shen xia	229
@@ -2267,9 +2648,9 @@ use_preset_vocabulary: false
 个明星	ge ming xing	227
 个英文字	ge ying wen zi	227
 买唔到	mai wu dao	227
-人哋讲	ren di jiang	227
-俾人捉	bi ren zhuo	227
-俾警察	bi jing cha	227
+人哋讲	ren dei jiang	227
+俾人捉	bei ren zhuo	227
+俾警察	bei jing cha	227
 全息眼镜	quan xi yan jing	227
 公共医疗	gong gong yi liao	227
 内地相关	nei di xiang guan	227
@@ -2281,13 +2662,14 @@ use_preset_vocabulary: false
 同啲朋友	tong di peng you	227
 咁大只	gan da zhi	227
 咪成日	mi cheng ri	227
-喺东涌	xi dong yong	227
-喺呢度咧	xi ne du lie	227
-喺指定	xi zhi ding	227
-喺门口	xi men kou	227
+喺东涌	hai dong yong	227
+喺呢度咧	hai ne du lie	227
+喺指定	hai zhi ding	227
+喺清水湾	xi qing shui wan	227
+喺门口	hai men kou	227
 嗰个男	guo ge nan	227
 嗰句	ge ju	227
-嚟搵我	li wen wo	227
+嚟搵我	li wan wo	227
 四十五万	si shi wu wan	227
 塘道	tang dao	227
 多谢各位	duo xie ge wei	227
@@ -2302,9 +2684,9 @@ use_preset_vocabulary: false
 欧陆哲学	ou lu zhe xue	227
 死晒	si shai	227
 盛街	sheng jie	227
-真係惨	zhen xi can	227
+真係惨	zhen hai can	227
 眼光光	yan guang guang	227
-睇唔出	di wu chu	227
+睇唔出	tai wu chu	227
 瞓著	fen zhu	227
 第三街	di san jie	227
 经济注入	jing ji zhu ru	227
@@ -2316,154 +2698,195 @@ use_preset_vocabulary: false
 阿琪	a qi	227
 鬼五马六	gui wu ma liu	227
 鸡噉	ji gan	227
-冇任何	mao ren he	226
+俾你听	bi ni ting	226
+冇任何	mou ren he	226
 可以拎	ke yi lin	226
 咁紧张	gan jin zhang	226
 唔同类型	wu tong lei xing	226
 好好㗎	hao hao jia	226
 有咩事	you mie shi	226
-留喺屋企	liu xi wu qi	226
+留喺屋企	liu hai wu qi	226
 限制咗	xian zhi zuo	226
 仲以为	zhong yi wei	225
-冇兴趣	mao xing qu	225
+冇兴趣	mou xing qu	225
 前嗰排	qian ge pai	225
-去睇下	qu di xia	225
+去睇下	qu tai xia	225
 可以用嚟	ke yi yong li	225
-有冇谂过	you mao shen guo	225
+喺长沙湾	xi chang sha wan	225
+有冇谂过	you mou shen guo	225
 有效咁样	you xiao han yang	225
-真係冇得	zhen xi mao de	225
+真係冇得	zhen hai mou de	225
 边度嚟	bian du li	225
+企喺度	qi xi du	224
+係咪真係	hai mi zhen xi	224
+係咪真係	xi mi zhen hai	224
+係咪真係	xi mi zhen xi	224
 咁远	han yuan	224
+唔係几好	wu xi ji hao	224
+唔係咁好	wu hai han hao	224
+唔係咁好	wu xi gan hao	224
 唔係咁好	wu xi han hao	224
+喺旧年	xi jiu nian	224
 上升咗	shang sheng zuo	223
 乜都唔识	mie dou wu shi	223
 乜野	mie ye	223
-係喺石	xi xi shi	223
+係喺石	hai hai shi	223
 做埋啲	zuo mai di	223
 又唔记得	you wu ji de	223
 句嘢	ju ye	223
 咪走	mi zou	223
-唔係个个	wu xi ge ge	223
+唔係个个	wu hai ge ge	223
 唔干净	wu gan jing	223
-喺台上	xi tai shang	223
-喺大陆	xi da lu	223
-喺石塘咀	xi shi tang ju	223
-多数都係	duo shu dou xi	223
+喺台上	hai tai shang	223
+喺大陆	hai da lu	223
+喺石塘咀	hai shi tang ju	223
+多数都係	duo shu dou hai	223
 大声啲	da sheng di	223
 完全唔同	wan quan wu tong	223
 寄咗	ji zuo	223
 拎走	lin zou	223
 掉咗佢	diao zuo qu	223
-真係唔识	zhen xi wu shi	223
+根本冇	gen ben mao	223
+真係唔识	zhen hai wu shi	223
 讲咁多	jiang han duo	223
 返返去	fan fan qu	223
 乜嘢叫	mie ye jiao	222
-俾人炒	bi ren chao	222
+俾人炒	bei ren chao	222
 咁叻	gan le	222
+哋倾	di qing	222
 哋倾	die qing	222
 啱啱开	yan yan kai	222
-喺上海	xi shang hai	222
-喺度谂	xi du shen	222
+喺上海	hai shang hai	222
+喺度谂	hai du shen	222
 涵盖咗	han gai zuo	222
 等等呢啲	deng deng ne di	222
 仲记得	zhong ji de	221
-停留喺	ting liu xi	221
+停留喺	ting liu hai	221
 咁粗	gan cu	221
 唔少市民	wu shao shi min	221
-喺天水围	xi tian shui wei	221
-喺当地	xi dang di	221
-无疑係	wu yi xi	221
-真係令人	zhen xi ling ren	221
+喺天水围	hai tian shui wei	221
+喺当地	hai dang di	221
+喺某	xi mou	221
+无疑係	wu yi hai	221
+真係令人	zhen hai ling ren	221
+让佢哋	rang qu di	221
 让佢哋	rang qu die	221
 讲得啱	jiang de yan	221
 谂住去	shen zhu qu	221
+冇人知	mao ren zhi	220
+对我嚟讲	dui wo lai jiang	220
 个靓女	ge liang nv	219
 乜嘢分别	mie ye fen bie	219
 仲有两	zhong you liang	219
 仲有几	zhong you ji	219
-你係边	ni xi bian	219
-係一件好	xi yi jian hao	219
-冇礼貌	mao li mao	219
-即係哩啲	ji xi li di	219
+你係边	ni hai bian	219
+係一件好	hai yi jian hao	219
+冇礼貌	mou li mao	219
+即係哩啲	ji hai li di	219
 咁细个	gan xi ge	219
 唔单单	wu dan dan	219
 唔满意	wu man yi	219
-喺唔喺	xi wu xi	219
-喺新界	xi xin jie	219
+喺唔喺	hai wu hai	219
+喺新界	hai xin jie	219
 大个咗	da ge zuo	219
 好似有啲	hao si you di	219
-帮我睇	bang wo di	219
+帮我睇	bang wo tai	219
 悭啲	qian di	219
 拎出	lin chu	219
 日返工	ri fan gong	219
-畀你睇	bi ni di	219
-聚焦喺	ju jiao xi	219
+畀你睇	bei ni tai	219
+聚焦喺	ju jiao hai	219
 舒服啲	shu fu di	219
-话畀我知	hua bi wo zhi	219
-都係值得	dou xi zhi de	219
+话畀我知	hua bei wo zhi	219
+都係值得	dou hai zhi de	219
 都要返	dou yao fan	219
-争取喺	zheng qu xi	218
-俾其他	bi qi ta	218
+争取喺	zheng qu hai	218
+俾其他	bei qi ta	218
 做唔做	zuo wu zuo	218
 同佢倾	tong qu qing	218
-帮助佢哋	bang zhu qu di	218
-俾人闹	bi ren nao	216
+喺明年	xi ming nian	218
+帮助佢哋	bang zhu qu dei	218
+畀大家	bi da jia	218
+都係一样	dou xi yi yang	218
+喺澳门	xi ao men	217
+俾人闹	bei ren nao	216
+俾大家	bi da jia	216
 唔好以为	wu hao yi wei	216
 唔理佢	wu li qu	216
 收唔到	shou wu dao	216
-鼓励佢哋	gu li qu di	216
+鼓励佢哋	gu li qu dei	216
 你谂下	ni shen xia	215
 佢男朋友	qu nan peng you	215
+依然係	yi ran xi	215
 其他嗰啲	qi ta ge di	215
-冇腰骨	mao yao gu	215
+冇腰骨	mou yao gu	215
+咪睇	mi di	215
 咪睇	mi ti	215
 唔抵得	wu di de	215
 啱啱出	an an chu	215
 啱啱出	an yan chu	215
 啱啱出	yan an chu	215
-喺坪洲	xi ping zhou	215
+喺坪洲	hai ping zhou	215
+喺外国	xi wai guo	215
 嗰个女人	ge ge nv ren	215
 年嚟咧	nian li lie	215
 我见到啲	wo jian dao di	215
-揾钱	wen qian	215
-政府喺推	zheng fu xi tui	215
+揾钱	wan qian	215
+政府喺推	zheng fu hai tui	215
+有冇睇	you mao di	215
+有冇睇	you mao tai	215
 有冇睇	you mao ti	215
-畀人打	bi ren da	215
-畀我睇	bi wo di	215
-真係衰	zhen xi shuai	215
-送畀	song bi	215
+有冇睇	you mou di	215
+有冇睇	you mou ti	215
+畀人打	bei ren da	215
+畀我睇	bei wo tai	215
+真係衰	zhen hai shuai	215
+简直係	jian zhi xi	215
+话俾你	hua bi ni	215
+送俾	song bi	215
+送畀	song bei	215
 长远嚟讲	chang yuan li jiang	215
+集中喺	ji zhong xi	215
 食唔落	shi wu luo	215
+体嚟讲	ti lai jiang	214
+喺深圳	xi shen zhen	214
+喺鲗鱼涌	xi zei yu yong	214
 一啲比较	yi di bi jiao	213
 又唔识	you wu shi	213
-司长喺	si chang xi	213
+司长喺	si chang hai	213
 怀疑佢	huai yi qu	213
 有咩问题	you mie wen ti	213
 立咗一个	li zuo yi ge	213
-你真係要	ni zhen xi yao	212
-俾心机	bi xin ji	212
+你真係要	ni zhen hai yao	212
+俾心机	bei xin ji	212
 做咗几	zuo zuo ji	212
-同佢哋讲	tong qu di jiang	212
+同佢哋讲	tong qu dei jiang	212
 咁复杂	gan fu za	212
 咁衰	han shuai	212
-就冇咗	jiu mao zuo	212
+喺长洲	xi chang zhou	212
+就係诶	jiu xi ei	212
+就冇咗	jiu mou zuo	212
 就变咗	jiu bian zuo	212
 就唔见咗	jiu wu jian zuo	212
 接落嚟	jie luo li	212
 有乜嘢事	you mie ye shi	212
 有咩嘢	you mie ye	212
+畀老	bi lao	212
+话俾佢	hua bi qu	212
 近年嚟	jin nian li	212
 返大陆	fan da lu	212
+去睇医生	qu di yi sheng	211
 去睇医生	qu ti yi sheng	211
 最啱	zui an	211
 仲有其他	zhong you qi ta	210
 佢唔肯	qu wu ken	210
 佢讲乜	qu jiang mie	210
-係噉话	xi gan hua	210
-係相当之	xi xiang dang zhi	210
-係话即係	xi hua ji xi	210
+係噉话	hai gan hua	210
+係相当之	hai xiang dang zhi	210
+係话即係	hai hua ji hai	210
 做啲乜嘢	zuo di mie ye	210
-冇乜点	mao mie dian	210
+冇乜点	mou mie dian	210
+分别喺	fen bie xi	210
 十年嚟	shi nian li	210
 可能有啲	ke neng you di	210
 咁懒	gan lan	210
@@ -2472,387 +2895,548 @@ use_preset_vocabulary: false
 唔够瞓	wu gou fen	210
 唔明点解	wu ming dian jie	210
 唔知丑	wu zhi chou	210
-喺度做乜	xi du zuo mie	210
-喺欧洲	xi ou zhou	210
+喺度做乜	hai du zuo mie	210
+喺欧洲	hai ou zhou	210
+喺香港仔	xi xiang gang zai	210
 嗰个男人	ge ge nan ren	210
-好难搵	hao nan wen	210
+好难搵	hao nan wan	210
 有啲学生	you di xue sheng	210
 满晒	man shai	210
 熄咗	xi zuo	210
 由得佢	you de qu	210
-畀我听	bi wo ting	210
-真係好鬼	zhen xi hao gui	210
-讲嘢冇	jiang ye mao	210
-都係靠	dou xi kao	210
-都冇晒	dou mao shai	210
+畀我听	bei wo ting	210
+真係好鬼	zhen hai hao gui	210
+讲嘢冇	jiang ye mou	210
+都係靠	dou hai kao	210
+都冇晒	dou mou shai	210
+係世界上	xi shi jie shang	209
 做咗一个	zuo zuo yi ge	209
-周围都係	zhou wei dou xi	209
+即係哩个	ji xi li ge	209
+周围都係	zhou wei dou hai	209
 唔中意	wu zhong yi	209
-喺街度	xi jie du	209
+唔知係咪	wu zhi xi mi	209
+喺英国	xi ying guo	209
+喺街度	hai jie du	209
 家都仲	jia dou zhong	209
-就係为咗	jiu xi wei zuo	209
+就係为咗	jiu hai wei zuo	209
 得唔错	de wu cuo	209
 拎返	lin fan	209
 行埋嚟	xing mai li	209
 你唔需要	ni wu xu yao	207
+係咪应该	xi mi ying gai	207
+冇嘢做	mao ye zuo	207
 冇用㗎	mao yong ga	207
+冇用㗎	mao yong jia	207
+冇用㗎	mou yong ga	207
+只係一个	zhi xi yi ge	207
 咁容易	han rong yi	207
 咁认真	gan ren zhen	207
 啱啱先	an an xian	207
 啱啱先	an yan xian	207
 啱啱先	yan an xian	207
-嚟睇下	li di xia	207
-居住喺	ju zhu xi	207
+喺火炭	xi huo tan	207
+嚟睇下	li tai xia	207
+居住喺	ju zhu hai	207
+揾食	wen shi	207
 攞晒	luo shai	207
-永远都係	yong yuan dou xi	207
-睇一睇	di yi di	207
+永远都係	yong yuan dou hai	207
+睇一睇	tai yi tai	207
 进行一啲	jin xing yi di	207
 都唔出奇	dou wu chu qi	207
 为咗配合	wei zuo pei he	206
-主要都係	zhu yao dou xi	206
-从来都冇	cong lai dou mao	206
+主要都係	zhu yao dou hai	206
+从来都冇	cong lai dou mou	206
 佢个样好	qu ge yang hao	206
-係噉㗎	xi dan ga	206
-係噉㗎	xi dan jia	206
+係噉㗎	hai dan ga	206
+係噉㗎	hai dan jia	206
+係噉㗎	hai gan ga	206
 係噉㗎	xi gan ga	206
-係香港最	xi xiang gang zui	206
+係噉㗎	xi gan jia	206
+係香港最	hai xiang gang zui	206
 做咗咁多	zuo zuo gan duo	206
-冇咁易	mao gan yi	206
-再揾	zai wen	206
+冇咁易	mou gan yi	206
+再揾	zai wan	206
 出来做嘢	chu lai zuo ye	206
 分咗手	fen zuo shou	206
 又唔使	you wu shi	206
 取消咗	qu xiao zuo	206
-同你哋讲	tong ni di jiang	206
+同你哋讲	tong ni dei jiang	206
 咁大个人	han da ge ren	206
 咁大声	gan da sheng	206
 唔听话	wu ting hua	206
 唔好嘥	wu hao sai	206
-喺台北	xi tai bei	206
-喺大埔滘	xi da pu jiao	206
-喺现行	xi xian xing	206
-喺西湾河	xi xi wan he	206
+喺台北	hai tai bei	206
+喺大埔滘	hai da pu jiao	206
+喺现行	hai xian xing	206
+喺西湾河	hai xi wan he	206
 嗰条友	guo tiao you	206
-因住畀	yin zhu bi	206
+因住畀	yin zhu bei	206
 对于一啲	dui yu yi di	206
 少少嘢	shao shao ye	206
-正係积极	zheng xi ji ji	206
-真係激	zhen xi ji	206
-睇吓先	di xia xian	206
+正係积极	zheng hai ji ji	206
+真係激	zhen hai ji	206
+睇吓先	tai xia xian	206
 等咗你	deng zuo ni	206
-话俾你听	hua bi ni ting	206
+话俾你听	hua bei ni ting	206
 重有乜嘢	zhong you mie ye	206
+俾佢听	bi qu ting	205
+唔止係	wu zhi xi	205
 嗰套	guo tao	205
+嚟到去	lai dao qu	205
+始终都係	shi zhong dou xi	205
+有冇其他	you mao qi ta	205
+不仅係	bu jin xi	204
+係犯法	xi fan fa	204
+俾市民	bi shi min	204
 做呢啲嘢	zuo ne di ye	204
-咧仍然係	lie reng ran xi	204
+咧仍然係	lie reng ran hai	204
 唔够钱	wu gou qian	204
-唔好净係	wu hao jing xi	204
-喺呢一度	xi ne yi du	204
-就係其中	jiu xi qi zhong	204
+唔好净係	wu hao jing hai	204
+喺呢一度	hai ne yi du	204
+嘢都冇	ye dou mao	204
+就係其中	jiu hai qi zhong	204
 引入一啲	yin ru yi di	204
+成日俾	cheng ri bi	204
 捐咗	juan zuo	204
-睇新闻	di xin wen	204
-冇乜所谓	mao mie suo wei	203
+睇新闻	tai xin wen	204
+俾人呃	bi ren e	203
+冇乜所谓	mou mie suo wei	203
+冇益	mao yi	203
 削弱咗	xue ruo zuo	203
 发嬲	fa niao	203
 咁冻	han dong	203
+咁多年嚟	gan duo nian lai	203
+咁多年嚟	han duo nian lai	203
 咁多年嚟	han duo nian li	203
 唔知点样	wu zhi dian yang	203
-喺同一个	xi tong yi ge	203
-喺同年	xi tong nian	203
-喺青衣	xi qing yi	203
+喺同一个	hai tong yi ge	203
+喺同年	hai tong nian	203
+喺山顶	xi shan ding	203
+喺纽约	xi niu yue	203
+喺跑马地	xi pao ma di	203
+喺青衣	hai qing yi	203
 嗰个诶	guo ge ei	203
 嗰班人	ge ban ren	203
+嚟揾	lai wan	203
+嚟揾	lai wen	203
+嚟揾	li wen	203
+愈嚟愈	yu lai yu	203
+揾返	wen fan	203
 死咗之后	si zuo zhi hou	203
+畀你哋	bei ni di	203
+畀你哋	bei ni die	203
+畀你哋	bi ni dei	203
+畀你哋	bi ni di	203
 畀你哋	bi ni die	203
-睇住啲	di zhu di	203
+睇住啲	tai zhu di	203
+睇落好	di luo hao	203
 睇落好	ti luo hao	203
 蚀咗	shi zuo	203
+麻麻哋	ma ma di	203
 麻麻哋	ma ma die	203
+俾我听	bi wo ting	202
+喺床	xi chuang	202
 嗰样嘢	guo yang ye	202
+想揾	xiang wen	202
+睇得到	di de dao	202
 睇得到	ti de dao	202
-住喺北角	zhu xi bei jiao	201
+住喺北角	zhu hai bei jiao	201
 作出一啲	zuo chu yi di	201
-俾人发现	bi ren fa xian	201
-俾差佬	bi chai lao	201
+係有必要	xi you bi yao	201
+俾人发现	bei ren fa xian	201
+俾差佬	bei chai lao	201
 做错咗	zuo cuo zuo	201
+冇见过	mao jian guo	201
 剪咗	jian zuo	201
 卖晒	mai shai	201
 咁恶	han e	201
-喺又一村	xi you yi cun	201
-喺蓝田	xi lan tian	201
+喺又一村	hai you yi cun	201
+喺蓝田	hai lan tian	201
 嗰段	guo duan	201
-嚟睇吓	li di xia	201
+嚟睇吓	li tai xia	201
 多嘢做	duo ye zuo	201
 已经做咗	yi jing zuo zuo	201
 执咗笠	zhi zuo li	201
 攞返	luo fan	201
 整咗个	zheng zuo ge	201
-爹哋	die di	201
-畀人闹	bi ren nao	201
-睇得出	di de chu	201
+爹哋	die dei	201
+畀人闹	bei ren nao	201
+睇得出	tai de chu	201
 瞓唔著	fen wu zhu	201
-角度嚟睇	jiao du li di	201
+角度嚟睇	jiao du li tai	201
 解决唔到	jie jue wu dao	201
 记唔记得	ji wu ji de	201
 讲埋啲	jiang mai di	201
 设立一啲	she li yi di	201
+都算係	dou suan xi	201
 靓唔靓	liang wu liang	201
-係咪需要	xi mi xu yao	200
-偷睇	tou di	200
-匿喺	ni xi	200
-唔係好明	wu xi hao ming	200
+係咪需要	hai mi xu yao	200
+偷睇	tou tai	200
+匿喺	ni hai	200
+唔係好明	wu hai hao ming	200
 唔好贪	wu hao tan	200
 唔对路	wu dui lu	200
 唔知几时	wu zhi ji shi	200
-喺今年内	xi jin nian nei	200
+喺今年内	hai jin nian nei	200
 嗰间公司	ge jian gong si	200
 扮晒	ban shai	200
 违反咗	wei fan zuo	200
 黐住	chi zhu	200
 咁开心	han kai xin	199
+喺牛池湾	xi niu chi wan	199
+嚟食饭	lai shi fan	199
+妈住喺	ma zhu xi	199
+宜家我哋	yi jia wo di	199
 宜家我哋	yi jia wo die	199
 更好咁样	geng hao han yang	199
-人际关係	ren ji guan xi	198
-仅仅係	jin jin xi	198
-分布喺	fen bu xi	198
+角度嚟	jiao du lai	199
+话畀佢	hua bi qu	199
+人际关係	ren ji guan hai	198
+仅仅係	jin jin hai	198
+从来冇	cong lai mao	198
+係关乎	xi guan hu	198
+冇做过	mao zuo guo	198
+出嚟做	chu lai zuo	198
+分布喺	fen bu hai	198
 包含咗	bao han zuo	198
+即係比较	ji xi bi jiao	198
 咁嘈	han cao	198
 唔同地方	wu tong di fang	198
-喺沙头角	xi sha tou jiao	198
+喺机场	xi ji chang	198
+喺沙头角	hai sha tou jiao	198
 嗰件事	guo jian shi	198
+嚟探	lai tan	198
+好好睇	hao hao di	198
 好好睇	hao hao ti	198
 就得㗎	jiu de ga	198
+年以嚟	nian yi lai	198
 打烂咗	da lan zuo	198
+打电话俾	da dian hua bi	198
 抌咗	dan zuo	198
+旅客嚟	lv ke lai	198
+易俾人	yi bi ren	198
 某一啲	mou yi di	198
 煮嘢食	zhu ye shi	198
 积极咁样	ji ji han yang	198
-纳咗我哋	na zuo wo di	198
+纳咗我哋	na zuo wo dei	198
+讲出嚟	jiang chu lai	198
+预计喺	yu ji xi	198
 不停噉	bu ting gan	196
+係好明	xi hao ming	196
+俾老细	bi lao xi	196
 借啲意	jie di yi	196
-冇几何	mao ji he	196
-前身係	qian shen xi	196
-匿埋喺	ni mai xi	196
+冇几何	mou ji he	196
+前身係	qian shen hai	196
+匿埋喺	ni mai hai	196
 叫你唔好	jiao ni wu hao	196
 同佢一齐	tong qu yi qi	196
 咁丑	gan chou	196
 咁狼	gan lang	196
+咪喺度	mi xi du	196
 唔使返工	wu shi fan gong	196
 唔好掂	wu hao dian	196
 唔忿气	wu fen qi	196
 唔话得	wu hua de	196
 唞吓	tou xia	196
 啱啱开始	yan yan kai shi	196
-喺出便	xi chu bian	196
-喺愉景湾	xi yu jing wan	196
-喺牛头角	xi niu tou jiao	196
-喺街上	xi jie shang	196
+喺出便	hai chu bian	196
+喺愉景湾	hai yu jing wan	196
+喺牛头角	hai niu tou jiao	196
+喺薄扶林	xi bo fu lin	196
+喺街上	hai jie shang	196
 嗰个同学	ge ge tong xue	196
 嗰个女仔	guo ge nv zai	196
 嚟我屋企	li wo wu qi	196
+打电话畀	da dian hua bi	196
 挞咗	ta zuo	196
 搬咗去	ban zuo qu	196
-搵人帮	wen ren bang	196
-畀多啲	bi duo di	196
+搵人帮	wan ren bang	196
+畀多啲	bei duo di	196
 瞓得好	fen de hao	196
 耐唔耐	nai wu nai	196
 跌咗落地	die zuo luo di	196
-都係十分	dou xi shi fen	196
+都係十分	dou hai shi fen	196
 都唔知几	dou wu zhi ji	196
 食唔食	shi wu shi	196
-佢哋本身	qu di ben shen	195
-係十分之	xi shi fen zhi	195
+佢哋本身	qu dei ben shen	195
+係十分之	hai shi fen zhi	195
 去做一啲	qu zuo yi di	195
-嫁俾	jia bi	195
+喺金钟	xi jin zhong	195
+嫁俾	jia bei	195
 展示咗	zhan shi zuo	195
-揾唔到工	wen wu dao gong	195
-话俾佢听	hua bi qu ting	195
+带嚟更	dai lai geng	195
+揾唔到工	wan wu dao gong	195
+话俾佢听	hua bei qu ting	195
+跌落嚟	die luo lai	195
 跟住落嚟	gen zhu luo li	195
+都睇唔到	dou di wu dao	195
 都睇唔到	dou ti wu dao	195
+难揾	nan wen	195
+净係识得	jing xi shi de	194
+睇起嚟	di qi lai	194
+睇起嚟	di qi li	194
+睇起嚟	tai qi lai	194
+睇起嚟	ti qi lai	194
 睇起嚟	ti qi li	194
 乜都唔知	mie dou wu zhi	193
 买咗两	mai zuo liang	193
-只係需要	zhi xi xu yao	193
+只係需要	zhi hai xu yao	193
 可以悭	ke yi qian	193
 唔使成日	wu shi cheng ri	193
-喺加拿大	xi jia na da	193
-喺实验室	xi shi yan shi	193
-喺石硖尾	xi shi xia wei	193
-好难揾	hao nan wen	193
-成日俾人	cheng ri bi ren	193
-我哋平时	wo di ping shi	193
+喺加拿大	hai jia na da	193
+喺实验室	hai shi yan shi	193
+喺石硖尾	hai shi xia wei	193
+好难揾	hao nan wan	193
+成日俾人	cheng ri bei ren	193
+我哋平时	wo dei ping shi	193
 晒冷	shai leng	193
 答啱	da yan	193
-而家仲係	er jia zhong xi	193
+而家仲係	er jia zhong hai	193
 跟住嗰个	gen zhu ge ge	193
+人哋讲	ren di jiang	192
 人哋讲	ren die jiang	192
+俾人捉	bi ren zhuo	192
+俾警察	bi jing cha	192
+冇任何	mao ren he	192
 咁大只	han da zhi	192
 咁紧张	han jin zhang	192
+喺东涌	xi dong yong	192
+喺呢度咧	hai ni du lie	192
+喺呢度咧	xi ne du lie	192
 喺呢度咧	xi ni du lie	192
+喺指定	xi zhi ding	192
+喺门口	xi men kou	192
 嗰句	guo ju	192
+嚟搵我	lai wan wo	192
+嚟搵我	lai wen wo	192
+嚟搵我	li wen wo	192
 好好㗎	hao hao ga	192
+晚瞓	wan fan	192
+留喺屋企	liu xi wu qi	192
+真係惨	zhen xi can	192
+睇唔出	di wu chu	192
 睇唔出	ti wu chu	192
+瞓著	fan zhu	192
 鸡噉	ji dan	192
 九唔搭八	jiu wu da ba	191
 仲有一啲	zhong you yi di	191
-係老奉	xi lao feng	191
-俾人踢	bi ren ti	191
-冇读过	mao du guo	191
+係老奉	hai lao feng	191
+俾人踢	bei ren ti	191
+冇兴趣	mao xing qu	191
+冇读过	mou du guo	191
 再嚟过	zai li guo	191
 前嗰排	qian guo pai	191
+去睇下	qu di xia	191
 去睇下	qu ti xia	191
 另外嗰个	ling wai ge ge	191
+可以用嚟	ke yi yong lai	191
 咁串	gan chuan	191
 咁巴闭	gan ba bi	191
-喺乡下	xi xiang xia	191
-喺度嘈	xi du cao	191
-喺街边	xi jie bian	191
+喺乡下	hai xiang xia	191
+喺度嘈	hai du cao	191
+喺街边	hai jie bian	191
 嗰度有个	ge du you ge	191
 噉望住	gan wang zhu	191
 嚟唔嚟	li wu li	191
-天气真係	tian qi zhen xi	191
-开放俾	kai fang bi	191
-我哋搵到	wo di wen dao	191
-有冇兴趣	you mao xing qu	191
+天气真係	tian qi zhen hai	191
+开放俾	kai fang bei	191
+我哋搵到	wo dei wan dao	191
+有冇兴趣	you mou xing qu	191
+有冇谂过	you mao shen guo	191
 毁咗	hui zuo	191
 水煲	shui bao	191
+真係冇得	zhen hai mao de	191
+真係冇得	zhen xi mao de	191
+真係冇得	zhen xi mou de	191
 细个嗰时	xi ge ge shi	191
-话畀你知	hua bi ni zhi	191
+话畀你知	hua bei ni zhi	191
 读书嗰阵	du shu ge zhen	191
+边度嚟	bian du lai	191
 钟意同佢	zhong yi tong qu	191
 食唔晒	shi wu shai	191
 黑晒	hei shai	191
-俾你睇	bi ni di	190
+俾你睇	bei ni tai	190
 唔算好	wu suan hao	190
-喺马鞍山	xi ma an shan	190
+喺马鞍山	hai ma an shan	190
 已经讲咗	yi jing jiang zuo	190
 市民嚟讲	shi min li jiang	190
 引发咗	yin fa zuo	190
-活喺一个	huo xi yi ge	190
+活喺一个	huo hai yi ge	190
 爆晒	bao shai	190
-留喺香港	liu xi xiang gang	190
-被认为係	bei ren wei xi	190
+留喺香港	liu hai xiang gang	190
+被认为係	bei ren wei hai	190
 谂一谂	shen yi shen	190
-都係相当	dou xi xiang dang	190
+都係相当	dou hai xiang dang	190
+係喺石	hai xi shi	189
+係喺石	xi hai shi	189
+係喺石	xi xi shi	189
+唔係个个	wu xi ge ge	189
+喺台上	xi tai shang	189
+喺大陆	xi da lu	189
+喺石塘咀	xi shi tang ju	189
+多数都係	duo shu dou xi	189
+真係唔识	zhen xi wu shi	189
 乜嘢叫做	mie ye jiao zuo	188
-冇胆	mao dan	188
-净係靠	jing xi kao	188
+俾人炒	bi ren chao	188
+冇胆	mou dan	188
+净係靠	jing hai kao	188
 咁叻	han le	188
-咧就係诶	lie jiu xi ei	188
+咧就係诶	lie jiu hai ei	188
 唔想返	wu xiang fan	188
 啱啱开	an an kai	188
 啱啱开	an yan kai	188
 啱啱开	yan an kai	188
-喺度搞	xi du gao	188
+喺上海	xi shang hai	188
+喺度搞	hai du gao	188
+喺度谂	xi du shen	188
 已经到咗	yi jing dao zuo	188
-本身就係	ben shen jiu xi	188
+本身就係	ben shen jiu hai	188
 消失咗	xiao shi zuo	188
 等等呢啲	deng deng ni di	188
 迟啲先	chi di xian	188
+停留喺	ting liu xi	187
 咁粗	han cu	187
+喺天水围	xi tian shui wei	187
+喺当地	xi dang di	187
+无疑係	wu yi xi	187
+真係令人	zhen xi ling ren	187
 讲得啱	jiang de an	187
-一直喺度	yi zhi xi du	186
+一直喺度	yi zhi hai du	186
 买咗只	mai zuo zhi	186
+你係边	ni xi bian	186
 佢老窦	qu lao dou	186
-俾差人	bi chai ren	186
+係一件好	xi yi jian hao	186
+俾差人	bei chai ren	186
 做嘢做到	zuo ye zuo dao	186
 做埋晒啲	zuo mai shai di	186
-冇带遮	mao dai zhe	186
+冇带遮	mou dai zhe	186
+冇礼貌	mao li mao	186
+即係哩啲	ji xi li di	186
 受唔住	shou wu zhu	186
 咁细个	han xi ge	186
 咪搞	mi gao	186
 唔多唔少	wu duo wu shao	186
 唔知讲乜	wu zhi jiang mie	186
 唔阻你	wu zu ni	186
-喺八乡	xi ba xiang	186
-嫁畀	jia bi	186
+喺八乡	hai ba xiang	186
+喺唔喺	hai wu xi	186
+喺唔喺	xi wu hai	186
+喺唔喺	xi wu xi	186
+喺新界	xi xin jie	186
+嫁畀	jia bei	186
 帮佢做	bang qu zuo	186
+帮我睇	bang wo di	186
 帮我睇	bang wo ti	186
 开咗间	kai zuo jian	186
 持续咁样	chi xu gan yang	186
-搵翻	wen fan	186
+搵翻	wan fan	186
 毕咗业	bi zuo ye	186
 污糟嘢	wu zao ye	186
-畀人睇	bi ren di	186
+畀人睇	bei ren tai	186
+畀你睇	bei ni di	186
+畀你睇	bei ni ti	186
+畀你睇	bi ni di	186
+畀你睇	bi ni tai	186
 畀你睇	bi ni ti	186
 瞓低	fen di	186
 砂煲	sha bao	186
 精准咁样	jing zhun gan yang	186
+聚焦喺	ju jiao xi	186
 认得佢	ren de qu	186
 讲错嘢	jiang cuo ye	186
 设置咗	she zhi zuo	186
+话畀我知	hua bi wo zhi	186
 谂住买	shen zhu mai	186
 返到去	fan dao qu	186
+都係值得	dou xi zhi de	186
 醒返	xing fan	186
+争取喺	zheng qu xi	185
+俾其他	bi qi ta	185
+帮助佢哋	bang zhu qu di	185
 帮助佢哋	bang zhu qu die	185
-喺空中	xi kong zhong	184
+喺空中	hai kong zhong	184
 接受唔到	jie shou wu dao	184
-放咗喺	fang zuo xi	184
+放咗喺	fang zuo hai	184
 用嚟做	yong li zuo	184
-目的就係	mu de jiu xi	184
+目的就係	mu de jiu hai	184
 乜嘢意思	mie ye yi si	183
 介唔介意	jie wu jie yi	183
 令我谂	ling wo shen	183
 依托咪酯	yi tuo mi zhi	183
+俾人闹	bi ren nao	183
 变咗做	bian zuo zuo	183
 听取咗	ting qu zuo	183
-唔係好识	wu xi hao shi	183
+唔係好识	wu hai hao shi	183
 唔需要再	wu xu yao zai	183
-喺本年	xi ben nian	183
+喺本年	hai ben nian	183
 国际仲裁	guo ji zhong cai	183
 嫁咗	jia zuo	183
-我係认同	wo xi ren tong	183
+我係认同	wo hai ren tong	183
 打电话嚟	da dian hua li	183
 掂唔掂	dian wu dian	183
 搞得掂	gao de dian	183
 激到佢	ji dao qu	183
-睇报纸	di bao zhi	183
-租俾	zu bi	183
+睇报纸	tai bao zhi	183
+租俾	zu bei	183
 而家都仲	er jia dou zhong	183
-试过俾	shi guo bi	183
+试过俾	shi guo bei	183
 调返转	diao fan zhuan	183
+鼓励佢哋	gu li qu di	183
 鼓励佢哋	gu li qu die	183
 其他嗰啲	qi ta guo di	182
+冇腰骨	mao yao gu	182
+喺坪洲	xi ping zhou	182
 嗰个女人	guo ge nv ren	182
+年嚟咧	nian lai lie	182
+揾钱	wen qian	182
+政府喺推	zheng fu xi tui	182
+畀人打	bi ren da	182
+畀我睇	bei wo di	182
+畀我睇	bei wo ti	182
+畀我睇	bi wo di	182
+畀我睇	bi wo tai	182
 畀我睇	bi wo ti	182
+真係衰	zhen xi shuai	182
+送畀	song bi	182
+长远嚟讲	chang yuan lai jiang	182
 不断咁样	bu duan gan yang	181
 买咗三	mai zuo san	181
-住喺湾仔	zhu xi wan zai	181
+住喺湾仔	zhu hai wan zai	181
 依样嘢	yi yang ye	181
-俾老师	bi lao shi	181
-冇人听	mao ren ting	181
-冇讲过	mao jiang guo	181
-剩係识	sheng xi shi	181
-即係亚视	ji xi ya shi	181
+俾老师	bei lao shi	181
+冇人听	mou ren ting	181
+冇讲过	mou jiang guo	181
+剩係识	sheng hai shi	181
+即係亚视	ji hai ya shi	181
+司长喺	si chang xi	181
 呃唔到	e wu dao	181
 咁核突	gan he tu	181
 咿喐	yi yu	181
-唔单单係	wu dan dan xi	181
+唔单单係	wu dan dan hai	181
 唔能够再	wu neng gou zai	181
 唔饮得	wu yin de	181
 啊嗰啲噉	a ge di gan	181
-喺某啲	xi mou di	181
-喺海边	xi hai bian	181
-喺石岗	xi shi gang	181
-喺课室	xi ke shi	181
+喺某啲	hai mou di	181
+喺海边	hai hai bian	181
+喺石岗	hai shi gang	181
+喺课室	hai ke shi	181
 嗰个男仔	ge ge nan zai	181
 多啲时间	duo di shi jian	181
 嫁唔出	jia wu chu	181
 就嚟开	jiu li kai	181
-帮我睇住	bang wo di zhu	181
-打俾我	da bi wo	181
+帮我睇住	bang wo tai zhu	181
+打俾我	da bei wo	181
 拘捕咗	ju bu zuo	181
 掟煲	zheng bao	181
 控制唔到	kong zhi wu dao	181
 搅得掂	jiao de dian	181
-搵番	wen fan	181
+搵番	wan fan	181
 搽咗	cha zuo	181
 无谂过	wu shen guo	181
-根本就冇	gen ben jiu mao	181
+根本就冇	gen ben jiu mou	181
 浪费咗	lang fei zuo	181
-畀番	bi fan	181
-真係辛苦	zhen xi xin ku	181
+畀番	bei fan	181
+真係辛苦	zhen hai xin ku	181
 答返	da fan	181
 细声啲	xi sheng di	181
 自己攞嚟	zi ji luo li	181
@@ -2860,187 +3444,271 @@ use_preset_vocabulary: false
 返黎	fan li	181
 迟啲再	chi di zai	181
 问吓佢	wen xia qu	181
+你真係要	ni zhen xi yao	180
+俾心机	bi xin ji	180
+同佢哋讲	tong qu di jiang	180
 同佢哋讲	tong qu die jiang	180
 咁复杂	han fu za	180
+就冇咗	jiu mao zuo	180
+接落嚟	jie luo lai	180
+近年嚟	jin nian lai	180
 会谂起	hui shen qi	179
-你地睇	ni di di	179
-俾我睇	bi wo di	179
+你地睇	ni di tai	179
+俾我睇	bei wo tai	179
 出嚟做嘢	chu li zuo ye	179
 吸纳咗	xi na zuo	179
-唔係好熟	wu xi hao shu	179
+唔係好熟	wu hai hao shu	179
 唔同领域	wu tong ling yu	179
 唔好谂住	wu hao shen zhu	179
 唔能够只	wu neng gou zhi	179
-喺街头	xi jie tou	179
+喺街头	hai jie tou	179
 嚟咗香港	li zuo xiang gang	179
-摆咗喺	bai zuo xi	179
+摆咗喺	bai zuo hai	179
 满足唔到	man zu wu dao	179
 社会带嚟	she hui dai li	179
 过咗期	guo zuo qi	179
 都见唔到	dou jian wu dao	179
 重返职场	zhong fan zhi chang	179
 食少啲	shi shao di	179
+係噉话	hai dan hua	178
 係噉话	xi dan hua	178
+係噉话	xi gan hua	178
+係相当之	xi xiang dang zhi	178
+係话即係	hai hua ji xi	178
+係话即係	xi hua ji hai	178
+係话即係	xi hua ji xi	178
+冇乜点	mao mie dian	178
+十年嚟	shi nian lai	178
 咁懒	han lan	178
+唔够瞓	wu gou fan	178
+喺度做乜	xi du zuo mie	178
+喺欧洲	xi ou zhou	178
 嗰个男人	guo ge nan ren	178
+好难搵	hao nan wen	178
+畀我听	bi wo ting	178
+真係好鬼	zhen xi hao gui	178
+讲嘢冇	jiang ye mao	178
+都係靠	dou xi kao	178
+都冇晒	dou mao shai	178
 乜鬼嘢	mie gui ye	177
-人哋屋企	ren di wu qi	177
+人哋屋企	ren dei wu qi	177
 住啲钱	zhu di qian	177
-俾人打到	bi ren da dao	177
-俾多啲	bi duo di	177
+俾人打到	bei ren da dao	177
+俾多啲	bei duo di	177
 取代咗	qu dai zuo	177
-唔係咁易	wu xi gan yi	177
+周围都係	zhou wei dou xi	177
+唔係咁易	wu hai gan yi	177
 唔好忘记	wu hao wang ji	177
 唔适宜	wu shi yi	177
-喺出边	xi chu bian	177
-喺地底	xi di di	177
-喺外面	xi wai mian	177
-喺床上	xi chuang shang	177
-喺沙滩	xi sha tan	177
-喺短时间	xi duan shi jian	177
-喺香港岛	xi xiang gang dao	177
+喺出边	hai chu bian	177
+喺地底	hai di di	177
+喺外面	hai wai mian	177
+喺床上	hai chuang shang	177
+喺沙滩	hai sha tan	177
+喺短时间	hai duan shi jian	177
+喺街度	xi jie du	177
+喺香港岛	hai xiang gang dao	177
 嗰段时间	ge duan shi jian	177
 嗰种感觉	ge zhong gan jue	177
-容易俾人	rong yi bi ren	177
+容易俾人	rong yi bei ren	177
+就係为咗	jiu xi wei zuo	177
 带嚟更多	dai li geng duo	177
 当时仲	dang shi zhong	177
 扮靓	ban liang	177
 拎出嚟	lin chu li	177
 杀晒	sha shai	177
-话俾我知	hua bi wo zhi	177
+行埋嚟	xing mai lai	177
+话俾我知	hua bei wo zhi	177
 读唔成书	du wu cheng shu	177
-都係嚟自	dou xi li zi	177
+都係嚟自	dou hai li zi	177
 鸡碎咁多	ji sui gan duo	177
+主要都係	zhu yao dou xi	175
 买咗几	mai zuo ji	175
 买咗架	mai zuo jia	175
-你点睇	ni dian di	175
-俾警方	bi jing fang	175
+从来都冇	cong lai dou mao	175
+你点睇	ni dian tai	175
+係香港最	xi xiang gang zui	175
+俾警方	bei jing fang	175
 做咗咁多	zuo zuo han duo	175
 做晒功课	zuo shai gong ke	175
+冇咁易	mao gan yi	175
 冇咁易	mao han yi	175
-冇埞	mao di	175
+冇咁易	mou han yi	175
+冇埞	mou di	175
+再揾	zai wen	175
 出咗唔少	chu zuo wu shao	175
 发咗达	fa zuo da	175
+同你哋讲	tong ni di jiang	175
 同你哋讲	tong ni die jiang	175
 咁大声	han da sheng	175
 咁认真	han ren zhen	175
-咪揾	mi wen	175
+咪揾	mi wan	175
 唔记得熄	wu ji de xi	175
-喺我隔篱	xi wo ge li	175
+喺台北	xi tai bei	175
+喺大埔滘	xi da pu jiao	175
+喺我隔篱	hai wo ge li	175
+喺现行	xi xian xing	175
+喺西湾河	xi xi wan he	175
 嗰嚿	ge huo	175
+嚟睇下	lai di xia	175
+嚟睇下	lai tai xia	175
+嚟睇下	lai ti xia	175
+嚟睇下	li di xia	175
 嚟睇下	li ti xia	175
+因住畀	yin zhu bi	175
+居住喺	ju zhu xi	175
 彰显咗	zhang xian zuo	175
-想话畀你	xiang hua bi ni	175
+想话畀你	xiang hua bei ni	175
 打镬	da huo	175
-揾阿	wen a	175
+揾阿	wan a	175
 新增咗	xin zeng zuo	175
 早啲瞓	zao di fen	175
-畀佢走	bi qu zou	175
+正係积极	zheng xi ji ji	175
+永远都係	yong yuan dou xi	175
+畀佢走	bei qu zou	175
+真係激	zhen xi ji	175
 着晒	zhao shai	175
+睇一睇	di yi di	175
+睇一睇	di yi tai	175
 睇一睇	di yi ti	175
-睇一睇	ti yi di	175
-睇一睇	ti yi ti	175
-睇下有冇	di xia you mao	175
+睇一睇	tai yi di	175
+睇一睇	tai yi ti	175
+睇下有冇	tai xia you mou	175
+睇吓先	di xia xian	175
 睇吓先	ti xia xian	175
-睇吓有冇	di xia you mao	175
+睇吓有冇	tai xia you mou	175
 粒声唔出	li sheng wu chu	175
+话俾你听	hua bi ni ting	175
 谂返起	shen fan qi	175
 过嚟帮	guo li bang	175
 返到嚟	fan dao li	175
 都谂唔到	dou shen wu dao	175
 锡啲	xi di	175
-闲闲哋	xian xian di	175
+闲闲哋	xian xian dei	175
 需唔需要	xu wu xu yao	175
 黐身	chi shen	175
 下跌咗	xia die zuo	173
-俾其他人	bi qi ta ren	173
+俾其他人	bei qi ta ren	173
 做呢啲嘢	zuo ni di ye	173
-冇人帮	mao ren bang	173
+冇人帮	mou ren bang	173
+咧仍然係	lie reng ran xi	173
 唔同行业	wu tong xing ye	173
+唔好净係	wu hao jing xi	173
 唔好随便	wu hao sui bian	173
-喺今届	xi jin jie	173
-喺依度	xi yi du	173
+喺今届	hai jin jie	173
+喺依度	hai yi du	173
+喺呢一度	hai ni yi du	173
+喺呢一度	xi ne yi du	173
 喺呢一度	xi ni yi du	173
-喺酒楼	xi jiu lou	173
-好似冇乜	hao si mao mie	173
+喺酒楼	hai jiu lou	173
+好似冇乜	hao si mou mie	173
+就係其中	jiu xi qi zhong	173
 就搞掂	jiu gao dian	173
 悭翻	qian fan	173
-揾到工	wen dao gong	173
+揾到工	wan dao gong	173
 收到唔少	shou dao wu shao	173
 整体嚟讲	zheng ti li jiang	173
+睇新闻	di xin wen	173
 睇新闻	ti xin wen	173
-睇起上嚟	di qi shang li	173
+睇起上嚟	tai qi shang li	173
 确立咗	que li zuo	173
 移咗民	yi zuo min	173
 签署咗	qian shu zuo	173
-角度去睇	jiao du qu di	173
+角度去睇	jiao du qu tai	173
 识讲嘢	shi jiang ye	173
 过咗十	guo zuo shi	173
+冇乜所谓	mao mie suo wei	172
+喺同一个	xi tong yi ge	172
+喺同年	xi tong nian	172
+喺青衣	xi qing yi	172
 嗰班人	guo ban ren	172
+睇住啲	di zhu di	172
 睇住啲	ti zhu di	172
 一啲特定	yi di te ding	171
 乜乜乜	mie mie mie	171
 印证咗	yin zheng zuo	171
 听唔明	ting wu ming	171
-喺厨房	xi chu fang	171
-喺国际上	xi guo ji shang	171
-必须係要	bi xu xi yao	171
+喺厨房	hai chu fang	171
+喺国际上	hai guo ji shang	171
+必须係要	bi xu hai yao	171
 攞唔到	luo wu dao	171
-有冇见过	you mao jian guo	171
+有冇见过	you mou jian guo	171
 游客嚟	you ke li	171
 窒碍咗	zhi ai zuo	171
 见唔见到	jian wu jian dao	171
-让到我哋	rang dao wo di	171
+让到我哋	rang dao wo dei	171
+住喺北角	zhu xi bei jiao	170
+係咪需要	xi mi xu yao	170
+俾人发现	bi ren fa xian	170
+俾差佬	bi chai lao	170
+偷睇	tou di	170
 偷睇	tou ti	170
+匿喺	ni xi	170
+唔係好明	wu xi hao ming	170
+喺今年内	xi jin nian nei	170
+喺又一村	xi you yi cun	170
+喺蓝田	xi lan tian	170
 嗰间公司	guo jian gong si	170
+嚟睇吓	lai di xia	170
+嚟睇吓	lai tai xia	170
+嚟睇吓	lai ti xia	170
+嚟睇吓	li di xia	170
 嚟睇吓	li ti xia	170
+爹哋	die di	170
 爹哋	die die	170
+畀人闹	bi ren nao	170
+睇得出	di de chu	170
 睇得出	ti de chu	170
+瞓唔著	fan wu zhu	170
+角度嚟睇	jiao du lai di	170
+角度嚟睇	jiao du lai tai	170
+角度嚟睇	jiao du lai ti	170
+角度嚟睇	jiao du li di	170
 角度嚟睇	jiao du li ti	170
 不嬲都好	bu niao dou hao	169
 买咗件	mai zuo jian	169
 佢孭	qu mie	169
-係噉谂	xi gan shen	169
-俾人拉	bi ren la	169
-俾人笑	bi ren xiao	169
-俾波士	bi bo shi	169
-冇厘搭霎	mao li da sha	169
-冇钱买	mao qian mai	169
-冇食过	mao shi guo	169
+係噉谂	hai gan shen	169
+俾人拉	bei ren la	169
+俾人笑	bei ren xiao	169
+俾波士	bei bo shi	169
+冇厘搭霎	mou li da sha	169
+冇钱买	mou qian mai	169
+冇食过	mou shi guo	169
 升咗职	sheng zuo zhi	169
 原谅佢	yuan liang qu	169
 去佢屋企	qu qu wu qi	169
 吸引唔少	xi yin wu shao	169
-咪净係	mi jing xi	169
+咪净係	mi jing hai	169
 唔使返学	wu shi fan xue	169
-唔係有心	wu xi you xin	169
-唔想俾人	wu xiang bi ren	169
+唔係有心	wu hai you xin	169
+唔想俾人	wu xiang bei ren	169
 唔排除	wu pai chu	169
 唔死得	wu si de	169
-喺屋企睇	xi wu qi di	169
-喺我面前	xi wo mian qian	169
+喺屋企睇	hai wu qi tai	169
+喺我面前	hai wo mian qian	169
 嗰啲叫做	ge di jiao zuo	169
-因住畀人	yin zhu bi ren	169
+因住畀人	yin zhu bei ren	169
 奠定咗	dian ding zuo	169
-好难搵到	hao nan wen dao	169
+好难搵到	hao nan wan dao	169
 学识咗	xue shi zuo	169
-安街係喺	an jie xi xi	169
-封信畀	feng xin bi	169
-就冇再	jiu mao zai	169
+安街係喺	an jie hai hai	169
+封信畀	feng xin bei	169
+就冇再	jiu mou zai	169
 已经唔再	yi jing wu zai	169
 惊唔惊	jing wu jing	169
-我哋成班	wo di cheng ban	169
-我哋睇翻	wo di di fan	169
-挤喺	ji xi	169
+我哋成班	wo dei cheng ban	169
+我哋睇翻	wo dei tai fan	169
+挤喺	ji hai	169
 搅大咗	jiao da zuo	169
 搽啲	cha di	169
 放咗学	fang zuo xue	169
 晒你啲	shai ni di	169
 煲水	bao shui	169
-畀佢搅	bi qu jiao	169
-畀老师	bi lao shi	169
+畀佢搅	bei qu jiao	169
+畀老师	bei lao shi	169
 瘦咗	shou zuo	169
-究竟係点	jiu jing xi dian	169
+究竟係点	jiu jing hai dian	169
 觉得哩啲	jue de li di	169
 赢唔到	ying wu dao	169
 都唔想做	dou wu xiang zuo	169
@@ -3049,57 +3717,261 @@ use_preset_vocabulary: false
 闩咗	shuan zuo	169
 饮醉咗	yin zui zuo	169
 鸡啄唔断	ji zhuo wu duan	169
+人际关係	ren ji guan xi	168
+仅仅係	jin jin xi	168
+分布喺	fen bu xi	168
+喺沙头角	xi sha tou jiao	168
+纳咗我哋	na zuo wo di	168
 纳咗我哋	na zuo wo die	168
 不停噉	bu ting dan	166
+冇几何	mao ji he	166
+前身係	qian shen xi	166
+匿埋喺	ni mai xi	166
 咁丑	han chou	166
 咁狼	han lang	166
 啱啱开始	an an kai shi	166
 啱啱开始	an yan kai shi	166
 啱啱开始	yan an kai shi	166
+喺出便	xi chu bian	166
+喺愉景湾	xi yu jing wan	166
+喺牛头角	xi niu tou jiao	166
+喺街上	xi jie shang	166
 嗰个同学	guo ge tong xue	166
+嚟我屋企	lai wo wu qi	166
+搵人帮	wen ren bang	166
+畀多啲	bi duo di	166
+瞓得好	fan de hao	166
+都係十分	dou xi shi fen	166
+佢哋本身	qu di ben shen	165
 佢哋本身	qu die ben shen	165
+係十分之	xi shi fen zhi	165
+嫁俾	jia bi	165
+揾唔到工	wen wu dao gong	165
+话俾佢听	hua bi qu ting	165
+跟住落嚟	gen zhu luo lai	165
+只係需要	zhi xi xu yao	164
+喺加拿大	xi jia na da	164
+喺实验室	xi shi yan shi	164
+喺石硖尾	xi shi xia wei	164
+好难揾	hao nan wen	164
+成日俾人	cheng ri bi ren	164
+我哋平时	wo di ping shi	164
 我哋平时	wo die ping shi	164
 答啱	da an	164
+而家仲係	er jia zhong xi	164
 跟住嗰个	gen zhu guo ge	164
+係老奉	xi lao feng	162
+俾人踢	bi ren ti	162
+冇读过	mao du guo	162
+再嚟过	zai lai guo	162
 另外嗰个	ling wai guo ge	162
 咁串	han chuan	162
 咁巴闭	han ba bi	162
+喺乡下	xi xiang xia	162
+喺度嘈	xi du cao	162
+喺街边	xi jie bian	162
 嗰度有个	guo du you ge	162
 噉望住	dan wang zhu	162
+嚟唔嚟	lai wu lai	162
+嚟唔嚟	lai wu li	162
+嚟唔嚟	li wu lai	162
+天气真係	tian qi zhen xi	162
+开放俾	kai fang bi	162
+我哋搵到	wo dei wen dao	162
+我哋搵到	wo di wan dao	162
+我哋搵到	wo di wen dao	162
+我哋搵到	wo die wan dao	162
 我哋搵到	wo die wen dao	162
+有冇兴趣	you mao xing qu	162
 细个嗰时	xi ge guo shi	162
+话畀你知	hua bi ni zhi	162
 读书嗰阵	du shu guo zhen	162
+俾你睇	bei ni di	161
+俾你睇	bei ni ti	161
+俾你睇	bi ni di	161
+俾你睇	bi ni tai	161
 俾你睇	bi ni ti	161
+喺马鞍山	xi ma an shan	161
+市民嚟讲	shi min lai jiang	161
+活喺一个	huo xi yi ge	161
+留喺香港	liu xi xiang gang	161
+被认为係	bei ren wei xi	161
+都係相当	dou xi xiang dang	161
+冇胆	mao dan	159
+净係靠	jing xi kao	159
+咧就係诶	lie jiu xi ei	159
+喺度搞	xi du gao	159
+本身就係	ben shen jiu xi	159
+一直喺度	yi zhi xi du	158
+俾差人	bi chai ren	158
+冇带遮	mao dai zhe	158
+喺八乡	xi ba xiang	158
+嫁畀	jia bi	158
 持续咁样	chi xu han yang	158
+搵翻	wen fan	158
+畀人睇	bei ren di	158
+畀人睇	bei ren ti	158
+畀人睇	bi ren di	158
+畀人睇	bi ren tai	158
 畀人睇	bi ren ti	158
+瞓低	fan di	158
 精准咁样	jing zhun han yang	158
+喺空中	xi kong zhong	156
+放咗喺	fang zuo xi	156
+用嚟做	yong lai zuo	156
+目的就係	mu de jiu xi	156
+唔係好识	wu xi hao shi	155
+喺本年	xi ben nian	155
+我係认同	wo xi ren tong	155
+打电话嚟	da dian hua lai	155
+睇报纸	di bao zhi	155
 睇报纸	ti bao zhi	155
+租俾	zu bi	155
+试过俾	shi guo bi	155
 不断咁样	bu duan han yang	153
+住喺湾仔	zhu xi wan zai	153
+俾老师	bi lao shi	153
+冇人听	mao ren ting	153
+冇讲过	mao jiang guo	153
+剩係识	sheng xi shi	153
+即係亚视	ji xi ya shi	153
 咁核突	han he tu	153
+唔单单係	wu dan dan xi	153
 啊嗰啲噉	a ge di dan	153
 啊嗰啲噉	a guo di dan	153
 啊嗰啲噉	a guo di gan	153
+喺某啲	xi mou di	153
+喺海边	xi hai bian	153
+喺石岗	xi shi gang	153
+喺课室	xi ke shi	153
 嗰个男仔	guo ge nan zai	153
+就嚟开	jiu lai kai	153
+帮我睇住	bang wo di zhu	153
 帮我睇住	bang wo ti zhu	153
+打俾我	da bi wo	153
+搵番	wen fan	153
+根本就冇	gen ben jiu mao	153
+畀番	bi fan	153
+真係辛苦	zhen xi xin ku	153
+自己攞嚟	zi ji luo lai	153
+你地睇	ni di di	152
 你地睇	ni di ti	152
+俾我睇	bei wo di	152
+俾我睇	bei wo ti	152
+俾我睇	bi wo di	152
+俾我睇	bi wo tai	152
 俾我睇	bi wo ti	152
+出嚟做嘢	chu lai zuo ye	152
+唔係好熟	wu xi hao shu	152
+喺街头	xi jie tou	152
+嚟咗香港	lai zuo xiang gang	152
+摆咗喺	bai zuo xi	152
+社会带嚟	she hui dai lai	152
+人哋屋企	ren di wu qi	150
 人哋屋企	ren die wu qi	150
+俾人打到	bi ren da dao	150
+俾多啲	bi duo di	150
+唔係咁易	wu hai han yi	150
+唔係咁易	wu xi gan yi	150
 唔係咁易	wu xi han yi	150
+喺出边	xi chu bian	150
+喺地底	xi di di	150
+喺外面	xi wai mian	150
+喺床上	xi chuang shang	150
+喺沙滩	xi sha tan	150
+喺短时间	xi duan shi jian	150
+喺香港岛	xi xiang gang dao	150
 嗰段时间	guo duan shi jian	150
 嗰种感觉	guo zhong gan jue	150
+容易俾人	rong yi bi ren	150
+带嚟更多	dai lai geng duo	150
+拎出嚟	lin chu lai	150
+话俾我知	hua bi wo zhi	150
+都係嚟自	dou hai lai zi	150
+都係嚟自	dou xi lai zi	150
+都係嚟自	dou xi li zi	150
 鸡碎咁多	ji sui han duo	150
+你点睇	ni dian di	148
 你点睇	ni dian ti	148
+俾警方	bi jing fang	148
+冇埞	mao di	148
+咪揾	mi wen	148
+喺我隔篱	xi wo ge li	148
 嗰嚿	guo huo	148
+想话畀你	xiang hua bi ni	148
+揾阿	wen a	148
+早啲瞓	zao di fan	148
+畀佢走	bi qu zou	148
+睇下有冇	di xia you mao	148
+睇下有冇	di xia you mou	148
+睇下有冇	tai xia you mao	148
 睇下有冇	ti xia you mao	148
+睇下有冇	ti xia you mou	148
+睇吓有冇	di xia you mao	148
+睇吓有冇	di xia you mou	148
+睇吓有冇	tai xia you mao	148
 睇吓有冇	ti xia you mao	148
+睇吓有冇	ti xia you mou	148
+过嚟帮	guo lai bang	148
+返到嚟	fan dao lai	148
+闲闲哋	xian xian di	148
 闲闲哋	xian xian die	148
+俾其他人	bi qi ta ren	147
+冇人帮	mao ren bang	147
+喺今届	xi jin jie	147
+喺依度	xi yi du	147
+喺酒楼	xi jiu lou	147
+好似冇乜	hao si mao mie	147
+揾到工	wen dao gong	147
+整体嚟讲	zheng ti lai jiang	147
+睇起上嚟	di qi shang lai	147
+睇起上嚟	di qi shang li	147
+睇起上嚟	tai qi shang lai	147
+睇起上嚟	ti qi shang lai	147
 睇起上嚟	ti qi shang li	147
+角度去睇	jiao du qu di	147
 角度去睇	jiao du qu ti	147
+喺厨房	xi chu fang	145
+喺国际上	xi guo ji shang	145
+必须係要	bi xu xi yao	145
+有冇见过	you mao jian guo	145
+游客嚟	you ke lai	145
+让到我哋	rang dao wo di	145
 让到我哋	rang dao wo die	145
+係噉谂	hai dan shen	143
 係噉谂	xi dan shen	143
+係噉谂	xi gan shen	143
+俾人拉	bi ren la	143
+俾人笑	bi ren xiao	143
+俾波士	bi bo shi	143
+冇厘搭霎	mao li da sha	143
+冇钱买	mao qian mai	143
+冇食过	mao shi guo	143
+咪净係	mi jing xi	143
+唔係有心	wu xi you xin	143
+唔想俾人	wu xiang bi ren	143
+喺屋企睇	hai wu qi di	143
+喺屋企睇	hai wu qi ti	143
+喺屋企睇	xi wu qi di	143
+喺屋企睇	xi wu qi tai	143
 喺屋企睇	xi wu qi ti	143
+喺我面前	xi wo mian qian	143
 嗰啲叫做	guo di jiao zuo	143
+因住畀人	yin zhu bi ren	143
+好难搵到	hao nan wen dao	143
+安街係喺	an jie hai xi	143
+安街係喺	an jie xi hai	143
+安街係喺	an jie xi xi	143
+封信畀	feng xin bi	143
+就冇再	jiu mao zai	143
+我哋成班	wo di cheng ban	143
 我哋成班	wo die cheng ban	143
+我哋睇翻	wo dei di fan	143
+我哋睇翻	wo dei ti fan	143
+我哋睇翻	wo di di fan	143
+我哋睇翻	wo di tai fan	143
 我哋睇翻	wo di ti fan	143
-我哋睇翻	wo die di fan	143
-我哋睇翻	wo die ti fan	143
+挤喺	ji xi	143
+畀佢搅	bi qu jiao	143
+畀老师	bi lao shi	143
+究竟係点	jiu jing xi dian	143
