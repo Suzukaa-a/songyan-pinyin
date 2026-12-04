@@ -54,6 +54,8 @@ engine_pinyin:
 
 translator_base:
   dictionary: songyan_pinyin
+  __patch:
+    - songyan_app_settings:/translator_patch?
   user_dict: songyan_pinyin
   db_class: userdb
   enable_user_dict: true

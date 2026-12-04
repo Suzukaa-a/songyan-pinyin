@@ -34,7 +34,8 @@ dictionaries:
         note: 扩展词库（默认启用，低内存设备可在 songyan_pinyin.dict.yaml 中注释关闭）
       - id: yue
         file: dicts/songyan_yue.dict.yaml
-        note: 预留可开关粤语扩展分表槽位（未来启用）
+        defaultEnabled: false
+        note: 可选粤语扩展词库（默认关闭，通过 translator_patch 切换至 songyan_pinyin_yue 启用）
   - name: songyan_en
     file: songyan_en.dict.yaml
     modules:

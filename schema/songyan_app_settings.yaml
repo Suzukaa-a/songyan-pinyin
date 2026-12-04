@@ -66,3 +66,8 @@ songyan_grammar:
 
 songyan_lm:
   sentence_prior_weight: 0.25
+
+# 8. Optional Cantonese lexicon (`dicts/songyan_yue.dict.yaml`):
+#    translator_patch: {}                                (default off — zero RAM/compile cost)
+#    translator_patch: { dictionary: songyan_pinyin_yue } (on — enables Cantonese words & phrases)
+translator_patch: {}

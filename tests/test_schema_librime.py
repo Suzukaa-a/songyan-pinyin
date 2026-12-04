@@ -1102,12 +1102,91 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         for forbidden in ("io.open", "io.popen", "os.execute", "os.remove", "os.rename", "os.getenv", "os.exit", "loadlib", "dofile"):
             assert forbidden not in lua_src, f"Sandbox-forbidden Lua call `{forbidden}` in {lua_name}"
 
-    # Check both base and extend tables enabled by default + commented Cantonese slot
+    # Check both base and extend tables enabled by default + commented Cantonese slot + yue master dict
     master_dict = (pkg_dir / "songyan_pinyin.dict.yaml").read_text(encoding="utf-8")
     assert re.search(r"(?m)^\s*-\s*dicts/songyan_base\s*$", master_dict), "Missing default dicts/songyan_base import"
     assert re.search(r"(?m)^\s*-\s*dicts/songyan_extend\s*$", master_dict), "Missing default dicts/songyan_extend import"
     assert "# - dicts/songyan_yue" in master_dict, "Missing commented dicts/songyan_yue Cantonese slot"
+    yue_master = (pkg_dir / "songyan_pinyin_yue.dict.yaml").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^\s*-\s*dicts/songyan_yue\s*$", yue_master), "Missing dicts/songyan_yue import in songyan_pinyin_yue.dict.yaml"
+    assert (pkg_dir / "dicts/songyan_yue.dict.yaml").is_file(), "Missing dicts/songyan_yue.dict.yaml"
     return {"schemas": len(expected_schemas), "sandbox_ok": True}
+
+
+def worker_cantonese_toggle(payload: dict) -> dict:
+    """Verify optional Cantonese lexicon: OFF by default (zero compile cost), ON via translator_patch."""
+    base = Path(payload["work_dir"])
+    pkg = Path(payload["pkg_dir"])
+    base_settings = (pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8")
+
+    # 1. Legacy app settings WITHOUT translator_patch key still deploys cleanly using songyan_pinyin
+    legacy_settings = re.sub(r"(?m)^translator_patch:.*\n?", "", base_settings)
+    s_leg, u_leg, l_leg = _prep_dirs(
+        base, pkg, "yue_legacy", custom_files={"songyan_app_settings.yaml": legacy_settings}
+    )
+    r_leg = RealRime(s_leg, u_leg, l_leg)
+    r_leg.deploy()
+    assert not (u_leg / "build/songyan_pinyin_yue.table.bin").exists(), "Legacy settings must not compile yue table"
+    sid = r_leg.create_session("songyan_pinyin")
+    c_off, _, _ = r_leg.candidates_for_keys(sid, "wugai")
+    assert not c_off or c_off[0] != "唔该", f"Cantonese leaked while OFF: {c_off[:5]}"
+    r_leg.destroy_session(sid)
+    r_leg.finalize()
+
+    # 2. Enabled via translator_patch -> Simplified + HK Traditional + Flypy double pinyin
+    on_settings = re.sub(
+        r"(?m)^translator_patch:.*$",
+        "translator_patch:\n  dictionary: songyan_pinyin_yue",
+        base_settings,
+    )
+    s_on, u_on, l_on = _prep_dirs(
+        base, pkg, "yue_on", custom_files={"songyan_app_settings.yaml": on_settings}
+    )
+    r_on = RealRime(s_on, u_on, l_on)
+    r_on.deploy()
+    assert (u_on / "build/songyan_pinyin_yue.table.bin").is_file(), "Enabled Cantonese must compile songyan_pinyin_yue table"
+
+    sid_py = r_on.create_session("songyan_pinyin")
+    for seq, expected in [
+        ("wugai", "唔该"),
+        ("dianjie", "点解"),
+        ("maowenti", "冇问题"),
+        ("qudi", "佢哋"),
+        ("qudie", "佢哋"),
+        ("xidu", "喺度"),
+        ("mieye", "乜嘢"),
+        ("fanli", "返嚟"),
+        ("liangnv", "靓女"),
+        ("fenjiao", "瞓觉"),
+        ("gaodian", "搞掂"),
+        ("wengong", "搵工"),
+    ]:
+        cands, _, _ = r_on.candidates_for_keys(sid_py, seq)
+        assert cands and cands[0] == expected, f"Cantonese full-pinyin {seq!r} expected {expected!r}, got {cands[:5]}"
+
+    # HK Traditional (zh_hk / s2hk) converts Cantonese phrases cleanly and preserves 唔係 / 搵工
+    r_on.set_option(sid_py, "simplification", False)
+    r_on.set_option(sid_py, "zh_hk", True)
+    for seq, expected in [
+        ("wugai", "唔該"),
+        ("dianjie", "點解"),
+        ("maowenti", "冇問題"),
+        ("wuxi", "唔係"),
+        ("wengong", "揾工"),
+    ]:
+        cands, _, _ = r_on.candidates_for_keys(sid_py, seq)
+        assert cands and cands[0] == expected, f"Cantonese HK-trad {seq!r} expected {expected!r}, got {cands[:5]}"
+    r_on.destroy_session(sid_py)
+
+    # Flypy double pinyin works identically (`wugd` = wu gai -> 唔该, `dmjp` = dian jie -> 点解)
+    sid_fly = r_on.create_session("songyan_flypy")
+    c_fly_wg, _, _ = r_on.candidates_for_keys(sid_fly, "wugd")
+    assert c_fly_wg and c_fly_wg[0] == "唔该", f"Cantonese Flypy 'wugd' expected '唔该', got {c_fly_wg[:5]}"
+    c_fly_dj, _, _ = r_on.candidates_for_keys(sid_fly, "dmjp")
+    assert c_fly_dj and c_fly_dj[0] == "点解", f"Cantonese Flypy 'dmjp' expected '点解', got {c_fly_dj[:5]}"
+    r_on.destroy_session(sid_fly)
+    r_on.finalize()
+    return {"cantonese_toggle_ok": True}
 
 
 def worker_verify_unzipped_release(payload: dict) -> dict:
@@ -1294,6 +1373,7 @@ def main() -> None:
             "userdict": worker_userdict_learning,
             "verify_unzipped": worker_verify_unzipped_release,
             "disable_extend": worker_disable_extend_dict,
+            "cantonese_toggle": worker_cantonese_toggle,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -1334,6 +1414,7 @@ def main() -> None:
         ("8. App Settings vs User .custom.yaml Coexistence", "coexist"),
         ("9. UserDictionary (Existing + OOV + Cross-Schema Sharing)", "userdict"),
         ("10. Disable Optional dicts/songyan_extend Cleanly", "disable_extend"),
+        ("11. Optional Cantonese Lexicon Toggle (Full/Flypy/HK-Trad/Legacy)", "cantonese_toggle"),
     ]
 
     passed = 0

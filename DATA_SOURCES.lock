@@ -170,6 +170,52 @@
       "license": "CC0-1.0",
       "license_status": "verified_permissive",
       "v3_chars": 786508
+    },
+    {
+      "id": "hkcancor",
+      "repo": "jacksonllee/pycantonese",
+      "url": "https://github.com/jacksonllee/pycantonese",
+      "version": "main (HKCanCor)",
+      "license": "CC-BY-4.0",
+      "license_status": "verified_permissive",
+      "notes": "Hong Kong Cantonese Corpus used to mine optional schema/dicts/songyan_yue.dict.yaml"
+    },
+    {
+      "id": "common_voice_zhhk",
+      "repo": "cantonese-dev/cantonese-hk-8545",
+      "url": "https://huggingface.co/datasets/cantonese-dev/cantonese-hk-8545",
+      "version": "main",
+      "license": "CC0-1.0",
+      "license_status": "verified_permissive",
+      "notes": "Mozilla Common Voice zh-HK transcripts (sentence column only) for songyan_yue.dict.yaml"
+    },
+    {
+      "id": "cantonese_parallel",
+      "repo": "raptorkwok/cantonese-chinese-parallel-corpus-base",
+      "url": "https://huggingface.co/datasets/raptorkwok/cantonese-chinese-parallel-corpus-base",
+      "version": "main",
+      "license": "CC0-1.0",
+      "license_status": "verified_permissive",
+      "notes": "Cantonese parallel sentences (yue split) for songyan_yue.dict.yaml"
+    },
+    {
+      "id": "legco_yue",
+      "repo": "JackyHoCL/legco-yue-asr-transcript",
+      "url": "https://huggingface.co/datasets/JackyHoCL/legco-yue-asr-transcript",
+      "version": "main",
+      "license": "Apache-2.0",
+      "license_status": "verified_permissive",
+      "notes": "HK LegCo spoken Cantonese transcripts (sentence column only) for songyan_yue.dict.yaml"
+    },
+    {
+      "id": "fineweb2_yue",
+      "repo": "HuggingFaceFW/fineweb-2",
+      "config": "yue_Hani",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "version": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+      "license": "ODC-By-1.0",
+      "license_status": "verified_permissive",
+      "notes": "FineWeb-2 Cantonese subset for songyan_yue.dict.yaml"
     }
   ]
 }

@@ -1,0 +1,14 @@
+# Rime dictionary
+# encoding: utf-8
+# Songyan Pinyin master dictionary with optional Cantonese lexicon enabled (GPL-3.0-only).
+# Selected via `songyan_app_settings.yaml` (`translator_patch: { dictionary: songyan_pinyin_yue }`).
+---
+name: songyan_pinyin_yue
+version: "2026-12-04"
+sort: by_weight
+use_preset_vocabulary: false
+import_tables:
+  - dicts/songyan_base
+  - dicts/songyan_extend
+  - dicts/songyan_yue
+...

@@ -134,8 +134,10 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
         "NOTICE",
         "songyan_pinyin.schema.yaml",
         "songyan_app_settings.yaml",
+        "songyan_pinyin_yue.dict.yaml",
         "dicts/songyan_base.dict.yaml",
         "dicts/songyan_extend.dict.yaml",
+        "dicts/songyan_yue.dict.yaml",
     ):
         if not (stage_dir / required).is_file():
             raise FileNotFoundError(f"Missing required release file: {required}")
