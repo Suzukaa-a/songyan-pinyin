@@ -377,7 +377,9 @@ def _build_fixture_lexicon() -> dict:
         ["面", "mian", 30000, "char"], ["体", "ti", 32000, "char"], ["繁", "fan", 14000, "char"],
         ["时", "shi", 45000, "char"], ["间", "jian", 38000, "char"], ["笔", "bi", 18000, "char"],
         ["日", "ri", 30000, "char"], ["期", "qi", 25000, "char"],
+        ["钱", "qian", 32000, "char"], ["前", "qian", 38000, "char"], ["小", "xiao", 45000, "char"],
         # Words
+        ["前面", "qian mian", 60000, "word"],
         ["你好", "ni hao", 90000, "word"],
         ["中国", "zhong guo", 95000, "word"],
         ["松烟", "song yan", 60000, "word"],
@@ -515,21 +517,35 @@ def worker_all_4_input_methods(payload: dict) -> dict:
         ("songyan_pinyin", "zhongguo", "中国", True),
         ("songyan_pinyin", "songyan", "松烟", True),
         ("songyan_pinyin", "zhonghuarenmingongheguo", "中华人民共和国", True),
-        # Xiaohe (小鹤): ni hao -> nihc, zhong guo -> vsgo, song yan -> ssyj, ping an -> pkan
+        # Xiaohe (小鹤): ni hao -> nihc, zhong guo -> vsgo, song yan -> ssyj, ping an -> pkan,
+        # qian -> qm, xiao -> xn, jian mian -> jmmm
         ("songyan_flypy", "nihc", "你好", True),
         ("songyan_flypy", "vsgo", "中国", True),
         ("songyan_flypy", "ssyj", "松烟", True),
         ("songyan_flypy", "pkan", "平安", True),
-        # Ziranma (自然码): ni hao -> nihk, zhong guo -> vsgo, song yan -> ssyj, ping an -> pyan
+        ("songyan_flypy", "qm", "前", False),
+        ("songyan_flypy", "xn", "小", True),
+        ("songyan_flypy", "qmmm", "前面", True),
+        # Ziranma (自然码): ni hao -> nihk, zhong guo -> vsgo, song yan -> ssyj, ping an -> pyan,
+        # qian -> qm (-ian before -an), xiao -> xc (-iao before -ao), jian mian -> jmmm
         ("songyan_double_pinyin", "nihk", "你好", True),
         ("songyan_double_pinyin", "vsgo", "中国", True),
         ("songyan_double_pinyin", "ssyj", "松烟", True),
         ("songyan_double_pinyin", "pyan", "平安", True),
-        # Microsoft (微软): ni hao -> nihk, zhong guo -> vsgo, ping an -> p;oj, lv -> ly
+        ("songyan_double_pinyin", "qm", "前", False),
+        ("songyan_double_pinyin", "xc", "小", True),
+        ("songyan_double_pinyin", "qmmm", "前面", True),
+        ("songyan_double_pinyin", "jmmm", "见面", True),
+        # Microsoft (微软): ni hao -> nihk, zhong guo -> vsgo, ping an -> p;oj, lv -> ly,
+        # qian -> qm (-ian before -an), xiao -> xc (-iao before -ao)
         ("songyan_mspy", "nihk", "你好", True),
         ("songyan_mspy", "vsgo", "中国", True),
         ("songyan_mspy", "p;oj", "平安", True),
         ("songyan_mspy", "ly", "绿", False),
+        ("songyan_mspy", "qm", "前", False),
+        ("songyan_mspy", "xc", "小", True),
+        ("songyan_mspy", "qmmm", "前面", True),
+        ("songyan_mspy", "jmmm", "见面", True),
     ]
 
     details = []

@@ -138,16 +138,16 @@ patch_double_pinyin_base:
     - xform/(.)en$/$1F/
     - xform/(.)eng$/$1G/
     - xform/(.)ang$/$1H/
+    - xform/ian$/M/
     - xform/(.)an$/$1J/
+    - xform/iao$/C/
     - xform/(.)ao$/$1K/
     - xform/(.)ai$/$1L/
     - xform/(.)ei$/$1Z/
     - xform/ie$/X/
-    - xform/iao$/C/
     - xform/ui$/V/
     - xform/(.)ou$/$1B/
     - xform/in$/N/
-    - xform/ian$/M/
     - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/
 
 # ------------------------------------------------------------------------------
@@ -175,15 +175,15 @@ patch_mspy_base:
     - xform/(.)en$/$1F/
     - xform/(.)eng$/$1G/
     - xform/(.)ang$/$1H/
+    - xform/ian$/M/
     - xform/(.)an$/$1J/
+    - xform/iao$/C/
     - xform/(.)ao$/$1K/
     - xform/(.)ai$/$1L/
     - xform/ing$/;/
     - xform/(.)ei$/$1Z/
     - xform/ie$/X/
-    - xform/iao$/C/
     - xform/ui$/V/
     - xform/(.)ou$/$1B/
     - xform/in$/N/
-    - xform/ian$/M/
     - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/
