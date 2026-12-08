@@ -1418,6 +1418,12 @@ def main() -> None:
     pkg_dir = work_dir / "pkg_fast"
     print("[setup] Compiling compact two-tier package for feature tests...", flush=True)
     compiler.write_rime_files(fixture_lex, pkg_dir, schema_dir=SCHEMA_DIR, base_lex=fixture_base_lex)
+    # Keep the 130-word compact test fixture hermetic even after schema/dicts/songyan_hotwords.dict.yaml
+    # is populated with real community hotwords.
+    (pkg_dir / "dicts" / "songyan_hotwords.dict.yaml").write_text(
+        "---\nname: dicts/songyan_hotwords\nversion: \"fixture\"\nsort: by_weight\nuse_preset_vocabulary: false\n...\n",
+        encoding="utf-8",
+    )
 
     suite = [
         ("1. Default Single-Prism Deploy", "single_prism"),
