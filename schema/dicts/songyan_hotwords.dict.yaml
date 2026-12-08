@@ -11,10 +11,13 @@ use_preset_vocabulary: false
 ...
 
 哪吒魔童闹海	ne zha mo tong nao hai	3969
+怪物猎人荒野	guai wu lie ren huang ye	3915
 无畏契约源能行动	wu wei qi yue yuan neng xing dong	3615
-怪物猎人荒野	guai wu lie ren huang ye	3515
+视觉语言模型	shi jue yu yan mo xing	3444
 氛围编程	fen wei bian cheng	3400
+混合专家模型	hun he zhuan jia mo xing	3358
 喜人奇妙夜	xi ren qi miao ye	3329
+五哈	wu ha	3289
 液态玻璃	ye tai bo li	3258
 暗区突围无限	an qu tu wei wu xian	3229
 我独自升级	wo du zi sheng ji	3201
@@ -22,18 +25,21 @@ use_preset_vocabulary: false
 心动小镇	xin dong xiao zhen	3188
 一加	yi jia	3172
 天问二号	tian wen er hao	3158
+端侧智能	duan ce zhi neng	3146
 地下城与勇士起源	di xia cheng yu yong shi qi yuan	3145
 药屋少女的呢喃	yao wu shao nv de ni nan	3116
 超自然行动组	chao zi ran xing dong zu	3089
 吉伊卡哇	ji yi ka wa	3073
 地铁逃生	di tie tao sheng	3059
 阿凡达火与烬	a fan da huo yu jin	3016
+模型越狱	mo xing yue yu	3003
 蜘蛛侠纵横宇宙	zhi zhu xia zong heng yu zhou	3002
 九重紫	jiu chong zi	2988
 苦尽柑来遇见你	ku jin gan lai yu jian ni	2988
 哪吒魔童闹海	na zha mo tong nao hai	2976
 一年一度喜剧大赛	yi nian yi du xi ju da sai	2973
-五哈	wu ha	2889
+物理智能	wu li zhi neng	2862
+后量子密码	hou liang zi mi ma	2862
 五十公里桃花坞	wu shi gong li tao hua wu	2860
 淡人	dan ren	2803
 喜剧之王单口季	xi ju zhi wang dan kou ji	2803
@@ -42,7 +48,6 @@ use_preset_vocabulary: false
 蔚来智驾	wei lai zhi jia	2774
 黑白厨师	hei bai chu shi	2774
 七日世界	qi ri shi jie	2760
-端侧智能	duan ce zhi neng	2746
 守护解放西	shou hu jie fang xi	2746
 智界汽车	zhi jie qi che	2732
 多模态智能体	duo mo tai zhi neng ti	2703
@@ -57,6 +62,7 @@ use_preset_vocabulary: false
 土豆兄弟	tu dou xiong di	2589
 原生多模态	yuan sheng duo mo tai	2589
 两京十五日	liang jing shi wu ri	2578
+蜘蛛侠崭新之日	zhi zhu xia zhan xin zhi ri	2578
 真我	zhen wo	2547
 度华年	du hua nian	2547
 胆大党	dan da dang	2547
@@ -65,13 +71,15 @@ use_preset_vocabulary: false
 我推的孩子	wo tui de hai zi	2547
 九龙城寨之围城	jiu long cheng zhai zhi wei cheng	2547
 熊出没之神奇宝物	xiong chu mo zhi shen qi bao wu	2547
+红队测试	hong dui ce shi	2533
 岚图泰山	lan tu tai shan	2476
-后量子密码	hou liang zi mi ma	2462
+智能戒指	zhi neng jie zhi	2462
 饥困荒野	ji kun huang ye	2436
 女子推理社	nv zi tui li she	2404
 装腔启示录	zhuang qiang qi shi lu	2404
 桃源深处有人家	tao yuan shen chu you ren jia	2404
 青之箱	qing zhi xiang	2333
+生成式界面	sheng cheng shi jie mian	2320
 美职篮全明星	mei zhi lan quan ming xing	2320
 美职篮巅峰对决	mei zhi lan dian feng dui jue	2320
 引望	yin wang	2262
@@ -79,8 +87,8 @@ use_preset_vocabulary: false
 豆包座舱	dou bao zuo cang	2262
 高智姐感	gao zhi jie gan	2262
 耳夹式耳机	er jia shi er ji	2262
+千寻智能	qian xun zhi neng	2191
 深岩银河	shen yan yin he	2191
-蜘蛛侠崭新之日	zhi zhu xia zhan xin zhi ri	2178
 喜剧大会	xi ju da hui	2120
 火炬之光无限	huo ju zhi guang wu xian	2120
 湮灭之潮	yan mie zhi chao	2049
@@ -95,6 +103,7 @@ use_preset_vocabulary: false
 蜘蛛侠超越宇宙	zhi zhu xia chao yue yu zhou	1978
 使命召唤现代战争	shi ming zhao huan xian dai zhan zheng	1978
 今日水印相机	jin ri shui yin xiang ji	1956
+翼龙无人机	yi long wu ren ji	1880
 壁纸引擎	bi zhi yin qing	1854
 弈仙牌	yi xian pai	1836
 暗河传	an he zhuan	1836
@@ -113,16 +122,17 @@ use_preset_vocabulary: false
 含人量	han ren liang	1693
 凸变英雄	tu bian ying xiong	1693
 讯飞医疗	xun fei yi liao	1693
+混团世界杯	hun tuan shi jie bei	1693
 早春晴朗	zao chun qing lang	1680
 登陆少年	deng lu shao nian	1680
 蚂蚁阿福	ma yi a fu	1629
 峰飞	feng fei	1622
 奕境	yi jing	1551
+强爽	qiang shuang	1551
 影石	ying shi	1517
 禁闭求生	jin bi qiu sheng	1480
 隔空充电	ge kong chong dian	1480
 巴别塔圣歌	ba bie ta sheng ge	1480
-翼龙无人机	yi long wu ren ji	1480
 国家数据集团	guo jia shu ju ji tuan	1480
 终末的女武神	zhong mo de nv wu shen	1480
 土豆兄弟史前惧兽	tu dou xiong di shi qian ju shou	1480

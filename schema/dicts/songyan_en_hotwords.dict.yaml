@@ -1,12 +1,108 @@
 # Rime dictionary
 # encoding: utf-8
-# Songyan Pinyin community English hotwords lexicon (GPL-3.0-only).
-# Populated by `builder/build_hotwords.py --use-llm` and refreshed via the
-# rolling `hotwords` release. Keeping a valid header-only file allows offline
-# builds and hotwords-disabled mode without patching schema YAML.
+# Songyan Pinyin English mixed-input community hotwords lexicon (GPL-3.0-only).
+# Generated from clean-room public trending sources, deduplicated against
+# dicts/songyan_en, and audited for quality, safety, and canonical casing.
 ---
 name: dicts/songyan_en_hotwords
 version: "2026-12-08"
 sort: by_weight
 use_preset_vocabulary: false
 ...
+
+ComfyUI	comfyui	3682
+Midjourney	midjourney	3608
+Ollama	ollama	3597
+Labubu	labubu	3586
+HuggingFace	huggingface	3555
+Kling	kling	3480
+Silksong	silksong	3448
+Minecraft	minecraft	3425
+Typst	typst	3341
+Ghostty	ghostty	3338
+Suno	suno	3298
+Grok	grok	3223
+Kimi	kimi	3212
+GPT	gpt	3179
+MBTI	mbti	3105
+GTA	gta	3094
+DeepMind	deepmind	3074
+BLACKPINK	blackpink	3062
+NewJeans	newjeans	3038
+OpenRouter	openrouter	3038
+RTX	rtx	3020
+FGO	fgo	2934
+Unitree	unitree	2934
+Manim	manim	2914
+GLM	glm	2888
+OPPO	oppo	2888
+CarPlay	carplay	2888
+Phigros	phigros	2888
+VisionPro	visionpro	2828
+AveMujica	avemujica	2732
+NCT	nct	2667
+PUA	pua	2656
+BLG	blg	2636
+Ryzen	ryzen	2625
+SteamOS	steamos	2582
+TCL	tcl	2550
+Laravel	laravel	2518
+Postgres	postgres	2507
+Wireshark	wireshark	2498
+Undertale	undertale	2475
+SHINee	shinee	2464
+ENHYPEN	enhypen	2464
+Radeon	radeon	2454
+Mujica	mujica	2444
+Bitcoin	bitcoin	2444
+Raycast	raycast	2444
+Tailscale	tailscale	2422
+NMIXX	nmixx	2305
+OpenSSH	openssh	2272
+HelloGitHub	hellogithub	2272
+ZeroTier	zerotier	2241
+BOYNEXTDOOR	boynextdoor	2209
+AMG	amg	2176
+AYANEO	ayaneo	2176
+deepin	deepin	2113
+Tokio	tokio	2102
+STAYC	stayc	2091
+GTR	gtr	2080
+donk	donk	2080
+JeecgBoot	jeecgboot	2060
+SMTOWN	smtown	2038
+EmbeddingGemma	embeddinggemma	1984
+Docling	docling	1974
+Fitbit	fitbit	1953
+Salesforce	salesforce	1953
+BlizzCon	blizzcon	1921
+ANANTA	ananta	1910
+BlueOrigin	blueorigin	1900
+OneDrive	onedrive	1859
+Molmo	molmo	1857
+Cygames	cygames	1857
+AlphaProof	alphaproof	1803
+SpiderVerse	spiderverse	1793
+Solidigm	solidigm	1750
+Meshtastic	meshtastic	1696
+Sonos	sonos	1643
+EVEOnline	eveonline	1634
+CrusaderKings	crusaderkings	1634
+LibreOffice	libreoffice	1582
+SynthID	synthid	1537
+Trainium	trainium	1537
+FreeCAD	freecad	1521
+JDM	jdm	1484
+WePlay	weplay	1484
+Creality	creality	1484
+AlphaGenome	alphagenome	1484
+TeamViewer	teamviewer	1452
+LunaTranslator	lunatranslator	1452
+Lyria	lyria	1430
+KiiiKiii	kiiikiii	1377
+CleanShot	cleanshot	1376
+Letterboxd	letterboxd	1330
+OpusClip	opusclip	1298
+SamuraiChamploo	samuraichamploo	1260
+Pragmata	pragmata	1216
+HYUKOH	hyukoh	1163
