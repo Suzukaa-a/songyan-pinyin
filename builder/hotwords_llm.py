@@ -481,6 +481,39 @@ class JudgmentCache:
             }
             self.approved.pop(decision.word, None)
 
+    def prune(
+        self,
+        now_date: dt.date,
+        active_pool_words: set[str],
+        master_has_word: Any = None,
+        approved_dormant_ttl_days: int = 365,
+    ) -> tuple[int, int]:
+        """Prune expired rejected entries and long-dormant/merged approved entries so cache stays bounded."""
+        pruned_rej = 0
+        for w in list(self.rejected.keys()):
+            if (master_has_word and master_has_word(w)) or not self.is_cached_rejected(w, now_date):
+                self.rejected.pop(w, None)
+                pruned_rej += 1
+
+        pruned_app = 0
+        for w in list(self.approved.keys()):
+            if master_has_word and master_has_word(w):
+                self.approved.pop(w, None)
+                pruned_app += 1
+                continue
+            if w in active_pool_words:
+                continue
+            decided = str(self.approved[w].get("decided_at") or "")
+            try:
+                d = dt.date.fromisoformat(decided[:10])
+                if (now_date - d).days > approved_dormant_ttl_days:
+                    self.approved.pop(w, None)
+                    pruned_app += 1
+            except ValueError:
+                self.approved.pop(w, None)
+                pruned_app += 1
+        return pruned_app, pruned_rej
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = {

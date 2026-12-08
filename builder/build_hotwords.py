@@ -83,9 +83,88 @@ TIER_BASE_WEIGHTS: dict[str, int] = {
     "niche": 900,
 }
 
-MAX_HOTWORDS = 4000
-POOL_TTL_DAYS = 180
+MAX_HOTWORDS = 2500
+# Unadmitted single-source title candidates soak for at most 14 days; if they do not reappear
+# or gain a second source within 14 days, they are evicted so one-day clickbait never piles up.
+SOAK_TTL_DAYS = 14
+# Active approved hotwords age out by tier when they stop appearing in trending sources.
+ACTIVE_TTL_DAYS: dict[str, int] = {
+    "core": 270,
+    "trend": 120,
+    "niche": 60,
+}
+# Smooth exponential recency weight decay after DECAY_GRACE_DAYS quiet days so stale hotwords
+# gracefully yield ranking slots to fresh hotwords and everyday words before aging out.
+DECAY_GRACE_DAYS = 14
+DECAY_HALF_LIFE_DAYS: dict[str, float] = {
+    "core": 90.0,
+    "trend": 45.0,
+    "niche": 25.0,
+}
+DECAY_FLOOR = 0.15
 MAX_DROP_RATIO = 0.25
+
+
+def recency_decay(age_days: int, tier: str) -> float:
+    """Return smooth recency weight multiplier in [DECAY_FLOOR, 1.0]."""
+    if age_days <= DECAY_GRACE_DAYS:
+        return 1.0
+    half_life = DECAY_HALF_LIFE_DAYS.get(tier, DECAY_HALF_LIFE_DAYS["trend"])
+    factor = 0.5 ** ((age_days - DECAY_GRACE_DAYS) / half_life)
+    return max(DECAY_FLOOR, round(factor, 4))
+
+
+def calibrate_hotword_weight(
+    p_useful: float,
+    tier: str,
+    days_seen: int,
+    source_count: int,
+    age_days: int,
+) -> int:
+    """Compute raw weight from probability, persistence, breadth, and smooth recency decay."""
+    prob_base = int(round(1200 + max(0.0, min(1.0, (p_useful - 0.55) / 0.45)) * 3200))
+    tier_floor = TIER_BASE_WEIGHTS.get(tier, 2200)
+    days_bonus = min(max(days_seen, 1) * 80, 480)
+    src_bonus = min(max(source_count, 1) * 200, 800)
+    peak_w = max(prob_base, int(tier_floor * 0.85)) + days_bonus + src_bonus
+    return max(50, int(round(peak_w * recency_decay(age_days, tier))))
+
+
+def prune_pool(
+    pool: dict[str, dict[str, Any]],
+    cache: llm.JudgmentCache,
+    master_has_word: Any,
+    today: dt.date,
+) -> dict[str, int]:
+    """Enforce soaking TTL, tiered active aging, rejected eviction, and master-lexicon dedup."""
+    stats = {"master_merged": 0, "rejected_evicted": 0, "soak_expired": 0, "aged_out": 0}
+    for w in list(pool.keys()):
+        if master_has_word(w):
+            pool.pop(w, None)
+            stats["master_merged"] += 1
+            continue
+        if cache.is_cached_rejected(w, today):
+            pool.pop(w, None)
+            stats["rejected_evicted"] += 1
+            continue
+        rec = pool[w]
+        try:
+            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today.isoformat()))[:10])
+            age_days = max(0, (today - last_d).days)
+        except ValueError:
+            age_days = 9999
+        approved = cache.is_cached_approved(w)
+        if approved is None:
+            if age_days > SOAK_TTL_DAYS:
+                pool.pop(w, None)
+                stats["soak_expired"] += 1
+        else:
+            tier = str(approved.get("tier") or "trend")
+            ttl = ACTIVE_TTL_DAYS.get(tier, ACTIVE_TTL_DAYS["trend"])
+            if age_days > ttl:
+                pool.pop(w, None)
+                stats["aged_out"] += 1
+    return stats
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -357,8 +436,17 @@ def main() -> int:
         )
         print(f"      Loaded entities={len(bundle.entities)} titles={len(bundle.titles)}")
     else:
-        print(f"[2/6] Fetching public trending sources (wiki_days={args.wiki_days})...")
-        bundle = src.fetch_all_sources(wiki_days=args.wiki_days)
+        wiki_months = 12 if args.allow_bootstrap else 1
+        bili_weekly = 52 if args.allow_bootstrap else 4
+        print(
+            f"[2/6] Fetching public trending sources "
+            f"(wiki_days={args.wiki_days}, wiki_months={wiki_months}, bilibili_weekly={bili_weekly})..."
+        )
+        bundle = src.fetch_all_sources(
+            wiki_days=args.wiki_days,
+            wiki_months=wiki_months,
+            bilibili_weekly_limit=bili_weekly,
+        )
         ok_sources = sum(1 for r in bundle.reports if r.ok)
         print(f"      Sources OK: {ok_sources}/{len(bundle.reports)} | entities={len(bundle.entities)} titles={len(bundle.titles)}")
         if ok_sources < 5:
@@ -464,20 +552,13 @@ def main() -> int:
                 score=60.0,
             )
 
-    # Prune expired pool entries and entries that entered the master lexicon
-    stale_words = []
-    for w, rec in pool.items():
-        if master.has_word(w):
-            stale_words.append(w)
-            continue
-        try:
-            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
-            if (now_utc.date() - last_d).days > POOL_TTL_DAYS:
-                stale_words.append(w)
-        except ValueError:
-            stale_words.append(w)
-    for w in stale_words:
-        pool.pop(w, None)
+    # Prune expired soaking entries, aged-out active entries, rejected entries, and master-merged entries
+    prune_stats = prune_pool(pool, cache, master.has_word, now_utc.date())
+    print(
+        f"      Pool pruned: soak_expired={prune_stats['soak_expired']}, "
+        f"aged_out={prune_stats['aged_out']}, rejected_evicted={prune_stats['rejected_evicted']}, "
+        f"master_merged={prune_stats['master_merged']} | remaining={len(pool)}"
+    )
 
     # Admission gate: select terms eligible for auditing
     eligible_for_audit: list[llm.CandidateMeta] = []
@@ -533,6 +614,9 @@ def main() -> int:
         print(f"      LLM audit completed: kept={kept}/{len(decisions)}", flush=True)
         for d in decisions:
             cache.record(d, today_iso)
+            if not d.keep:
+                # Immediately evict rejected words from the active soaking pool (cache keeps 90d TTL)
+                pool.pop(d.word, None)
         for label, cli in (
             ("primary", primary_client),
             ("reviewer", reviewer_client),
@@ -566,12 +650,18 @@ def main() -> int:
                 continue
             tier = str(approved.get("tier") or "trend")
             p_useful = float(approved.get("p_useful") or 0.72)
-            # Continuous probability-calibrated base weight: [0.60..1.00] -> [1200..4400]
-            prob_base = int(round(1200 + max(0.0, min(1.0, (p_useful - 0.55) / 0.45)) * 3200))
-            tier_floor = TIER_BASE_WEIGHTS.get(tier, 2200)
-            days_bonus = min(int(rec.get("days_seen", 1)) * 120, 800)
-            src_bonus = min(len(rec.get("sources") or []) * 250, 1000)
-            raw_w = max(prob_base, int(tier_floor * 0.85)) + days_bonus + src_bonus
+            try:
+                last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
+                age_days = max(0, (now_utc.date() - last_d).days)
+            except ValueError:
+                age_days = 0
+            raw_w = calibrate_hotword_weight(
+                p_useful=p_useful,
+                tier=tier,
+                days_seen=int(rec.get("days_seen", 1)),
+                source_count=len(rec.get("sources") or []),
+                age_days=age_days,
+            )
             wt = master.safe_weight(py, raw_w)
             rows.append((w, py, wt))
             # For widespread colloquial dual readings (e.g. 哪吒 ne zha / na zha), emit a slightly
@@ -698,6 +788,9 @@ def main() -> int:
         )
 
     if not args.dry_run:
+        pruned_app, pruned_rej = cache.prune(now_utc.date(), set(pool.keys()), master.has_word)
+        if pruned_app or pruned_rej:
+            print(f"      Cache pruned: dormant_approved={pruned_app}, expired_rejected={pruned_rej}")
         args.dict_out.parent.mkdir(parents=True, exist_ok=True)
         args.dict_out.write_bytes(dict_bytes)
         _save_pool(args.pool_path, pool, now_ts)

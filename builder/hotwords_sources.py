@@ -619,7 +619,7 @@ def fetch_bilibili_ranking(src: str, rid: int) -> tuple[list[RawEntity], list[Ra
     return [], titles, [SourceReport(src, True, len(titles))]
 
 
-def fetch_bilibili_weekly_list() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+def fetch_bilibili_weekly_list(limit: int = 4) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     try:
         data = _http_get_json(
             "https://api.bilibili.com/x/web-interface/popular/series/list",
@@ -631,7 +631,7 @@ def fetch_bilibili_weekly_list() -> tuple[list[RawEntity], list[RawTitle], list[
         return [], [], [SourceReport("bilibili_weekly", False, 0, str(exc))]
     titles = [
         RawTitle(title=str(it.get("subject") or "").strip(), source="bilibili_weekly", rank=i + 1)
-        for i, it in enumerate(items[:52])
+        for i, it in enumerate(items[: max(1, limit)])
         if str(it.get("subject") or "").strip()
     ]
     return [], titles, [SourceReport("bilibili_weekly", True, len(titles))]
@@ -844,13 +844,18 @@ def fetch_single_rss(src: str, url: str) -> tuple[list[RawEntity], list[RawTitle
         return [], [], [SourceReport(src, False, 0, str(exc))]
 
 
-def fetch_all_sources(wiki_days: int = 14, max_workers: int = 16) -> FetchBundle:
+def fetch_all_sources(
+    wiki_days: int = 5,
+    max_workers: int = 16,
+    wiki_months: int = 1,
+    bilibili_weekly_limit: int = 4,
+) -> FetchBundle:
     """Concurrently run all high-signal clean-room fetchers and return a unified FetchBundle."""
     bundle = FetchBundle(fetched_at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     jobs: list[Callable[[], tuple[list[RawEntity], list[RawTitle], list[SourceReport]]]] = [
         lambda: fetch_zhwiki_top(days=wiki_days, min_views=15000),
-        lambda: fetch_zhwiki_monthly(months=12, min_views=80000),
+        lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000),
         fetch_steam_cn,
         fetch_bgm_calendar,
         lambda: fetch_apple_cn_chart(
@@ -874,7 +879,7 @@ def fetch_all_sources(wiki_days: int = 14, max_workers: int = 16) -> FetchBundle
         lambda: fetch_baidu_title_tab("finance"),
         lambda: fetch_baidu_title_tab("livelihood"),
         fetch_bilibili_hot,
-        fetch_bilibili_weekly_list,
+        lambda: fetch_bilibili_weekly_list(limit=bilibili_weekly_limit),
         lambda: fetch_bilibili_popular(1),
         lambda: fetch_bilibili_popular(2),
         fetch_toutiao_hot,

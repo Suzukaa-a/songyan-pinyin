@@ -452,5 +452,64 @@ class HotwordsRealLibrimeTests(unittest.TestCase):
                     r.finalize()
 
 
+class HotwordsLifecycleAndAgingTests(unittest.TestCase):
+    def test_soaking_pool_eviction_tiered_aging_and_cache_pruning(self) -> None:
+        import datetime as dt
+
+        with tempfile.TemporaryDirectory() as td:
+            cache = llm.JudgmentCache(Path(td) / "cache.json", reject_ttl_days=90)
+            today = dt.date(2026, 12, 8)
+            iso = lambda days_ago: (today - dt.timedelta(days=days_ago)).isoformat()
+
+            # Approved words across all 3 tiers + one rejected + one dormant old approved
+            for w, tier, decided_ago in [
+                ("核心长青", "core", 10),
+                ("核心过期", "core", 280),
+                ("趋势活跃", "trend", 20),
+                ("趋势过期", "trend", 130),
+                ("垂类活跃", "niche", 10),
+                ("垂类过期", "niche", 70),
+                ("休眠老词", "trend", 400),
+            ]:
+                cache.approved[w] = {"pinyin": "a b c d", "tier": tier, "decided_at": iso(decided_ago), "p_useful": 0.80}
+            cache.rejected["刚拒词"] = {"reason": "podcast", "decided_at": iso(5)}
+            cache.rejected["过期拒词"] = {"reason": "niche", "decided_at": iso(95)}
+
+            pool = {
+                "一日游标题": {"last_seen": iso(15), "days_seen": 1, "sources": ["weibo"]},  # >14d soak -> evict
+                "正在浸泡": {"last_seen": iso(7), "days_seen": 1, "sources": ["weibo"]},  # <=14d soak -> keep
+                "核心长青": {"last_seen": iso(200), "days_seen": 5, "sources": ["a"]},  # core <=270d -> keep
+                "核心过期": {"last_seen": iso(275), "days_seen": 5, "sources": ["a"]},  # core >270d -> evict
+                "趋势活跃": {"last_seen": iso(90), "days_seen": 3, "sources": ["a"]},  # trend <=120d -> keep
+                "趋势过期": {"last_seen": iso(125), "days_seen": 3, "sources": ["a"]},  # trend >120d -> evict
+                "垂类活跃": {"last_seen": iso(50), "days_seen": 2, "sources": ["a"]},  # niche <=60d -> keep
+                "垂类过期": {"last_seen": iso(65), "days_seen": 2, "sources": ["a"]},  # niche >60d -> evict
+                "刚拒词": {"last_seen": iso(1), "days_seen": 1, "sources": ["a"]},  # rejected -> evict from pool
+                "入主词库": {"last_seen": iso(0), "days_seen": 2, "sources": ["a"]},  # merged into master -> evict
+            }
+
+            stats = bh.prune_pool(pool, cache, lambda w: w == "入主词库", today)
+            self.assertEqual(stats, {"master_merged": 1, "rejected_evicted": 1, "soak_expired": 1, "aged_out": 3})
+            self.assertEqual(set(pool.keys()), {"正在浸泡", "核心长青", "趋势活跃", "垂类活跃"})
+
+            pruned_app, pruned_rej = cache.prune(today, set(pool.keys()), lambda w: w == "入主词库")
+            self.assertEqual(pruned_app, 1)  # 休眠老词 (>365d & not in pool) pruned
+            self.assertEqual(pruned_rej, 1)  # 过期拒词 (>90d) pruned
+            self.assertIn("刚拒词", cache.rejected)
+            self.assertNotIn("过期拒词", cache.rejected)
+            self.assertNotIn("休眠老词", cache.approved)
+
+    def test_smooth_recency_decay_lets_fresh_hotword_outrank_stale_hotword(self) -> None:
+        # Fresh trend word (age=0d, p_useful=0.78) vs stale high-score trend word (age=90d, p_useful=0.84)
+        fresh_w = bh.calibrate_hotword_weight(p_useful=0.78, tier="trend", days_seen=2, source_count=2, age_days=0)
+        stale_w = bh.calibrate_hotword_weight(p_useful=0.84, tier="trend", days_seen=10, source_count=4, age_days=90)
+        self.assertGreater(fresh_w, stale_w)
+        # Grace period preserves full weight; decay stays monotonically non-increasing down to DECAY_FLOOR
+        self.assertEqual(bh.recency_decay(0, "trend"), 1.0)
+        self.assertEqual(bh.recency_decay(14, "trend"), 1.0)
+        self.assertLess(bh.recency_decay(59, "trend"), 0.55)
+        self.assertGreaterEqual(bh.recency_decay(500, "niche"), bh.DECAY_FLOOR)
+
+
 if __name__ == "__main__":
     unittest.main()
