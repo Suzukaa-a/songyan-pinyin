@@ -929,7 +929,7 @@ def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], li
 
 
 def fetch_jawiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    return fetch_wiki_top_titles("ja.wikipedia", "jawiki_top", days=days, min_views=40000)
+    return fetch_wiki_top_titles("ja.wikipedia", "jawiki_top", days=days, min_views=20000)
 
 
 def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -1062,10 +1062,15 @@ def fetch_single_rss(src: str, url: str) -> tuple[list[RawEntity], list[RawTitle
                     t_el = entry.find("{http://www.w3.org/2005/Atom}title")
                     if t_el is not None and t_el.text:
                         found.append(html.unescape(t_el.text).strip())
+            if not found:
+                for item in root.findall(".//{http://purl.org/rss/1.0/}item"):
+                    t_el = item.find("{http://purl.org/rss/1.0/}title")
+                    if t_el is not None and t_el.text:
+                        found.append(html.unescape(t_el.text).strip())
         except ET.ParseError:
-            # Fallback for non-strict XML feeds (e.g. 36Kr with unescaped HTML inside description)
+            # Fallback for non-strict XML feeds (e.g. 36Kr / DeepMind with unescaped HTML inside description)
             text = cleaned.decode("utf-8", errors="replace")
-            for m in re.finditer(r"<item\b[^>]*>.*?<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", text, re.S):
+            for m in re.finditer(r"<item\b[^>]*>.*?<title[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", text, re.S):
                 t = html.unescape(m.group(1)).strip()
                 if t:
                     found.append(t)

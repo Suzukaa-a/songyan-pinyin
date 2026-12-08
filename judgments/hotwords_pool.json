@@ -271,20 +271,6 @@
       "structured": false,
       "max_score": 60.0
     },
-    "向僵尸开炮": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games",
-        "itunes_cn_gross_apps",
-        "itunes_cn_gross_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 116.0
-    },
     "命运扳机": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -453,20 +439,6 @@
       "mainland": true,
       "structured": false,
       "max_score": 60.0
-    },
-    "奔奔王国": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games",
-        "itunes_cn_gross_apps",
-        "itunes_cn_gross_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 99.0
     },
     "奕境": {
       "first_seen": "2026-12-08",
@@ -785,31 +757,6 @@
       "structured": true,
       "max_score": 36.0
     },
-    "欢乐钓鱼大师": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 80.0
-    },
-    "欢乐麻将": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games",
-        "itunes_cn_gross_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 105.0
-    },
     "波奇酱": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -1053,20 +1000,6 @@
       "structured": true,
       "max_score": 92318.0
     },
-    "腾讯欢乐斗地主": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games",
-        "itunes_cn_gross_apps",
-        "itunes_cn_gross_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 120.0
-    },
     "苦尽柑来遇见你": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -1238,20 +1171,6 @@
       "mainland": true,
       "structured": true,
       "max_score": 104.0
-    },
-    "途游斗地主": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "itunes_cn_free_games",
-        "itunes_cn_gross_apps",
-        "itunes_cn_gross_games"
-      ],
-      "category": "game",
-      "mainland": true,
-      "structured": true,
-      "max_score": 93.0
     },
     "醒图": {
       "first_seen": "2026-12-08",
