@@ -50,7 +50,7 @@ class Thresholds:
     hard_ad_veto: float = 0.55
 
     # Round 1 fast-drop gate (obvious junk never pays Round 2 cost)
-    r1_min_useful: float = 0.35
+    r1_min_useful: float = 0.30
     r1_min_valid: float = 0.50
 
     # Round 1 + Round 2 GREEN zone (auto-approve without Round 3)
@@ -63,16 +63,16 @@ class Thresholds:
     max_spread_before_arbiter: float = 0.32
 
     # Round 1 + Round 2 RED zone (auto-reject without Round 3)
-    red_useful_mean: float = 0.46
+    red_useful_mean: float = 0.44
     red_valid_mean: float = 0.55
     red_r2_min_useful: float = 0.35
     red_r2_min_valid: float = 0.45
 
     # Round 3 Arbiter 3-model median approval gate
-    arb_median_useful: float = 0.60
-    arb_median_valid: float = 0.70
-    arb_high_valid_useful: float = 0.55
-    arb_high_valid_min: float = 0.85
+    arb_median_useful: float = 0.55
+    arb_median_valid: float = 0.72
+    arb_high_valid_useful: float = 0.50
+    arb_high_valid_min: float = 0.82
     arb_median_max_ad: float = 0.30
     arb_max_risk: float = 0.42
 
@@ -1074,7 +1074,7 @@ def audit_candidates_multi_round(
                     or (
                         med_u >= thresholds.arb_high_valid_useful
                         and med_v >= thresholds.arb_high_valid_min
-                        and s3.note in HIGH_VALUE_DOMAIN_TAGS
+                        and s3.note in APPROVE_REASON_TAGS
                     )
                 )
                 keep = (

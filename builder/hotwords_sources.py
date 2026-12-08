@@ -111,6 +111,10 @@ RSS_FEEDS: list[tuple[str, str]] = [
     ("rss_cnbeta", "https://www.cnbeta.com.tw/backend.php"),
     ("rss_v2ex", "https://www.v2ex.com/index.xml"),
     ("rss_36kr", "https://36kr.com/feed"),
+    ("rss_oschina", "https://www.oschina.net/news/rss"),
+    ("rss_tmtpost", "https://www.tmtpost.com/rss.xml"),
+    ("rss_dgtle", "https://www.dgtle.com/rss/dgtle.xml"),
+    ("rss_chuapp", "https://www.chuapp.com/feed"),
 ]
 
 # Only CURRENT Mainland hot/new boards (never all-time classics like 豆瓣高分/欧美/日剧/纪录片).
@@ -128,6 +132,9 @@ BILIBILI_RANKINGS: list[tuple[str, int]] = [
     ("bilibili_rank_tech", 188),
     ("bilibili_rank_car", 223),
     ("bilibili_rank_anime", 1),
+    ("bilibili_rank_knowledge", 36),
+    ("bilibili_rank_guochuang", 168),
+    ("bilibili_rank_ent", 5),
 ]
 
 
@@ -701,6 +708,81 @@ def fetch_apple_cn_chart(
     return entities, [], [SourceReport(src, True, len(entities))]
 
 
+def fetch_itunes_cn_chart(
+    src: str,
+    url: str,
+    category: str,
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch official Apple CN iTunes RSS charts (Top Free/Grossing Mobile Games & Apps)."""
+    try:
+        data = _http_get_json(url, timeout=12)
+        entries = (data.get("feed") or {}).get("entry") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    raw_names: list[str] = []
+    for item in entries:
+        if not isinstance(item, dict):
+            continue
+        name = str((item.get("im:name") or {}).get("label") or "").strip()
+        if not name:
+            continue
+        # Strip promotional app subtitle after dash/colon (e.g. "星布谷地 - 治愈生活模拟")
+        name = re.split(r"\s*[-—–:|｜]\s*", name, maxsplit=1)[0].strip()
+        if name:
+            raw_names.append(name)
+
+    simp_names = opencc_to_mainland_batch(raw_names, prefer_tw2sp=True)
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, simp in enumerate(simp_names):
+        term = clean_entity_term(simp, extract_mixed_cjk=True)
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(
+            RawEntity(term=term, source=src, category=category, score=float(max(130 - idx, 25)))
+        )
+    return entities, [], [SourceReport(src, True, len(entities))]
+
+
+def fetch_zhihu_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Zhihu public hot-list titles (rich in tech, AI, EV, society, and internet slang)."""
+    try:
+        data = _http_get_json("https://api.zhihu.com/topstory/hot-list?limit=50", timeout=10)
+        items = data.get("data") or []
+    except Exception as exc:
+        return [], [], [SourceReport("zhihu_hot", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items):
+        if not isinstance(it, dict):
+            continue
+        t = str((it.get("target") or {}).get("title") or "").strip()
+        if t:
+            titles.append(RawTitle(title=t, source="zhihu_hot", rank=i + 1))
+    return [], titles, [SourceReport("zhihu_hot", True, len(titles))]
+
+
+def fetch_qq_news_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Tencent News public hot ranking titles."""
+    try:
+        data = _http_get_json("https://r.inews.qq.com/gw/event/hot_ranking_list?page_size=50", timeout=10)
+        idlist = data.get("idlist") or []
+        newslist = (idlist[0].get("newslist") or []) if idlist and isinstance(idlist[0], dict) else []
+    except Exception as exc:
+        return [], [], [SourceReport("qq_news_hot", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(newslist):
+        if not isinstance(it, dict):
+            continue
+        if str(it.get("articletype") or "") == "560":
+            continue
+        t = str(it.get("title") or "").strip()
+        if t:
+            titles.append(RawTitle(title=t, source="qq_news_hot", rank=i + 1))
+    return [], titles, [SourceReport("qq_news_hot", True, len(titles))]
+
+
 def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     try:
         data = _http_get_json("https://cache.thepaper.cn/contentapi/wwwIndex/rightSidebar", timeout=10)
@@ -863,6 +945,21 @@ def fetch_all_sources(
             "app",
             split_dash=True,
         ),
+        lambda: fetch_itunes_cn_chart(
+            "itunes_cn_free_games",
+            "https://itunes.apple.com/cn/rss/topfreeapplications/limit=100/genre=6014/json",
+            "game",
+        ),
+        lambda: fetch_itunes_cn_chart(
+            "itunes_cn_gross_games",
+            "https://itunes.apple.com/cn/rss/topgrossingapplications/limit=100/genre=6014/json",
+            "game",
+        ),
+        lambda: fetch_itunes_cn_chart(
+            "itunes_cn_gross_apps",
+            "https://itunes.apple.com/cn/rss/topgrossingapplications/limit=100/json",
+            "app",
+        ),
         lambda: fetch_apple_cn_chart(
             "apple_cn_music",
             "https://rss.applemarketingtools.com/api/v2/cn/music/most-played/100/songs.json",
@@ -886,6 +983,8 @@ def fetch_all_sources(
         fetch_douyin_hot,
         fetch_tieba_hot,
         fetch_thepaper_hot,
+        fetch_zhihu_hot,
+        fetch_qq_news_hot,
     ]
     if wiki_months > 0:
         jobs.append(lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000))

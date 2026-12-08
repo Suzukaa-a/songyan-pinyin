@@ -1220,15 +1220,6 @@
       "zone": "veto",
       "decided_at": "2026-12-08"
     },
-    "低智商犯罪": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.58,
-      "p_valid": 0.85,
-      "p_ad": 0.02,
-      "p_risk": 0.16,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "佐佐木与文鸟小哔": {
       "reason": "r1_red:niche",
       "p_useful": 0.3,
@@ -1364,15 +1355,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "使命召唤现代战争": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.57,
-      "p_valid": 0.8,
-      "p_ad": 0.02,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "依然闪亮": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -1461,15 +1443,6 @@
       "p_ad": 0.03,
       "p_risk": 0.08,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "克拉克森的农场": {
-      "reason": "gray_pinyin_no_consensus",
-      "p_useful": 0.6,
-      "p_valid": 0.86,
-      "p_ad": 0.02,
-      "p_risk": 0.04,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "克拉拉与太阳": {
@@ -1814,15 +1787,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "单身即地狱": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.58,
-      "p_valid": 0.9,
-      "p_ad": 0.02,
-      "p_risk": 0.2,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "卢允瑞": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -2030,15 +1994,6 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
-    "后室": {
-      "reason": "gray_rej:slang",
-      "p_useful": 0.52,
-      "p_valid": 0.82,
-      "p_ad": 0.02,
-      "p_risk": 0.18,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "向流星许愿的我们": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -2226,15 +2181,6 @@
       "p_ad": 0.02,
       "p_risk": 0.0,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "土豆兄弟史前惧兽": {
-      "reason": "gray_rej:niche",
-      "p_useful": 0.5,
-      "p_valid": 0.8,
-      "p_ad": 0.05,
-      "p_risk": 0.04,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "在你灿烂的季节": {
@@ -3038,15 +2984,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "度华年": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.58,
-      "p_valid": 0.94,
-      "p_ad": 0.02,
-      "p_risk": 0.02,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "康美娜": {
       "reason": "r1_red:niche",
       "p_useful": 0.1,
@@ -3470,15 +3407,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "我的人间烟火": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.58,
-      "p_valid": 0.75,
-      "p_ad": 0.02,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "我的偶像总裁": {
       "reason": "r1_red:webnovel",
       "p_useful": 0.05,
@@ -3524,24 +3452,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "战地六": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.72,
-      "p_valid": 0.66,
-      "p_ad": 0.03,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
-    "战地风云禁区冲突": {
-      "reason": "gray_rej:region_tw",
-      "p_useful": 0.5,
-      "p_valid": 0.75,
-      "p_ad": 0.04,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "战车椅子": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -3549,15 +3459,6 @@
       "p_ad": 0.03,
       "p_risk": 0.03,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "战锤暗潮": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.55,
-      "p_valid": 0.66,
-      "p_ad": 0.02,
-      "p_risk": 0.12,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "戴祖仪": {
@@ -3830,15 +3731,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "早春晴朗": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.5,
-      "p_valid": 0.88,
-      "p_ad": 0.02,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "明天上班见": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -3875,15 +3767,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "智驾买断": {
-      "reason": "gray_rej:fragment",
-      "p_useful": 0.55,
-      "p_valid": 0.6,
-      "p_ad": 0.12,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "智驾收费": {
       "reason": "r1_red:fragment",
       "p_useful": 0.38,
@@ -3891,15 +3774,6 @@
       "p_ad": 0.06,
       "p_risk": 0.03,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "智驾订阅": {
-      "reason": "gray_rej:fragment",
-      "p_useful": 0.55,
-      "p_valid": 0.6,
-      "p_ad": 0.1,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "暴君的厨师": {
@@ -4865,15 +4739,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "海妖的呼唤": {
-      "reason": "gray_rej:niche",
-      "p_useful": 0.48,
-      "p_valid": 0.86,
-      "p_ad": 0.02,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "润娥": {
       "reason": "r1_red:region_tw",
       "p_useful": 0.15,
@@ -4953,15 +4818,6 @@
       "p_ad": 0.02,
       "p_risk": 0.55,
       "zone": "veto",
-      "decided_at": "2026-12-08"
-    },
-    "潜渊症": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.5,
-      "p_valid": 0.9,
-      "p_ad": 0.02,
-      "p_risk": 0.08,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "激情邀约": {
@@ -5171,15 +5027,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "王国两位君主": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.48,
-      "p_valid": 0.85,
-      "p_ad": 0.02,
-      "p_risk": 0.03,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "王影璐": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -5187,15 +5034,6 @@
       "p_ad": 0.02,
       "p_risk": 0.05,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "王心凌画质": {
-      "reason": "gray_rej:slang",
-      "p_useful": 0.55,
-      "p_valid": 0.7,
-      "p_ad": 0.02,
-      "p_risk": 0.02,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "王敏奕": {
@@ -5351,15 +5189,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "登陆少年": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.56,
-      "p_valid": 0.85,
-      "p_ad": 0.04,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "白日梦想屋": {
       "reason": "r1_red:niche",
       "p_useful": 0.3,
@@ -5414,15 +5243,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "百花杀": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.55,
-      "p_valid": 0.9,
-      "p_ad": 0.02,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "监所男子囚生记": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -5448,15 +5268,6 @@
       "p_ad": 0.1,
       "p_risk": 0.1,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "直面天命": {
-      "reason": "gray_rej:fragment",
-      "p_useful": 0.49,
-      "p_valid": 0.6,
-      "p_ad": 0.06,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "相反的你和我": {
@@ -5657,15 +5468,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "第一人称复数": {
-      "reason": "gray_rej:niche",
-      "p_useful": 0.5,
-      "p_valid": 0.8,
-      "p_ad": 0.02,
-      "p_risk": 0.02,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "第一次世界大战": {
       "reason": "r1_red:old_classic",
       "p_useful": 0.1,
@@ -5727,15 +5529,6 @@
       "p_ad": 0.05,
       "p_risk": 0.0,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "终末的女武神": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.55,
-      "p_valid": 0.88,
-      "p_ad": 0.02,
-      "p_risk": 0.16,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "给你宇宙": {
@@ -6143,15 +5936,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "蔚来智驾": {
-      "reason": "gray_rej:fragment",
-      "p_useful": 0.65,
-      "p_valid": 0.8,
-      "p_ad": 0.08,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "蔡元彬": {
       "reason": "r1_red:niche",
       "p_useful": 0.08,
@@ -6386,15 +6170,6 @@
       "zone": "veto",
       "decided_at": "2026-12-08"
     },
-    "赛博朋克往日之影": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.5,
-      "p_valid": 0.58,
-      "p_ad": 0.02,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "赛博浪客": {
       "reason": "red:region_tw",
       "p_useful": 0.38,
@@ -6402,15 +6177,6 @@
       "p_ad": 0.03,
       "p_risk": 0.13,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "赛博飞升": {
-      "reason": "gray_rej:slang",
-      "p_useful": 0.54,
-      "p_valid": 0.74,
-      "p_ad": 0.03,
-      "p_risk": 0.03,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "赤旗解放战争": {
@@ -6899,15 +6665,6 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
-    "镖人风起大漠": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.55,
-      "p_valid": 0.68,
-      "p_ad": 0.02,
-      "p_risk": 0.1,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "闪亮的西瓜": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -7178,15 +6935,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "青之芦苇": {
-      "reason": "gray_rej:ip",
-      "p_useful": 0.48,
-      "p_valid": 0.9,
-      "p_ad": 0.02,
-      "p_risk": 0.03,
-      "zone": "gray_rejected",
-      "decided_at": "2026-12-08"
-    },
     "青春共体": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -7239,15 +6987,6 @@
       "p_ad": 0.05,
       "p_risk": 0.1,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "颂钟长鸣": {
-      "reason": "gray_rej:game",
-      "p_useful": 0.52,
-      "p_valid": 0.9,
-      "p_ad": 0.03,
-      "p_risk": 0.03,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "颜庆章": {
@@ -7392,15 +7131,6 @@
       "p_ad": 0.03,
       "p_risk": 0.1,
       "zone": "red",
-      "decided_at": "2026-12-08"
-    },
-    "高智姐感": {
-      "reason": "gray_rej:slang",
-      "p_useful": 0.54,
-      "p_valid": 0.64,
-      "p_ad": 0.08,
-      "p_risk": 0.05,
-      "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
     "高胤祯": {
