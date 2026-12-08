@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T07:07:00Z",
+  "updated_at": "2026-12-08T07:39:21Z",
   "terms": {
     "一年一度喜剧大赛": {
       "first_seen": "2026-12-08",
@@ -25,6 +25,18 @@
       "mainland": true,
       "structured": true,
       "max_score": 15.0
+    },
+    "三国谋定天下": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 58.0
     },
     "两京十五日": {
       "first_seen": "2026-12-08",
@@ -127,6 +139,18 @@
       "structured": true,
       "max_score": 80.0
     },
+    "低智商犯罪": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "douban_tv_cn"
+      ],
+      "category": "tv",
+      "mainland": true,
+      "structured": true,
+      "max_score": 76.0
+    },
     "使命召唤战争地带": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -138,6 +162,66 @@
       "mainland": true,
       "structured": true,
       "max_score": 81.0
+    },
+    "使命召唤现代战争": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "steam_cn"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 15.0
+    },
+    "凸变英雄": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "凹凸世界": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "单身即地狱": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": false,
+      "structured": true,
+      "max_score": 369690.0
+    },
+    "原生多模态": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "吉伊卡哇": {
       "first_seen": "2026-12-08",
@@ -163,12 +247,62 @@
       "structured": true,
       "max_score": 78.0
     },
+    "后室": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": false,
+      "structured": true,
+      "max_score": 254322.0
+    },
     "后量子密码": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
       "days_seen": 1,
       "sources": [
         "rss_sspai"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "向僵尸开炮": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 116.0
+    },
+    "命运扳机": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_all"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "哪吒魔童闹海": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "title_extract"
       ],
       "category": "realtime",
       "mainland": true,
@@ -259,6 +393,43 @@
       "structured": true,
       "max_score": 15.0
     },
+    "土豆兄弟史前惧兽": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "steam_cn"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 15.0
+    },
+    "地下城与勇士起源": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 113.0
+    },
+    "地铁逃生": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
     "壁纸引擎": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -270,6 +441,44 @@
       "mainland": true,
       "structured": true,
       "max_score": 56.0
+    },
+    "天问二号": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_solidot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "奔奔王国": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 99.0
+    },
+    "奕境": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_dgtle"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "女子推理社": {
       "first_seen": "2026-12-08",
@@ -319,6 +528,18 @@
       "structured": true,
       "max_score": 15.0
     },
+    "度华年": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": false,
+      "structured": true,
+      "max_score": 294825.0
+    },
     "弈仙牌": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -341,7 +562,7 @@
       "category": "game",
       "mainland": true,
       "structured": true,
-      "max_score": 21.0
+      "max_score": 24.0
     },
     "得物": {
       "first_seen": "2026-12-08",
@@ -354,6 +575,19 @@
       "mainland": true,
       "structured": true,
       "max_score": 82.0
+    },
+    "心动小镇": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 63.0
     },
     "快乐老友记": {
       "first_seen": "2026-12-08",
@@ -372,6 +606,7 @@
       "last_seen": "2026-12-08",
       "days_seen": 1,
       "sources": [
+        "bilibili_rank_game",
         "title_extract"
       ],
       "category": "realtime",
@@ -439,6 +674,69 @@
       "structured": true,
       "max_score": 409711.0
     },
+    "我的人间烟火": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": false,
+      "structured": true,
+      "max_score": 103279.0
+    },
+    "无畏契约源能行动": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 126.0
+    },
+    "无限超越班": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_ent"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "早春晴朗": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "douban_tv_cn",
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": true,
+      "structured": true,
+      "max_score": 1196395.0
+    },
+    "明日方舟终末地": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 75.0
+    },
     "智界汽车": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -474,6 +772,67 @@
       "mainland": false,
       "structured": true,
       "max_score": 216643.0
+    },
+    "桃源深处有人家": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 36.0
+    },
+    "欢乐钓鱼大师": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 80.0
+    },
+    "欢乐麻将": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 105.0
+    },
+    "波奇酱": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "液态玻璃": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_dgtle"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "淡人": {
       "first_seen": "2026-12-08",
@@ -547,6 +906,43 @@
       "structured": false,
       "max_score": 60.0
     },
+    "登陆少年": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_pop_p2"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "百花杀": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "baidu_teleplay",
+        "zhwiki_monthly"
+      ],
+      "category": "teleplay",
+      "mainland": true,
+      "structured": true,
+      "max_score": 473763.0
+    },
+    "真我": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_dgtle"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
     "祈锦钥": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -595,6 +991,56 @@
       "structured": true,
       "max_score": 119.0
     },
+    "终末的女武神": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "zhwiki_monthly"
+      ],
+      "category": "wiki",
+      "mainland": false,
+      "structured": true,
+      "max_score": 202844.0
+    },
+    "美职篮全明星": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 65.0
+    },
+    "美职篮巅峰对决": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 74.0
+    },
+    "翼龙无人机": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "title_extract"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
     "胆大党": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -607,15 +1053,30 @@
       "structured": true,
       "max_score": 92318.0
     },
+    "腾讯欢乐斗地主": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 120.0
+    },
     "苦尽柑来遇见你": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
       "days_seen": 1,
       "sources": [
+        "bilibili_rank_ent",
         "zhwiki_monthly"
       ],
       "category": "wiki",
-      "mainland": false,
+      "mainland": true,
       "structured": true,
       "max_score": 360550.0
     },
@@ -630,6 +1091,30 @@
       "mainland": true,
       "structured": true,
       "max_score": 49.0
+    },
+    "蓝色星原旅谣": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 51.0
+    },
+    "蔚来智驾": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "weibo_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "蚂蚁阿福": {
       "first_seen": "2026-12-08",
@@ -655,6 +1140,18 @@
       "mainland": true,
       "structured": true,
       "max_score": 96849.0
+    },
+    "蜘蛛侠超越宇宙": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "袒裎相见": {
       "first_seen": "2026-12-08",
@@ -704,17 +1201,70 @@
       "structured": false,
       "max_score": 60.0
     },
+    "豆包座舱": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "rss_dgtle"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "赛博飞升": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_pop_p1"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
+    "超自然行动组": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 104.0
+    },
+    "途游斗地主": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 93.0
+    },
     "醒图": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
       "days_seen": 1,
       "sources": [
-        "apple_cn_apps"
+        "apple_cn_apps",
+        "itunes_cn_gross_apps"
       ],
       "category": "app",
       "mainland": true,
       "structured": true,
-      "max_score": 95.0
+      "max_score": 111.0
     },
     "钟雅伦": {
       "first_seen": "2026-12-08",
@@ -790,6 +1340,18 @@
       "structured": true,
       "max_score": 18728.0
     },
+    "隔空充电": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_car"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
+    },
     "雀魂麻将": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -814,6 +1376,21 @@
       "structured": true,
       "max_score": 25.0
     },
+    "饥困荒野": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "itunes_cn_free_games",
+        "itunes_cn_gross_apps",
+        "itunes_cn_gross_games",
+        "rss_chuapp"
+      ],
+      "category": "game",
+      "mainland": true,
+      "structured": true,
+      "max_score": 122.0
+    },
     "饥荒联机版": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -825,6 +1402,18 @@
       "mainland": true,
       "structured": true,
       "max_score": 19.0
+    },
+    "高智姐感": {
+      "first_seen": "2026-12-08",
+      "last_seen": "2026-12-08",
+      "days_seen": 1,
+      "sources": [
+        "douyin_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0
     },
     "黑白厨师": {
       "first_seen": "2026-12-08",
