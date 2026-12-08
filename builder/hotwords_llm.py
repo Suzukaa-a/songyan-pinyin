@@ -93,7 +93,7 @@ class LLMConfig:
     api_key: str
     model: str
     temperature: float = 0.1
-    timeout: int = 120
+    timeout: int = 240
     reasoning_effort: str = ""
 
     @classmethod
@@ -185,6 +185,10 @@ class ContentRefusalError(RuntimeError):
     """Raised when the upstream provider/model refuses a batch due to content moderation."""
 
 
+class TruncatedResponseError(RuntimeError):
+    """Raised when a reasoning model exhausts its output cap and returns empty/truncated JSON."""
+
+
 def _is_content_refusal_http(code: int, body: str) -> bool:
     low = body.lower()
     return code in (400, 422, 451) and any(
@@ -246,6 +250,7 @@ class OpenAICompatClient:
         body: dict[str, Any] = {
             "model": self.cfg.model,
             "temperature": self.cfg.temperature,
+            "max_tokens": 16384,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -273,13 +278,15 @@ class OpenAICompatClient:
                 content = choice["message"].get("content") or ""
                 if finish == "content_filter":
                     raise ContentRefusalError("finish_reason=content_filter")
+                if finish == "length" or not content.strip():
+                    raise TruncatedResponseError(f"finish_reason={finish or 'empty'}, content_len={len(content)}")
                 try:
                     return _parse_json_object(content)
                 except ValueError as ve:
                     if _is_refusal_text(content):
                         raise ContentRefusalError(content[:120]) from ve
                     raise
-            except ContentRefusalError:
+            except (ContentRefusalError, TruncatedResponseError):
                 raise
             except urllib.error.HTTPError as exc:
                 err_body = exc.read().decode("utf-8", errors="replace")[:300]
@@ -291,6 +298,10 @@ class OpenAICompatClient:
                     continue
                 if exc.code == 400 and "reasoning_effort" in err_body and "reasoning_effort" in body:
                     body.pop("reasoning_effort", None)
+                    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+                    continue
+                if exc.code == 400 and "max_tokens" in err_body and "max_tokens" in body:
+                    body.pop("max_tokens", None)
                     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
                     continue
                 last_err = RuntimeError(f"HTTP {exc.code} from {self.cfg.name}: {err_body}")
@@ -313,6 +324,13 @@ def _parse_json_object(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         pass
     start = s.find("{")
+    if start >= 0:
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(s, start)
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError:
+            pass
     end = s.rfind("}")
     if start >= 0 and end > start:
         obj = json.loads(s[start : end + 1])
@@ -494,6 +512,11 @@ def extract_terms_from_titles(
         try:
             resp = client.chat_json(EXTRACT_SYSTEM_PROMPT, {"titles": ch})
             return [it for it in (resp.get("terms") or []) if isinstance(it, dict)]
+        except TruncatedResponseError:
+            if len(ch) <= 1:
+                return []
+            mid = len(ch) // 2
+            return _extract_safe(ch[:mid]) + _extract_safe(ch[mid:])
         except ContentRefusalError:
             if len(ch) <= 1:
                 print(f"        [quarantine] dropped refused title: {ch[0][:30]!r}", flush=True)
@@ -638,7 +661,7 @@ def audit_candidates_multi_round(
         extra_builder: Any = None,
     ) -> dict[str, RoundScore]:
         eff = cli.cfg.reasoning_effort.lower()
-        effective_batch = batch_size if eff == "none" else min(batch_size, 15)
+        effective_batch = batch_size if eff == "none" else min(batch_size, 10 if extra_builder else 15)
         batches = [items[i : i + effective_batch] for i in range(0, len(items), effective_batch)]
         out: dict[str, RoundScore] = {}
 
@@ -649,6 +672,13 @@ def audit_candidates_multi_round(
             try:
                 resp = cli.chat_json(prompt, {"candidates": payload_items})
                 return _parse_score_batch(resp, b, master)
+            except TruncatedResponseError:
+                if len(b) <= 1:
+                    raise
+                mid = len(b) // 2
+                left = _score_safe(b[:mid])
+                left.update(_score_safe(b[mid:]))
+                return left
             except ContentRefusalError:
                 if len(b) <= 1:
                     w = b[0].word

@@ -352,6 +352,29 @@ class HotwordsLLMPipelineTests(unittest.TestCase):
         self.assertNotEqual(decisions["老播客"].zone, "green")
         self.assertNotEqual(decisions["经典"].zone, "green")
 
+    def test_truncated_response_splits_batch_and_raw_decode_handles_trailing_data(self) -> None:
+        parsed = llm._parse_json_object('{"results": []}\n{"extra": 1}')
+        self.assertEqual(parsed, {"results": []})
+
+        class TruncatingClient:
+            cfg = llm.LLMConfig(name="t", base_url="https://example.invalid", api_key="x", model="m", reasoning_effort="low")
+            batch_sizes: list[int] = []
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                cands = payload["candidates"]
+                self.batch_sizes.append(len(cands))
+                if len(cands) > 1:
+                    raise llm.TruncatedResponseError("finish_reason=length")
+                w = cands[0]["word"]
+                return {"results": [{"word": w, "p_useful": 0.85, "p_valid": 0.95, "p_ad": 0.0, "p_risk": 0.0, "pinyin": "qi ri shi jie", "tag": "game"}]}
+
+        cli = TruncatingClient()
+        cands = [self._cand("七日世界"), self._cand("经典")]
+        decs = llm.audit_candidates_multi_round(cands, self.master, cli, reviewer=None, arbiter=None)
+        self.assertEqual(len(decs), 2)
+        self.assertIn(2, cli.batch_sizes)
+        self.assertEqual(cli.batch_sizes.count(1), 2)
+
 
 class HotwordsRealLibrimeTests(unittest.TestCase):
     def test_hotwords_compose_in_full_pinyin_sentence_and_flypy(self) -> None:
