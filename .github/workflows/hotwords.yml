@@ -33,11 +33,12 @@ jobs:
   build-and-publish-hotwords:
     name: Build, Audit & Publish Rolling Hotwords
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Install librime, OpenCC, and Python cryptography
         run: |
@@ -86,9 +87,9 @@ jobs:
         run: |
           EXTRA_ARGS=()
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.use_llm }}" = "false" ]; then
-            EXTRA_ARGS+=(--no-llm)
+            EXTRA_ARGS+=(--no-llm --dry-run)
           else
-            EXTRA_ARGS+=(--use-llm)
+            EXTRA_ARGS+=(--use-llm --signing-key-env HOTWORDS_MLDSA65_PRIVATE_SEED --ed25519-key-env HOTWORDS_ED25519_PRIVATE_KEY)
           fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.allow_bootstrap }}" = "true" ]; then
             EXTRA_ARGS+=(--allow-bootstrap)
@@ -96,8 +97,6 @@ jobs:
           python3 builder/build_hotwords.py \
             --master-zip .scratch/master/songyan-pinyin.zip \
             --release-dir dist/hotwords \
-            --signing-key-env HOTWORDS_MLDSA65_PRIVATE_SEED \
-            --ed25519-key-env HOTWORDS_ED25519_PRIVATE_KEY \
             "${EXTRA_ARGS[@]}"
 
       - name: Verify hybrid ML-DSA-65 + Ed25519 manifest and run real-librime tests
@@ -106,17 +105,20 @@ jobs:
           HOTWORDS_ED25519_PUBLIC_KEY: ${{ vars.HOTWORDS_ED25519_PUBLIC_KEY }}
         run: |
           VERIFY_ARGS=(--verify-dir dist/hotwords)
-          if [ -n "$HOTWORDS_MLDSA65_PUBLIC_KEY" ]; then
-            VERIFY_ARGS+=(--mldsa65-public-key-b64 "$HOTWORDS_MLDSA65_PUBLIC_KEY")
-          fi
-          if [ -n "$HOTWORDS_ED25519_PUBLIC_KEY" ]; then
-            VERIFY_ARGS+=(--ed25519-public-key-b64 "$HOTWORDS_ED25519_PUBLIC_KEY")
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.use_llm }}" != "false" ]; then
+            if [ -z "$HOTWORDS_MLDSA65_PUBLIC_KEY" ] || [ -z "$HOTWORDS_ED25519_PUBLIC_KEY" ]; then
+              echo "::error::Both HOTWORDS_MLDSA65_PUBLIC_KEY and HOTWORDS_ED25519_PUBLIC_KEY variables must be set."
+              exit 1
+            fi
+            VERIFY_ARGS+=(--mldsa65-public-key-b64 "$HOTWORDS_MLDSA65_PUBLIC_KEY" --ed25519-public-key-b64 "$HOTWORDS_ED25519_PUBLIC_KEY")
           fi
           python3 builder/build_hotwords.py "${VERIFY_ARGS[@]}"
           python3 tests/test_hotwords.py
           python3 tests/test_schema_librime.py --fast
 
       - name: Commit updated hotwords and judgment caches to repository
+        id: commit
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.use_llm != false }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -126,12 +128,14 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore(hotwords): refresh community hotwords dictionary"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish rolling release assets (fixed tag 'hotwords', dict first then manifest)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release == true }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish_release == true && inputs.use_llm != false)) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

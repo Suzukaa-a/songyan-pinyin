@@ -855,7 +855,6 @@ def fetch_all_sources(
 
     jobs: list[Callable[[], tuple[list[RawEntity], list[RawTitle], list[SourceReport]]]] = [
         lambda: fetch_zhwiki_top(days=wiki_days, min_views=15000),
-        lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000),
         fetch_steam_cn,
         fetch_bgm_calendar,
         lambda: fetch_apple_cn_chart(
@@ -888,6 +887,8 @@ def fetch_all_sources(
         fetch_tieba_hot,
         fetch_thepaper_hot,
     ]
+    if wiki_months > 0:
+        jobs.append(lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000))
     for src_name, rid in BILIBILI_RANKINGS:
         jobs.append(lambda s=src_name, r=rid: fetch_bilibili_ranking(s, r))
     for src_name, kind, tag, sort in DOUBAN_TAGS:

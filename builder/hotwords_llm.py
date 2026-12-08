@@ -768,6 +768,7 @@ def audit_candidates_multi_round(
                 not risk_veto
                 and not ad_veto
                 and s1.pinyin_valid
+                and s1.note not in REJECT_REASON_TAGS
                 and s1.p_useful >= thresholds.single_min_useful
                 and s1.p_valid >= thresholds.single_min_valid
                 and s1.p_ad < thresholds.single_max_ad
@@ -1034,6 +1035,22 @@ def audit_candidates_multi_round(
                         p_risk=max_risk,
                         zone="veto",
                         safety_flag=True,
+                    )
+                    continue
+
+                max_ad = max(s1.p_ad, s2.p_ad, s3.p_ad)
+                if max_ad >= thresholds.hard_ad_veto:
+                    final[c.word] = AuditDecision(
+                        word=c.word,
+                        keep=False,
+                        pinyin="",
+                        tier="niche",
+                        reason=f"gray_ad_veto:{s3.note}",
+                        p_useful=med_u,
+                        p_valid=med_v,
+                        p_ad=max_ad,
+                        p_risk=max_risk,
+                        zone="veto",
                     )
                     continue
 

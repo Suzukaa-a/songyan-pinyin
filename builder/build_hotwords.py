@@ -135,9 +135,11 @@ def prune_pool(
     cache: llm.JudgmentCache,
     master_has_word: Any,
     today: dt.date,
+    max_aged_out: int | None = None,
 ) -> dict[str, int]:
     """Enforce soaking TTL, tiered active aging, rejected eviction, and master-lexicon dedup."""
     stats = {"master_merged": 0, "rejected_evicted": 0, "soak_expired": 0, "aged_out": 0}
+    aged_candidates: list[tuple[int, str]] = []
     for w in list(pool.keys()):
         if master_has_word(w):
             pool.pop(w, None)
@@ -162,8 +164,14 @@ def prune_pool(
             tier = str(approved.get("tier") or "trend")
             ttl = ACTIVE_TTL_DAYS.get(tier, ACTIVE_TTL_DAYS["trend"])
             if age_days > ttl:
-                pool.pop(w, None)
-                stats["aged_out"] += 1
+                aged_candidates.append((age_days, w))
+    # Drain expired active words oldest-first; optionally cap per-run evictions so synchronized
+    # bootstrap cohorts age out smoothly instead of tripping the drop circuit breaker.
+    aged_candidates.sort(key=lambda item: (-item[0], item[1]))
+    limit = len(aged_candidates) if max_aged_out is None else max(0, max_aged_out)
+    for _, w in aged_candidates[:limit]:
+        pool.pop(w, None)
+        stats["aged_out"] += 1
     return stats
 
 
@@ -436,14 +444,15 @@ def main() -> int:
         )
         print(f"      Loaded entities={len(bundle.entities)} titles={len(bundle.titles)}")
     else:
-        wiki_months = 12 if args.allow_bootstrap else 1
-        bili_weekly = 52 if args.allow_bootstrap else 4
+        wiki_days = args.wiki_days if args.allow_bootstrap else min(args.wiki_days, 2)
+        wiki_months = 12 if args.allow_bootstrap else 0
+        bili_weekly = 52 if args.allow_bootstrap else 1
         print(
             f"[2/6] Fetching public trending sources "
-            f"(wiki_days={args.wiki_days}, wiki_months={wiki_months}, bilibili_weekly={bili_weekly})..."
+            f"(wiki_days={wiki_days}, wiki_months={wiki_months}, bilibili_weekly={bili_weekly})..."
         )
         bundle = src.fetch_all_sources(
-            wiki_days=args.wiki_days,
+            wiki_days=wiki_days,
             wiki_months=wiki_months,
             bilibili_weekly_limit=bili_weekly,
         )
@@ -471,6 +480,9 @@ def main() -> int:
 
     # Prepare LLM clients if requested
     use_llm = args.use_llm and not args.no_llm
+    if not use_llm and not args.dry_run:
+        print("ERROR: --no-llm is preview-only and requires --dry-run (never publish unaudited terms).", file=sys.stderr)
+        return 2
     primary_client: llm.OpenAICompatClient | None = None
     reviewer_client: llm.OpenAICompatClient | None = None
     arbiter_client: llm.OpenAICompatClient | None = None
@@ -552,8 +564,11 @@ def main() -> int:
                 score=60.0,
             )
 
-    # Prune expired soaking entries, aged-out active entries, rejected entries, and master-merged entries
-    prune_stats = prune_pool(pool, cache, master.has_word, now_utc.date())
+    # Prune expired soaking entries, aged-out active entries (capped smoothly per run),
+    # rejected entries, and master-merged entries
+    prev_count = _count_existing_dict_entries(args.dict_out)
+    aged_cap = None if args.allow_bootstrap or prev_count < 30 else max(10, int(prev_count * 0.15))
+    prune_stats = prune_pool(pool, cache, master.has_word, now_utc.date(), max_aged_out=aged_cap)
     print(
         f"      Pool pruned: soak_expired={prune_stats['soak_expired']}, "
         f"aged_out={prune_stats['aged_out']}, rejected_evicted={prune_stats['rejected_evicted']}, "
@@ -644,6 +659,21 @@ def main() -> int:
             continue
         approved = cache.is_cached_approved(w)
         if approved is not None:
+            # Require the same admission bar so a previously aged-out word cannot resurrect from a
+            # single noisy title sighting without soaking.
+            sources = list(rec.get("sources") or [])
+            days_seen = int(rec.get("days_seen", 1))
+            structured = bool(rec.get("structured"))
+            mainland = bool(rec.get("mainland"))
+            admitted = (
+                (structured and mainland)
+                or len(sources) >= 2
+                or days_seen >= 2
+                or (args.allow_bootstrap and mainland)
+                or (structured and float(rec.get("max_score", 0.0)) >= 20000.0)
+            )
+            if not admitted:
+                continue
             py = str(approved["pinyin"])
             ok, _ = master.validate_pinyin(w, py)
             if not ok:
@@ -658,8 +688,8 @@ def main() -> int:
             raw_w = calibrate_hotword_weight(
                 p_useful=p_useful,
                 tier=tier,
-                days_seen=int(rec.get("days_seen", 1)),
-                source_count=len(rec.get("sources") or []),
+                days_seen=days_seen,
+                source_count=len(sources),
                 age_days=age_days,
             )
             wt = master.safe_weight(py, raw_w)
@@ -684,12 +714,19 @@ def main() -> int:
 
     rows.sort(key=lambda r: (-r[2], len(r[0]), r[0]))
     rows = rows[:MAX_HOTWORDS]
+    emitted_words = {r[0] for r in rows}
+    # Keep pool strictly bounded: evict approved words that fell below the MAX_HOTWORDS cutoff.
+    for w in list(pool.keys()):
+        if w not in emitted_words and cache.is_cached_approved(w) is not None:
+            pool.pop(w, None)
     _verify_no_core_hijacks(rows, master)
 
     # Circuit breaker against unexpected collapse
-    prev_count = _count_existing_dict_entries(args.dict_out)
-    if not args.allow_bootstrap and prev_count >= 100:
-        if len(rows) < int(prev_count * (1.0 - MAX_DROP_RATIO)):
+    if not args.allow_bootstrap:
+        if len(rows) == 0:
+            print("ERROR: Circuit breaker tripped: 0 hotwords produced. Pass --allow-bootstrap to override.", file=sys.stderr)
+            return 3
+        if prev_count >= 30 and len(rows) < int(prev_count * (1.0 - MAX_DROP_RATIO)):
             print(
                 f"ERROR: Circuit breaker tripped: new count {len(rows)} dropped >{int(MAX_DROP_RATIO*100)}% "
                 f"from existing {prev_count}. Pass --allow-bootstrap to override.",
@@ -788,7 +825,9 @@ def main() -> int:
         )
 
     if not args.dry_run:
-        pruned_app, pruned_rej = cache.prune(now_utc.date(), set(pool.keys()), master.has_word)
+        pruned_app, pruned_rej = cache.prune(
+            now_utc.date(), set(pool.keys()), master.has_word, approved_dormant_ttl_days=90
+        )
         if pruned_app or pruned_rej:
             print(f"      Cache pruned: dormant_approved={pruned_app}, expired_rejected={pruned_rej}")
         args.dict_out.parent.mkdir(parents=True, exist_ok=True)
