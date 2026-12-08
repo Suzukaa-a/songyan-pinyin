@@ -120,14 +120,18 @@ def calibrate_hotword_weight(
     days_seen: int,
     source_count: int,
     age_days: int,
+    tag: str = "",
 ) -> int:
-    """Compute raw weight from probability, persistence, breadth, and smooth recency decay."""
+    """Compute raw weight from probability, persistence, breadth, category dampening, and smooth recency decay."""
     prob_base = int(round(1200 + max(0.0, min(1.0, (p_useful - 0.55) / 0.45)) * 3200))
     tier_floor = TIER_BASE_WEIGHTS.get(tier, 2200)
     days_bonus = min(max(days_seen, 1) * 80, 480)
     src_bonus = min(max(source_count, 1) * 200, 800)
     peak_w = max(prob_base, int(tier_floor * 0.85)) + days_bonus + src_bonus
-    return max(50, int(round(peak_w * recency_decay(age_days, tier))))
+    # Dampen commercial consumer apps so they never dominate ranking over everyday/tech/cultural terms.
+    clean_tag = tag.split(":")[-1].strip().lower()
+    cat_factor = 0.72 if clean_tag == "app" else 1.0
+    return max(50, int(round(peak_w * cat_factor * recency_decay(age_days, tier))))
 
 
 def prune_pool(
@@ -691,6 +695,7 @@ def main() -> int:
                 days_seen=days_seen,
                 source_count=len(sources),
                 age_days=age_days,
+                tag=str(approved.get("reason") or ""),
             )
             wt = master.safe_weight(py, raw_w)
             rows.append((w, py, wt))

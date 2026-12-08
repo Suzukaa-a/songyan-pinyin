@@ -509,6 +509,10 @@ class HotwordsLifecycleAndAgingTests(unittest.TestCase):
         self.assertEqual(bh.recency_decay(14, "trend"), 1.0)
         self.assertLess(bh.recency_decay(59, "trend"), 0.55)
         self.assertGreaterEqual(bh.recency_decay(500, "niche"), bh.DECAY_FLOOR)
+        # Consumer app tag is dampened relative to tech/cultural hotwords at identical scores
+        tech_w = bh.calibrate_hotword_weight(0.85, "core", 2, 2, 0, tag="tech")
+        app_w = bh.calibrate_hotword_weight(0.85, "core", 2, 2, 0, tag="app")
+        self.assertLess(app_w, int(tech_w * 0.80))
 
 
 if __name__ == "__main__":

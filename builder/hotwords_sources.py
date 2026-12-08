@@ -115,6 +115,11 @@ RSS_FEEDS: list[tuple[str, str]] = [
     ("rss_tmtpost", "https://www.tmtpost.com/rss.xml"),
     ("rss_dgtle", "https://www.dgtle.com/rss/dgtle.xml"),
     ("rss_chuapp", "https://www.chuapp.com/feed"),
+    # Global English tech / AI / science / gaming feeds (LLM extracts only established Chinese terms)
+    ("rss_verge", "https://www.theverge.com/rss/index.xml"),
+    ("rss_techcrunch", "https://techcrunch.com/feed/"),
+    ("rss_arstechnica", "https://feeds.arstechnica.com/arstechnica/index"),
+    ("rss_ign", "https://feeds.feedburner.com/ign/all"),
 ]
 
 # Only CURRENT Mainland hot/new boards (never all-time classics like 豆瓣高分/欧美/日剧/纪录片).
@@ -712,11 +717,12 @@ def fetch_itunes_cn_chart(
     src: str,
     url: str,
     category: str,
+    limit: int = 30,
 ) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch official Apple CN iTunes RSS charts (Top Free/Grossing Mobile Games & Apps)."""
+    """Fetch official Apple CN iTunes RSS charts (capped tightly to avoid ad-driven long-tail slop)."""
     try:
         data = _http_get_json(url, timeout=12)
-        entries = (data.get("feed") or {}).get("entry") or []
+        entries = ((data.get("feed") or {}).get("entry") or [])[: max(1, limit)]
     except Exception as exc:
         return [], [], [SourceReport(src, False, 0, str(exc))]
 
@@ -781,6 +787,121 @@ def fetch_qq_news_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceRep
         if t:
             titles.append(RawTitle(title=t, source="qq_news_hot", rank=i + 1))
     return [], titles, [SourceReport("qq_news_hot", True, len(titles))]
+
+
+def fetch_github_trending(spoken_lang: str = "") -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch GitHub Weekly Trending repositories (repo name + description as title stream)."""
+    src = f"github_trending_{spoken_lang or 'global'}"
+    url = "https://github.com/trending?since=weekly"
+    if spoken_lang:
+        url += f"&spoken_language_code={spoken_lang}"
+    try:
+        raw = _http_get(url, timeout=12).decode("utf-8", errors="replace")
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+    articles = re.findall(r"<article[^>]*class=\"[^\"]*Box-row[^\"]*\"[^>]*>(.*?)</article>", raw, re.S)
+    titles: list[RawTitle] = []
+    for i, art in enumerate(articles[:30]):
+        m_repo = re.search(r"<h2[^>]*>.*?href=\"/([^\"]+)\"", art, re.S)
+        if not m_repo:
+            continue
+        repo = m_repo.group(1).strip()
+        m_desc = re.search(r"<p[^>]*class=\"[^\"]*col-9[^\"]*\"[^>]*>(.*?)</p>", art, re.S)
+        desc = html.unescape(re.sub(r"<[^>]+>", " ", m_desc.group(1))).strip() if m_desc else ""
+        desc = " ".join(desc.split())
+        line = f"{repo}: {desc}" if desc else repo
+        titles.append(RawTitle(title=line[:160], source=src, rank=i + 1))
+    return [], titles, [SourceReport(src, True, len(titles))]
+
+
+def fetch_github_recent_stars() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch fast-rising open-source projects created in the past 45 days via public GitHub Search API."""
+    since = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=45)).isoformat()
+    url = f"https://api.github.com/search/repositories?q=created:%3E{since}+stars:%3E500&sort=stars&order=desc&per_page=30"
+    try:
+        data = _http_get_json(url, timeout=12, headers={"Accept": "application/vnd.github+json"})
+        items = data.get("items") or []
+    except Exception as exc:
+        return [], [], [SourceReport("github_recent_stars", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:30]):
+        if not isinstance(it, dict):
+            continue
+        name = str(it.get("full_name") or "").strip()
+        desc = " ".join(str(it.get("description") or "").split())
+        if name:
+            titles.append(RawTitle(title=(f"{name}: {desc}" if desc else name)[:160], source="github_recent_stars", rank=i + 1))
+    return [], titles, [SourceReport("github_recent_stars", True, len(titles))]
+
+
+def fetch_hackernews_top(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Hacker News front-page stories in a single request via official Algolia HN API."""
+    try:
+        data = _http_get_json(
+            f"https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage={max(1, limit)}",
+            timeout=10,
+        )
+        hits = data.get("hits") or []
+    except Exception as exc:
+        return [], [], [SourceReport("hn_top", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("title") or "").strip(), source="hn_top", rank=i + 1)
+        for i, it in enumerate(hits[:limit])
+        if isinstance(it, dict) and str(it.get("title") or "").strip()
+    ]
+    return [], titles, [SourceReport("hn_top", len(titles) > 0, len(titles))]
+
+
+def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
+    try:
+        items = _http_get_json(f"https://huggingface.co/api/daily_papers?limit={limit}", timeout=12)
+        if not isinstance(items, list):
+            return [], [], [SourceReport("hf_daily_papers", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("hf_daily_papers", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:limit]):
+        if not isinstance(it, dict):
+            continue
+        paper = it.get("paper") or {}
+        t = str((paper.get("title") if isinstance(paper, dict) else None) or it.get("title") or "").strip()
+        if t:
+            titles.append(RawTitle(title=" ".join(t.split())[:160], source="hf_daily_papers", rank=i + 1))
+    return [], titles, [SourceReport("hf_daily_papers", True, len(titles))]
+
+
+def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch English Wikipedia top-viewed topics so global cultural/tech spikes feed established Chinese names."""
+    today = dt.datetime.now(dt.timezone.utc).date()
+    seen: set[str] = set()
+    titles: list[RawTitle] = []
+    ok_days = 0
+    for offset in range(1, max(2, days + 1)):
+        d = today - dt.timedelta(days=offset)
+        url = (
+            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+            f"en.wikipedia/all-access/{d.year:04d}/{d.month:02d}/{d.day:02d}"
+        )
+        try:
+            data = _http_get_json(url, timeout=10)
+            articles = (data.get("items") or [{}])[0].get("articles") or []
+            ok_days += 1
+        except Exception:
+            continue
+        for art in articles[:120]:
+            name = str(art.get("article") or "").replace("_", " ").strip()
+            if not name or ":" in name or name in ("Main Page", "Search") or name in seen:
+                continue
+            if int(art.get("views") or 0) < 80000:
+                continue
+            seen.add(name)
+            titles.append(RawTitle(title=name, source="enwiki_top", rank=len(titles) + 1))
+            if len(titles) >= 80:
+                break
+        if len(titles) >= 80:
+            break
+    return [], titles, [SourceReport("enwiki_top", ok_days > 0, len(titles))]
 
 
 def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -941,24 +1062,15 @@ def fetch_all_sources(
         fetch_bgm_calendar,
         lambda: fetch_apple_cn_chart(
             "apple_cn_apps",
-            "https://rss.applemarketingtools.com/api/v2/cn/apps/top-free/100/apps.json",
+            "https://rss.applemarketingtools.com/api/v2/cn/apps/top-free/50/apps.json",
             "app",
             split_dash=True,
         ),
         lambda: fetch_itunes_cn_chart(
             "itunes_cn_free_games",
-            "https://itunes.apple.com/cn/rss/topfreeapplications/limit=100/genre=6014/json",
+            "https://itunes.apple.com/cn/rss/topfreeapplications/limit=50/genre=6014/json",
             "game",
-        ),
-        lambda: fetch_itunes_cn_chart(
-            "itunes_cn_gross_games",
-            "https://itunes.apple.com/cn/rss/topgrossingapplications/limit=100/genre=6014/json",
-            "game",
-        ),
-        lambda: fetch_itunes_cn_chart(
-            "itunes_cn_gross_apps",
-            "https://itunes.apple.com/cn/rss/topgrossingapplications/limit=100/json",
-            "app",
+            limit=30,
         ),
         lambda: fetch_apple_cn_chart(
             "apple_cn_music",
@@ -985,6 +1097,12 @@ def fetch_all_sources(
         fetch_thepaper_hot,
         fetch_zhihu_hot,
         fetch_qq_news_hot,
+        lambda: fetch_github_trending(""),
+        lambda: fetch_github_trending("zh"),
+        fetch_github_recent_stars,
+        lambda: fetch_hackernews_top(30),
+        lambda: fetch_hf_daily_papers(30),
+        lambda: fetch_enwiki_top(days=min(wiki_days, 2)),
     ]
     if wiki_months > 0:
         jobs.append(lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000))
