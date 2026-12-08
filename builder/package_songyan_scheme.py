@@ -137,6 +137,7 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
         "songyan_pinyin_yue.dict.yaml",
         "dicts/songyan_base.dict.yaml",
         "dicts/songyan_extend.dict.yaml",
+        "dicts/songyan_hotwords.dict.yaml",
         "dicts/songyan_yue.dict.yaml",
     ):
         if not (stage_dir / required).is_file():

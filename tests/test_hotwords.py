@@ -1,0 +1,433 @@
+"""
+Unit & real-librime tests for the Songyan Pinyin hotwords pipeline (GPL-3.0-only).
+
+Covers:
+  1. Entity normalization (season/bracket stripping, no Western-name '·' truncation, noise rejection).
+  2. Master lexicon dedup, monophonic auto-pinyin (`ü -> v`), polyphonic Unihan constraints,
+     invalid reading rejection, and Top-1 collision weight capping.
+  3. Ed25519 keygen, manifest signing, verification, and tamper rejection.
+  4. Real librime integration: 0-entry hotwords stub deploys cleanly; populated hotwords
+     compose standalone, inside full sentences, and in Xiaohe Shuangpin without hijacking Top-1.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "builder"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import build_hotwords as bh  # noqa: E402
+import compile_rime_dict as compiler  # noqa: E402
+import hotwords_llm as llm  # noqa: E402
+import hotwords_pinyin as hp  # noqa: E402
+import hotwords_sources as src  # noqa: E402
+import test_schema_librime as rime_test  # noqa: E402
+
+
+class HotwordsSourcesTests(unittest.TestCase):
+    def test_clean_entity_term_normalizes_seasons_and_brackets(self) -> None:
+        self.assertEqual(src.clean_entity_term("现在就出发 第二季"), "现在就出发")
+        self.assertEqual(src.clean_entity_term("再见爱人 第四季"), "再见爱人")
+        self.assertEqual(src.clean_entity_term("黑神话：悟空 (游戏)"), "黑神话悟空")
+        self.assertEqual(src.clean_entity_term("不理想的妻子（原著小说）（全5册）"), "不理想的妻子")
+        self.assertEqual(src.clean_entity_term("《两京十五日》"), "两京十五日")
+
+    def test_clean_entity_term_rejects_truncation_and_noise(self) -> None:
+        # Must NOT strip '·' into dotless Western transliterated full names
+        self.assertIsNone(src.clean_entity_term("克里夫·布斯的惊险再冒险"))
+        self.assertIsNone(src.clean_entity_term("人人都爱比尔·埃文斯"))
+        self.assertIsNone(src.clean_entity_term("伊万·麦克格雷格"))
+        self.assertIsNone(src.clean_entity_term("罗伯特·帕丁森"))
+        # Must reject App/game edition suffixes and promo phrases
+        self.assertTrue(src.is_deterministic_noise("东方财富领先版"))
+        self.assertTrue(src.is_deterministic_noise("快手极速版"))
+        self.assertTrue(src.is_deterministic_noise("限时秒杀"))
+        # Must keep legitimate game names like 饥荒联机版
+        self.assertFalse(src.is_deterministic_noise("饥荒联机版"))
+        # Must reject comma-separated sentence-like web novel titles and date/list pages
+        self.assertIsNone(src.clean_entity_term("封总，太太想跟你离婚很久了"))
+        self.assertIsNone(src.clean_entity_term("2026年电影列表"))
+        self.assertIsNone(src.clean_entity_term("单"))
+
+
+class HotwordsPinyinTests(unittest.TestCase):
+    def setUp(self) -> None:
+        lines = [
+            "---",
+            "name: test",
+            "...",
+            "你\tni\t50000",
+            "好\thao\t50000",
+            "七\tqi\t30000",
+            "日\tri\t30000",
+            "世\tshi\t30000",
+            "界\tjie\t30000",
+            "旅\tlv\t20000",
+            "团\ttuan\t20000",
+            "重\tzhong\t25000",
+            "重\tchong\t12000",
+            "庆\tqing\t20000",
+            "你好\tni hao\t100000",
+        ]
+        self.master = hp.MasterLexiconIndex.from_dict_lines(lines)
+
+    def test_dedup_and_monophonic_auto_pinyin(self) -> None:
+        self.assertTrue(self.master.has_word("你好"))
+        self.assertFalse(self.master.has_word("七日世界"))
+
+        plan = self.master.plan_pinyin("七日世界")
+        self.assertIsNotNone(plan)
+        assert plan is not None
+        self.assertTrue(plan.is_monophonic)
+        self.assertEqual(plan.auto_pinyin, "qi ri shi jie")
+
+        plan_v = self.master.plan_pinyin("旅团")
+        self.assertIsNotNone(plan_v)
+        assert plan_v is not None
+        self.assertEqual(plan_v.auto_pinyin, "lv tuan")
+
+    def test_polyphonic_plan_and_strict_validation(self) -> None:
+        plan = self.master.plan_pinyin("重庆")
+        self.assertIsNotNone(plan)
+        assert plan is not None
+        self.assertFalse(plan.is_monophonic)
+        self.assertIsNone(plan.auto_pinyin)
+        self.assertEqual(dict(plan.char_options)["重"], ["zhong", "chong"])
+
+        ok, _ = self.master.validate_pinyin("重庆", "chong qing")
+        self.assertTrue(ok)
+        ok_bad, _ = self.master.validate_pinyin("重庆", "fake qing")
+        self.assertFalse(ok_bad)
+        ok_len, _ = self.master.validate_pinyin("重庆", "chong")
+        self.assertFalse(ok_len)
+
+        # Invariant morpheme guard: 传奇 must NEVER be misread as zhuan qi, and 阿房 locks e pang
+        m2 = hp.MasterLexiconIndex.from_dict_lines([
+            "---", "name: t", "...",
+            "传\tchuan\t20000", "传\tzhuan\t10000", "奇\tqi\t20000", "奇\tji\t5000",
+            "阿\ta\t20000", "阿\te\t5000", "房\tfang\t20000", "宫\tgong\t20000",
+        ])
+        self.assertTrue(m2.validate_pinyin("传奇", "chuan qi")[0])
+        self.assertFalse(m2.validate_pinyin("传奇", "zhuan qi")[0])
+        plan_ep = m2.plan_pinyin("阿房宫")
+        self.assertIsNotNone(plan_ep)
+        assert plan_ep is not None
+        self.assertEqual(plan_ep.auto_pinyin, "e pang gong")
+        self.assertTrue(m2.validate_pinyin("阿房宫", "e pang gong")[0])
+        self.assertFalse(m2.validate_pinyin("阿房宫", "e fang gong")[0])
+
+    def test_safe_weight_never_hijacks_top1(self) -> None:
+        # 'ni hao' already has master Top-1 weight 100000 -> cap strictly below it
+        w = self.master.safe_weight("ni hao", base_weight=8000)
+        self.assertLess(w, 100000)
+        # Mid-frequency established everyday words (e.g. 乾坤=491, 通车=261) must NEVER be hijacked,
+        # while rare extend-only entries (weight < 150) may still be outranked.
+        m3 = hp.MasterLexiconIndex.from_dict_lines([
+            "---", "name: t", "...",
+            "乾坤\tqian kun\t491",
+            "通车\ttong che\t261",
+            "大腕级\tda wan ji\t1",
+        ])
+        self.assertLess(m3.safe_weight("qian kun", base_weight=3500), 491)
+        self.assertLess(m3.safe_weight("tong che", base_weight=3500), 261)
+        self.assertEqual(m3.safe_weight("da wan ji", base_weight=3900), 3900)
+        # Unoccupied pinyin keeps calibrated weight
+        w2 = self.master.safe_weight("qi ri shi jie", base_weight=2200)
+        self.assertEqual(w2, 2200)
+
+
+class HotwordsSigningTests(unittest.TestCase):
+    def test_hybrid_mldsa65_and_ed25519_sign_verify_and_tamper_detection(self) -> None:
+        pqc_seed, pqc_pub = bh._generate_mldsa65_keypair()
+        ed_priv, ed_pub = bh._generate_ed25519_keypair()
+        dict_text = bh._render_hotwords_dict([("七日世界", "qi ri shi jie", 2200)], "2026-12-08")
+        dict_bytes = dict_text.encode("utf-8")
+        gz_bytes = bh._deterministic_gzip(dict_bytes)
+        manifest = {
+            "schema_version": 1,
+            "id": "songyan_hotwords",
+            "file": "songyan_hotwords.dict.yaml.gz",
+            "updated_at": "2026-12-08T00:00:00Z",
+            "entry_count": 1,
+            "dict_sha256": bh._sha256_bytes(dict_bytes),
+            "gz_sha256": bh._sha256_bytes(gz_bytes),
+            "gz_size_bytes": len(gz_bytes),
+            "min_scheme_version": "1.0.0",
+            "sig_algs": ["ML-DSA-65", "Ed25519"],
+        }
+        canonical = bh._canonical_manifest_payload(manifest)
+        manifest["mldsa65_sig"] = bh._sign_mldsa65(canonical, pqc_seed)
+        manifest["ed25519_sig"] = bh._sign_ed25519(canonical, ed_priv)
+
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "songyan_hotwords.dict.yaml.gz").write_bytes(gz_bytes)
+            (d / "hotwords-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            # Verify both together, PQC-only, and Ed25519-only
+            verified = bh.verify_signed_release(
+                d, mldsa65_public_key_b64=pqc_pub, ed25519_public_key_b64=ed_pub
+            )
+            self.assertEqual(verified["entry_count"], 1)
+            self.assertEqual(verified["sig_algs"], ["ML-DSA-65", "Ed25519"])
+            bh.verify_signed_release(d, mldsa65_public_key_b64=pqc_pub)
+            bh.verify_signed_release(d, ed25519_public_key_b64=ed_pub)
+
+            # Tampering manifest entry_count must fail BOTH PQC and Ed25519
+            tampered = dict(manifest)
+            tampered["entry_count"] = 2
+            (d / "hotwords-manifest.json").write_text(json.dumps(tampered), encoding="utf-8")
+            with self.assertRaises(Exception):
+                bh.verify_signed_release(d, mldsa65_public_key_b64=pqc_pub)
+            with self.assertRaises(Exception):
+                bh.verify_signed_release(d, ed25519_public_key_b64=ed_pub)
+
+
+class HotwordsLLMPipelineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        lines = [
+            "---",
+            "name: test",
+            "...",
+            "七\tqi\t30000",
+            "日\tri\t30000",
+            "世\tshi\t30000",
+            "界\tjie\t30000",
+            "敏\tmin\t10000",
+            "感\tgan\t10000",
+            "重\tzhong\t25000",
+            "重\tchong\t12000",
+            "庆\tqing\t20000",
+            "老\tlao\t20000",
+            "播\tbo\t20000",
+            "客\tke\t20000",
+            "经\tjing\t20000",
+            "典\tdian\t20000",
+        ]
+        self.master = hp.MasterLexiconIndex.from_dict_lines(lines)
+
+    def _cand(self, word: str) -> llm.CandidateMeta:
+        plan = self.master.plan_pinyin(word)
+        assert plan is not None
+        return llm.CandidateMeta(word=word, sources=["test"], mainland=True, category="test", plan=plan)
+
+    def test_binary_split_quarantine_isolates_refused_word_and_skips_empty_reviewer(self) -> None:
+        class FakeClient:
+            cfg = llm.LLMConfig(name="fake", base_url="https://example.invalid", api_key="x", model="m", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                cands = payload["candidates"]
+                if any(c["word"] == "敏感" for c in cands):
+                    raise llm.ContentRefusalError("blocked")
+                return {
+                    "results": [
+                        {
+                            "word": c["word"],
+                            "p_useful": 0.85,
+                            "p_valid": 0.95,
+                            "p_ad": 0.02,
+                            "p_risk": 0.01,
+                            "pinyin": c.get("auto_pinyin", "chong qing"),
+                            "tag": "game",
+                        }
+                        for c in cands
+                    ]
+                }
+
+        cands = [self._cand("七日世界"), self._cand("敏感"), self._cand("重庆")]
+        # reviewer=None must skip Round 2 cleanly
+        decisions = {d.word: d for d in llm.audit_candidates_multi_round(cands, self.master, FakeClient(), reviewer=None)}
+        self.assertTrue(decisions["七日世界"].keep)
+        self.assertFalse(decisions["敏感"].keep)
+        self.assertIn("provider_safety_refusal", decisions["敏感"].reason)
+        self.assertTrue(decisions["重庆"].keep)
+        self.assertEqual(decisions["重庆"].pinyin, "chong qing")
+
+    def test_three_zone_probability_triage_and_arbiter_pinyin_consensus(self) -> None:
+        class PrimaryClient:
+            cfg = llm.LLMConfig(name="p", base_url="https://example.invalid", api_key="x", model="m1", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                out = []
+                for c in payload["candidates"]:
+                    w = c["word"]
+                    if w == "七日世界":
+                        out.append({"word": w, "p_useful": 0.86, "p_valid": 0.95, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "qi ri shi jie", "tag": "game"})
+                    elif w == "敏感":
+                        out.append({"word": w, "p_useful": 0.70, "p_valid": 0.90, "p_ad": 0.00, "p_risk": 0.05, "pinyin": "min gan", "tag": "slang"})
+                    else:  # 重庆: wrong pinyin in round1 -> gray zone
+                        out.append({"word": w, "p_useful": 0.80, "p_valid": 0.92, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "zhong qing", "tag": "ip"})
+                return {"results": out}
+
+        class ReviewerClient:
+            cfg = llm.LLMConfig(name="r", base_url="https://example.invalid", api_key="x", model="m2", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                out = []
+                for c in payload["candidates"]:
+                    w = c["word"]
+                    if w == "七日世界":
+                        out.append({"word": w, "p_useful": 0.82, "p_valid": 0.92, "p_ad": 0.02, "p_risk": 0.00, "pinyin": "qi ri shi jie", "tag": "game"})
+                    elif w == "敏感":  # Safety hard veto in Round 2 (never sent to arbiter!)
+                        out.append({"word": w, "p_useful": 0.70, "p_valid": 0.90, "p_ad": 0.00, "p_risk": 0.65, "pinyin": "min gan", "tag": "safety_pol"})
+                    else:  # 重庆: correct pinyin in round2 -> pinyin conflict -> gray zone
+                        out.append({"word": w, "p_useful": 0.82, "p_valid": 0.92, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "chong qing", "tag": "ip"})
+                return {"results": out}
+
+        class ArbiterClient:
+            cfg = llm.LLMConfig(name="a", base_url="https://example.invalid", api_key="x", model="m3", reasoning_effort="none")
+            seen_words: list[str] = []
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                self.seen_words = [c["word"] for c in payload["candidates"]]
+                return {"results": [{"word": "重庆", "p_useful": 0.85, "p_valid": 0.95, "p_ad": 0.00, "p_risk": 0.00, "pinyin": "chong qing", "tag": "ip"}]}
+
+        arb = ArbiterClient()
+        cands = [self._cand("七日世界"), self._cand("敏感"), self._cand("重庆")]
+        decisions = {d.word: d for d in llm.audit_candidates_multi_round(cands, self.master, PrimaryClient(), reviewer=ReviewerClient(), arbiter=arb)}
+        # Green zone approved directly without touching arbiter
+        self.assertTrue(decisions["七日世界"].keep)
+        self.assertEqual(decisions["七日世界"].zone, "green")
+        # Round 2 safety veto rejected permanently without touching arbiter
+        self.assertFalse(decisions["敏感"].keep)
+        self.assertEqual(decisions["敏感"].zone, "veto")
+        self.assertTrue(decisions["敏感"].safety_flag)
+        # Gray-zone polyphonic conflict rescued by 2-of-3 arbiter consensus
+        self.assertEqual(arb.seen_words, ["重庆"])
+        self.assertTrue(decisions["重庆"].keep)
+        self.assertEqual(decisions["重庆"].pinyin, "chong qing")
+        self.assertEqual(decisions["重庆"].zone, "gray_approved")
+
+    def test_reject_tag_blocks_green_auto_approve(self) -> None:
+        class PrimaryClient:
+            cfg = llm.LLMConfig(name="p", base_url="https://example.invalid", api_key="x", model="m1", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                out = []
+                for c in payload["candidates"]:
+                    w = c["word"]
+                    if w == "老播客":
+                        out.append({"word": w, "p_useful": 0.85, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "lao bo ke", "tag": "podcast"})
+                    else:
+                        out.append({"word": w, "p_useful": 0.85, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "jing dian", "tag": "old_classic"})
+                return {"results": out}
+
+        class ReviewerClient:
+            cfg = llm.LLMConfig(name="r", base_url="https://example.invalid", api_key="x", model="m2", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                out = []
+                for c in payload["candidates"]:
+                    w = c["word"]
+                    if w == "老播客":
+                        out.append({"word": w, "p_useful": 0.82, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "lao bo ke", "tag": "podcast"})
+                    else:
+                        out.append({"word": w, "p_useful": 0.82, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "jing dian", "tag": "old_classic"})
+                return {"results": out}
+
+        class ArbiterClient:
+            cfg = llm.LLMConfig(name="a", base_url="https://example.invalid", api_key="x", model="m3", reasoning_effort="none")
+            seen_words: list[str] = []
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                self.seen_words = [c["word"] for c in payload["candidates"]]
+                return {
+                    "results": [
+                        {"word": "老播客", "p_useful": 0.70, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "lao bo ke", "tag": "podcast"},
+                        {"word": "经典", "p_useful": 0.70, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.00, "pinyin": "jing dian", "tag": "old_classic"},
+                    ]
+                }
+
+        arb = ArbiterClient()
+        cands = [self._cand("老播客"), self._cand("经典")]
+        decisions = {d.word: d for d in llm.audit_candidates_multi_round(cands, self.master, PrimaryClient(), reviewer=ReviewerClient(), arbiter=arb)}
+        # Reject tags must NEVER auto-approve into GREEN zone and must be rejected in Round 3.
+        self.assertCountEqual(arb.seen_words, ["老播客", "经典"])
+        self.assertFalse(decisions["老播客"].keep)
+        self.assertFalse(decisions["经典"].keep)
+        self.assertNotEqual(decisions["老播客"].zone, "green")
+        self.assertNotEqual(decisions["经典"].zone, "green")
+
+
+class HotwordsRealLibrimeTests(unittest.TestCase):
+    def test_hotwords_compose_in_full_pinyin_sentence_and_flypy(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            pkg = Path(td) / "pkg"
+            lex = {
+                "entries": [
+                    ["我", "wo", 50000],
+                    ["想", "xiang", 40000],
+                    ["玩", "wan", 30000],
+                    ["你", "ni", 50000],
+                    ["好", "hao", 50000],
+                    ["你好", "ni hao", 100000],
+                    ["七", "qi", 10000],
+                    ["日", "ri", 10000],
+                    ["世", "shi", 10000],
+                    ["界", "jie", 10000],
+                    ["灵", "ling", 10000],
+                    ["感", "gan", 10000],
+                    ["菇", "gu", 10000],
+                ]
+            }
+            compiler.write_rime_files(lex, pkg, version="2026-12-08", base_lex=lex)
+            # Populate hotwords table (simulating synced hotwords file)
+            hw_text = bh._render_hotwords_dict(
+                [("七日世界", "qi ri shi jie", 4000), ("灵感菇", "ling gan gu", 4000)],
+                "2026-12-08",
+            )
+            (pkg / "dicts" / "songyan_hotwords.dict.yaml").write_text(hw_text, encoding="utf-8")
+
+            ws = Path(td) / "ws"
+            all_custom = (
+                "patch:\n"
+                "  schema_list:\n"
+                "    - schema: songyan_pinyin\n"
+                "    - schema: songyan_flypy\n"
+            )
+            shared, user, log = rime_test._prep_dirs(
+                ws, pkg, "hotwords", custom_files={"default.custom.yaml": all_custom}
+            )
+            r = rime_test.RealRime(shared, user, log)
+            try:
+                r.deploy()
+
+                # Standalone hotword
+                sid = r.create_session("songyan_pinyin")
+                cands, _, _ = r.candidates_for_keys(sid, "qirishijie")
+                r.destroy_session(sid)
+                self.assertIn("七日世界", cands)
+                self.assertEqual(cands[0], "七日世界")
+
+                # Full sentence containing the hotword (Plan A benefit!)
+                sid = r.create_session("songyan_pinyin")
+                sent_cands, _, _ = r.candidates_for_keys(sid, "woxiangwanqirishijie")
+                r.destroy_session(sid)
+                self.assertTrue(
+                    any("七日世界" in c for c in sent_cands[:3]),
+                    f"Expected sentence with 七日世界 in top-3, got {sent_cands[:5]}",
+                )
+
+                # Core everyday word is untouched
+                sid = r.create_session("songyan_pinyin")
+                hi_cands, _, _ = r.candidates_for_keys(sid, "nihao")
+                r.destroy_session(sid)
+                self.assertEqual(hi_cands[0], "你好")
+
+                # Xiaohe Shuangpin works automatically via songyan_algebra:
+                # qi -> qi, ri -> ri, shi -> ui (sh=u, i=i), jie -> jp (ie=p)
+                sid = r.create_session("songyan_flypy")
+                flypy_cands, _, _ = r.candidates_for_keys(sid, "qiriuijp")
+                r.destroy_session(sid)
+                self.assertIn("七日世界", flypy_cands[:3])
+            finally:
+                if hasattr(r, "finalize"):
+                    r.finalize()
+
+
+if __name__ == "__main__":
+    unittest.main()

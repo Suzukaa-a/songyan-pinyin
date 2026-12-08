@@ -1,0 +1,147 @@
+name: Hotwords Sync
+
+on:
+  schedule:
+    # Run every 2 days at 04:00 UTC (12:00 CST)
+    - cron: "0 4 */2 * *"
+  workflow_dispatch:
+    inputs:
+      use_llm:
+        description: "Run multi-round LLM extraction & audit (requires HOTWORDS_PRIMARY_* secrets)"
+        required: false
+        default: true
+        type: boolean
+      allow_bootstrap:
+        description: "Bypass circuit breaker during initial cold-start bootstrap"
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: "Upload signed rolling assets to the fixed 'hotwords' GitHub Release"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hotwords-sync
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish-hotwords:
+    name: Build, Audit & Publish Rolling Hotwords
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install librime, OpenCC, and Python cryptography
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            librime-dev \
+            librime-bin \
+            librime-plugin-lua \
+            opencc \
+            python3-cryptography \
+            python3-yaml
+
+      - name: Download latest songyan-pinyin.zip for 2.29M master deduplication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .scratch/master
+          LATEST_TAG="$(gh release list --exclude-drafts --exclude-pre-releases --limit 20 --json tagName \
+            --jq '[.[] | select(.tagName | startswith("v"))][0].tagName')"
+          if [ -z "$LATEST_TAG" ] || [ "$LATEST_TAG" = "null" ]; then
+            echo "::error::No v* release found containing songyan-pinyin.zip"
+            exit 1
+          fi
+          echo "Downloading songyan-pinyin.zip from ${LATEST_TAG}..."
+          gh release download "$LATEST_TAG" --pattern "songyan-pinyin.zip" --dir .scratch/master
+
+      - name: Fetch, deduplicate, audit, and build signed hotwords
+        env:
+          # Sensitive endpoints, API keys, and signing key strictly via Repository Secrets:
+          HOTWORDS_PRIMARY_BASE_URL: ${{ secrets.HOTWORDS_PRIMARY_BASE_URL }}
+          HOTWORDS_PRIMARY_API_KEY: ${{ secrets.HOTWORDS_PRIMARY_API_KEY }}
+          HOTWORDS_REVIEWER_BASE_URL: ${{ secrets.HOTWORDS_REVIEWER_BASE_URL }}
+          HOTWORDS_REVIEWER_API_KEY: ${{ secrets.HOTWORDS_REVIEWER_API_KEY }}
+          HOTWORDS_ARBITER_BASE_URL: ${{ secrets.HOTWORDS_ARBITER_BASE_URL }}
+          HOTWORDS_ARBITER_API_KEY: ${{ secrets.HOTWORDS_ARBITER_API_KEY }}
+          HOTWORDS_MLDSA65_PRIVATE_SEED: ${{ secrets.HOTWORDS_MLDSA65_PRIVATE_SEED }}
+          HOTWORDS_ED25519_PRIVATE_KEY: ${{ secrets.HOTWORDS_ED25519_PRIVATE_KEY }}
+          # Non-sensitive model names and reasoning effort via Repository Variables
+          # (leaving HOTWORDS_REVIEWER_MODEL empty skips the independent reviewer round):
+          HOTWORDS_PRIMARY_MODEL: ${{ vars.HOTWORDS_PRIMARY_MODEL }}
+          HOTWORDS_PRIMARY_REASONING_EFFORT: ${{ vars.HOTWORDS_PRIMARY_REASONING_EFFORT }}
+          HOTWORDS_REVIEWER_MODEL: ${{ vars.HOTWORDS_REVIEWER_MODEL }}
+          HOTWORDS_REVIEWER_REASONING_EFFORT: ${{ vars.HOTWORDS_REVIEWER_REASONING_EFFORT }}
+          HOTWORDS_ARBITER_MODEL: ${{ vars.HOTWORDS_ARBITER_MODEL }}
+          HOTWORDS_ARBITER_REASONING_EFFORT: ${{ vars.HOTWORDS_ARBITER_REASONING_EFFORT }}
+        run: |
+          EXTRA_ARGS=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.use_llm }}" = "false" ]; then
+            EXTRA_ARGS+=(--no-llm)
+          else
+            EXTRA_ARGS+=(--use-llm)
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.allow_bootstrap }}" = "true" ]; then
+            EXTRA_ARGS+=(--allow-bootstrap)
+          fi
+          python3 builder/build_hotwords.py \
+            --master-zip .scratch/master/songyan-pinyin.zip \
+            --release-dir dist/hotwords \
+            --signing-key-env HOTWORDS_MLDSA65_PRIVATE_SEED \
+            --ed25519-key-env HOTWORDS_ED25519_PRIVATE_KEY \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Verify hybrid ML-DSA-65 + Ed25519 manifest and run real-librime tests
+        env:
+          HOTWORDS_MLDSA65_PUBLIC_KEY: ${{ vars.HOTWORDS_MLDSA65_PUBLIC_KEY }}
+          HOTWORDS_ED25519_PUBLIC_KEY: ${{ vars.HOTWORDS_ED25519_PUBLIC_KEY }}
+        run: |
+          VERIFY_ARGS=(--verify-dir dist/hotwords)
+          if [ -n "$HOTWORDS_MLDSA65_PUBLIC_KEY" ]; then
+            VERIFY_ARGS+=(--mldsa65-public-key-b64 "$HOTWORDS_MLDSA65_PUBLIC_KEY")
+          fi
+          if [ -n "$HOTWORDS_ED25519_PUBLIC_KEY" ]; then
+            VERIFY_ARGS+=(--ed25519-public-key-b64 "$HOTWORDS_ED25519_PUBLIC_KEY")
+          fi
+          python3 builder/build_hotwords.py "${VERIFY_ARGS[@]}"
+          python3 tests/test_hotwords.py
+          python3 tests/test_schema_librime.py --fast
+
+      - name: Commit updated hotwords and judgment caches to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add schema/dicts/songyan_hotwords.dict.yaml judgments/hotwords_pool.json judgments/hotwords_cache.json
+          if git diff --cached --quiet; then
+            echo "No hotwords changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(hotwords): refresh community hotwords dictionary"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish rolling release assets (fixed tag 'hotwords', dict first then manifest)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view hotwords >/dev/null 2>&1; then
+            gh release create hotwords \
+              --title "Songyan Pinyin Hotwords (Rolling)" \
+              --notes "Rolling community hotwords dictionary for Songyan Pinyin. Stable asset URLs: songyan_hotwords.dict.yaml.gz and hotwords-manifest.json." \
+              --latest=false
+          fi
+          # Upload dictionary payload FIRST, manifest LAST so clients never see a new manifest
+          # pointing to an older dictionary blob during the upload window.
+          gh release upload hotwords dist/hotwords/songyan_hotwords.dict.yaml.gz --clobber
+          gh release upload hotwords dist/hotwords/hotwords-manifest.json --clobber

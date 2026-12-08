@@ -1,0 +1,915 @@
+"""
+Songyan Pinyin Hotwords Multi-Source Fetcher (GPL-3.0-only).
+
+Clean-room concurrent collector gathering fresh Chinese entities and title streams
+from ~45 public, login-free endpoints:
+  - Structured high-purity entity boards:
+      Baidu phrase/movie/teleplay/novel/car (+ movie/TV cast names),
+      Douban 12 movie/tv/variety/anime/doc tags (50/tag),
+      Apple CN official Top Free/Paid Apps & Mobile Games, Podcasts, Music (+ artists),
+      Steam CN featured, topsellers, popularwishlist, popularnew (CJK extraction),
+      WeRead rising/newbook/all, Chinese Wikipedia 10-day top views (tw2sp).
+  - Realtime title streams (for LLM term extraction):
+      Baidu realtime/finance/livelihood, Weibo, Douyin, Toutiao, Tieba,
+      Bilibili hot + popular (2 pages), ThePaper hot, and 8 Chinese tech/AI/gaming RSS feeds.
+
+Never reads or imports third-party Rime dictionaries or commercial IME wordlists.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import datetime as dt
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+BOT_UA = "SongyanPinyinHotwordsBot/1.0 (+https://github.com/Suzukaa-a/songyan-pinyin)"
+BROWSER_UA = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+DEFAULT_TIMEOUT = 10
+
+_PURE_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{2,8}$")
+_CJK_SPAN_RE = re.compile(r"[\u4e00-\u9fff]{2,8}")
+
+_WIKI_SKIP_PREFIXES = (
+    "Special:",
+    "Wikipedia:",
+    "Wiki:",
+    "Portal:",
+    "Help:",
+    "File:",
+    "Category:",
+    "Template:",
+    "Module:",
+    "MediaWiki:",
+    "Talk:",
+    "User:",
+    "Draft:",
+    "首页",
+    "首頁",
+    "Main_Page",
+    "维基百科:",
+    "維基百科:",
+)
+_DATE_OR_LIST_RE = re.compile(
+    r"(?:^\d+年|^\d+月|\d+日$|^公元|列表$|一览$|一覽$|年表$|索引$|消歧义$|消歧義$|历史$|歷史$|目录$|目錄$)"
+)
+_BRACKET_DISAMBIG_RE = re.compile(r"[\(（][^)）]*[\)）]")
+_BOOK_QUOTE_RE = re.compile(r"[《》〈〉「」『』【】\[\]！!？?]")
+_SEASON_SUFFIX_RE = re.compile(r"\s*第[一二三四五六七八九十百\d]+[季部期辑卷篇]$")
+
+# Deterministic pre-filter for obvious crime/violence/sentence noise
+_NOISE_SUBSTRINGS = (
+    "碎尸",
+    "谋杀案",
+    "挟持事件",
+    "自杀研究",
+    "炸弹客",
+    "衣架流产",
+    "坠亡",
+    "身亡",
+    "遇难",
+    "被查",
+    "立案调查",
+    "限时秒杀",
+    "点击领取",
+    "全场五折",
+    "首单立减",
+    "扫码领红包",
+    "免费领取",
+    "免费领课",
+    "立即下载",
+    "马上领取",
+)
+_EDITION_SUFFIX_RE = re.compile(
+    r"(?:极速版|领先版|专业版|至尊版|精简版|高清版|国际版|青春版|豪华版|典藏版|增强版|"
+    r"免费版|破解版|完整版|官方版|客户端|尊享版|旗舰版|火山版|概念版|畅享版|纯净版|"
+    r"体验版|测试版|公测版|内测版)$"
+)
+_SENTENCE_TAIL_RE = re.compile(r"[吗呢吧啊呀哦啦嘛]$")
+_DOUBLE_DE_RE = re.compile(r"的.+的")
+
+RSS_FEEDS: list[tuple[str, str]] = [
+    ("rss_ithome", "https://www.ithome.com/rss/"),
+    ("rss_geekpark", "https://www.geekpark.net/rss"),
+    ("rss_qbitai", "https://www.qbitai.com/feed"),
+    ("rss_ifanr", "https://www.ifanr.com/feed"),
+    ("rss_sspai", "https://sspai.com/feed"),
+    ("rss_gcores", "https://www.gcores.com/rss"),
+    ("rss_yystv", "https://www.yystv.cn/rss/feed"),
+    ("rss_solidot", "https://www.solidot.org/index.rss"),
+    ("rss_cnbeta", "https://www.cnbeta.com.tw/backend.php"),
+    ("rss_v2ex", "https://www.v2ex.com/index.xml"),
+    ("rss_36kr", "https://36kr.com/feed"),
+]
+
+# Only CURRENT Mainland hot/new boards (never all-time classics like 豆瓣高分/欧美/日剧/纪录片).
+DOUBAN_TAGS: list[tuple[str, str, str, str]] = [
+    ("douban_movie", "movie", "热门", "recommend"),
+    ("douban_movie_new", "movie", "最新", "time"),
+    ("douban_tv", "tv", "热门", "recommend"),
+    ("douban_tv_cn", "tv", "国产剧", "recommend"),
+    ("douban_variety", "tv", "综艺", "recommend"),
+]
+
+BILIBILI_RANKINGS: list[tuple[str, int]] = [
+    ("bilibili_rank_all", 0),
+    ("bilibili_rank_game", 4),
+    ("bilibili_rank_tech", 188),
+    ("bilibili_rank_car", 223),
+    ("bilibili_rank_anime", 1),
+]
+
+
+@dataclass
+class RawEntity:
+    """A structured entity candidate (already a clean term, no title extraction needed)."""
+
+    term: str
+    source: str
+    category: str
+    score: float = 1.0
+    days_seen: int = 1
+    mainland: bool = True
+
+
+@dataclass
+class RawTitle:
+    """A news/hotlist title from which terms will be extracted."""
+
+    title: str
+    source: str
+    rank: int = 0
+
+
+@dataclass
+class SourceReport:
+    source: str
+    ok: bool
+    count: int = 0
+    error: str = ""
+
+
+@dataclass
+class FetchBundle:
+    fetched_at: str
+    entities: list[RawEntity] = field(default_factory=list)
+    titles: list[RawTitle] = field(default_factory=list)
+    reports: list[SourceReport] = field(default_factory=list)
+
+
+def _http_get(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    headers: dict[str, str] | None = None,
+    browser_ua: bool = True,
+    retries: int = 2,
+) -> bytes:
+    hdrs = {
+        "User-Agent": BROWSER_UA if browser_ua else BOT_UA,
+        "Accept": "application/json, application/xml, text/xml, */*;q=0.8",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
+    if headers:
+        hdrs.update(headers)
+    last_exc: Exception | None = None
+    for attempt in range(max(1, retries)):
+        try:
+            req = urllib.request.Request(url, headers=hdrs)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_exc = exc
+            if attempt + 1 >= retries:
+                raise
+    raise last_exc or RuntimeError("http_get failed")
+
+
+def _http_get_json(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    headers: dict[str, str] | None = None,
+    browser_ua: bool = True,
+) -> Any:
+    raw = _http_get(url, timeout=timeout, headers=headers, browser_ua=browser_ua)
+    return json.loads(raw.decode("utf-8", errors="replace"))
+
+
+def opencc_to_mainland_batch(texts: list[str], prefer_tw2sp: bool = True) -> list[str]:
+    """Convert Traditional Chinese strings to Mainland Simplified Chinese via opencc CLI."""
+    if not texts:
+        return []
+    opencc_bin = shutil.which("opencc")
+    if not opencc_bin:
+        return texts
+    cleaned = [t.replace("\r", " ").replace("\n", " ") for t in texts]
+    payload = "\n".join(cleaned)
+    configs = ("tw2sp.json", "t2s.json") if prefer_tw2sp else ("t2s.json", "tw2sp.json")
+    for cfg in configs:
+        try:
+            res = subprocess.run(
+                [opencc_bin, "-c", cfg],
+                input=payload,
+                text=True,
+                capture_output=True,
+                timeout=30,
+                check=True,
+            )
+            out = res.stdout.split("\n")
+            if len(out) == len(cleaned):
+                return out
+        except Exception:
+            continue
+    return texts
+
+
+def is_deterministic_noise(term: str) -> bool:
+    """Fast deterministic rejection for obvious safety/crime/edition-suffix/sentence noise."""
+    if not _PURE_CJK_RE.fullmatch(term):
+        return True
+    if any(bad in term for bad in _NOISE_SUBSTRINGS):
+        return True
+    if _EDITION_SUFFIX_RE.search(term):
+        return True
+    if len(term) >= 5 and _SENTENCE_TAIL_RE.search(term):
+        return True
+    if _DOUBLE_DE_RE.search(term):
+        return True
+    return False
+
+
+def clean_entity_term(raw: str, extract_mixed_cjk: bool = False) -> str | None:
+    """Normalize a structured entity title into a clean 2..8 CJK term, or None if noisy."""
+    s = html.unescape(raw).strip()
+    s = s.replace("_", " ")
+    prev = None
+    while prev != s:
+        prev = s
+        s = _BRACKET_DISAMBIG_RE.sub("", s).strip()
+    s = _BOOK_QUOTE_RE.sub("", s).strip()
+    s = _SEASON_SUFFIX_RE.sub("", s).strip()
+    if not s or _DATE_OR_LIST_RE.search(s):
+        return None
+    if "，" in s or "," in s:
+        return None
+    # Never strip middle dot ('·'/'・') from Western transliterated names into 5..8 char dotless blobs
+    # (nobody types '伊万麦克格雷格' or '罗伯特帕丁森' as a single dotless pinyin word).
+    if "·" in s or "・" in s:
+        return None
+
+    candidate: str | None = None
+    if "：" in s or ":" in s:
+        compact = re.sub(r"[\s:：\-—–]+", "", s)
+        if _PURE_CJK_RE.fullmatch(compact):
+            candidate = compact
+        else:
+            head = re.split(r"[:：]", s, maxsplit=1)[0].strip()
+            head_compact = re.sub(r"\s+", "", head)
+            if _PURE_CJK_RE.fullmatch(head_compact):
+                candidate = head_compact
+    else:
+        compact = re.sub(r"\s+", "", s)
+        if _PURE_CJK_RE.fullmatch(compact):
+            candidate = compact
+
+    # Optional extraction for bilingual game/app names like "Light No Fire 无火之光"
+    if candidate is None and extract_mixed_cjk:
+        spans = _CJK_SPAN_RE.findall(s)
+        if len(spans) == 1 and len(spans[0]) >= 3:
+            candidate = spans[0]
+        elif len(spans) >= 2:
+            joined = "".join(spans)
+            if _PURE_CJK_RE.fullmatch(joined) and len(joined) >= 3:
+                candidate = joined
+
+    if candidate is None or is_deterministic_noise(candidate):
+        return None
+    return candidate
+
+
+def _extract_baidu_items(data: dict) -> list[dict]:
+    cards = (data.get("data") or {}).get("cards") or []
+    if not cards:
+        return []
+    items = cards[0].get("content") or []
+    if items and isinstance(items[0], dict) and "content" in items[0]:
+        flat: list[dict] = []
+        for block in items:
+            flat.extend(block.get("content") or [])
+        items = flat
+    return items
+
+
+def _baidu_score(item: dict, idx: int) -> float:
+    hs = item.get("hotScore")
+    if isinstance(hs, dict):
+        val = hs.get("value")
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            pass
+    elif hs is not None:
+        try:
+            return float(hs)
+        except (TypeError, ValueError):
+            pass
+    return float(max(100 - idx, 10))
+
+
+def fetch_zhwiki_top(days: int = 10, min_views: int = 8000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    today = dt.datetime.now(dt.timezone.utc).date()
+    agg_views: dict[str, int] = {}
+    agg_days: dict[str, int] = {}
+    fetched_days = 0
+    last_err = ""
+
+    for offset in range(1, days + 2):
+        if fetched_days >= days:
+            break
+        day = today - dt.timedelta(days=offset)
+        url = (
+            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+            f"zh.wikipedia/all-access/{day.year:04d}/{day.month:02d}/{day.day:02d}"
+        )
+        try:
+            data = _http_get_json(url, timeout=12, browser_ua=False)
+            items = data.get("items", [{}])[0].get("articles", [])
+            fetched_days += 1
+            for item in items:
+                article = str(item.get("article", ""))
+                views = int(item.get("views", 0))
+                if not article or any(article.startswith(p) for p in _WIKI_SKIP_PREFIXES):
+                    continue
+                if ":" in article or "/" in article:
+                    continue
+                agg_views[article] = agg_views.get(article, 0) + views
+                agg_days[article] = agg_days.get(article, 0) + 1
+        except Exception as exc:
+            last_err = str(exc)
+
+    if fetched_days == 0:
+        return [], [], [SourceReport("zhwiki_top", False, 0, last_err or "no days fetched")]
+
+    raw_titles = list(agg_views.keys())
+    simplified = opencc_to_mainland_batch(raw_titles, prefer_tw2sp=True)
+    merged: dict[str, tuple[int, int]] = {}
+    for orig, simp in zip(raw_titles, simplified):
+        term = clean_entity_term(simp)
+        if not term:
+            continue
+        v = agg_views[orig]
+        d = agg_days[orig]
+        prev_v, prev_d = merged.get(term, (0, 0))
+        merged[term] = (prev_v + v, max(prev_d, d))
+
+    entities: list[RawEntity] = []
+    for term, (views, dseen) in sorted(merged.items(), key=lambda kv: -kv[1][0]):
+        if views < min_views:
+            continue
+        entities.append(
+            RawEntity(
+                term=term,
+                source="zhwiki_top",
+                category="wiki",
+                score=float(views),
+                days_seen=dseen,
+                mainland=False,
+            )
+        )
+    return entities, [], [SourceReport("zhwiki_top", True, len(entities))]
+
+
+def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Chinese Wikipedia monthly Top-1000 across the past N months for high-signal rolling richness."""
+    today = dt.datetime.now(dt.timezone.utc).date()
+    agg_views: dict[str, int] = {}
+    agg_months: dict[str, int] = {}
+    fetched = 0
+    last_err = ""
+
+    y, m = today.year, today.month
+    for offset in range(1, months + 1):
+        mm = m - offset
+        yy = y
+        while mm <= 0:
+            mm += 12
+            yy -= 1
+        url = (
+            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+            f"zh.wikipedia/all-access/{yy:04d}/{mm:02d}/all-days"
+        )
+        try:
+            data = _http_get_json(url, timeout=14, browser_ua=False)
+            items = data.get("items", [{}])[0].get("articles", [])
+            fetched += 1
+            for item in items:
+                article = str(item.get("article", ""))
+                views = int(item.get("views", 0))
+                if not article or any(article.startswith(p) for p in _WIKI_SKIP_PREFIXES):
+                    continue
+                if ":" in article or "/" in article:
+                    continue
+                agg_views[article] = agg_views.get(article, 0) + views
+                agg_months[article] = agg_months.get(article, 0) + 1
+        except Exception as exc:
+            last_err = str(exc)
+
+    if fetched == 0:
+        return [], [], [SourceReport("zhwiki_monthly", False, 0, last_err or "no months fetched")]
+
+    raw_titles = list(agg_views.keys())
+    simplified = opencc_to_mainland_batch(raw_titles, prefer_tw2sp=True)
+    merged: dict[str, tuple[int, int]] = {}
+    for orig, simp in zip(raw_titles, simplified):
+        term = clean_entity_term(simp)
+        if not term:
+            continue
+        v = agg_views[orig]
+        d = agg_months[orig]
+        prev_v, prev_d = merged.get(term, (0, 0))
+        merged[term] = (prev_v + v, max(prev_d, d))
+
+    entities: list[RawEntity] = []
+    for term, (views, mseen) in sorted(merged.items(), key=lambda kv: -kv[1][0]):
+        if views < min_views:
+            continue
+        entities.append(
+            RawEntity(
+                term=term,
+                source="zhwiki_monthly",
+                category="wiki",
+                score=float(views),
+                days_seen=mseen * 10,
+                mainland=False,
+            )
+        )
+    return entities, [], [SourceReport("zhwiki_monthly", True, len(entities))]
+
+
+def fetch_steam_cn() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    endpoints = [
+        ("featured", "https://store.steampowered.com/api/featuredcategories?cc=cn&l=schinese"),
+        ("topsellers", "https://store.steampowered.com/search/results/?query=&start=0&count=100&filter=topsellers&cc=cn&l=schinese&json=1"),
+        ("topsellers2", "https://store.steampowered.com/search/results/?query=&start=100&count=100&filter=topsellers&cc=cn&l=schinese&json=1"),
+        ("wishlist", "https://store.steampowered.com/search/results/?query=&start=0&count=100&filter=popularwishlist&cc=cn&l=schinese&json=1"),
+        ("popularnew", "https://store.steampowered.com/search/results/?query=&start=0&count=100&filter=popularnew&cc=cn&l=schinese&json=1"),
+    ]
+    raw_names: list[str] = []
+    ok_any = False
+    last_err = ""
+
+    for tag, url in endpoints:
+        try:
+            data = _http_get_json(url, timeout=10)
+            ok_any = True
+            if tag == "featured":
+                for bucket in ("top_sellers", "new_releases", "coming_soon", "specials"):
+                    for item in (data.get(bucket) or {}).get("items") or []:
+                        name = str(item.get("name", "")).strip()
+                        if name:
+                            raw_names.append(name)
+            else:
+                for item in data.get("items") or []:
+                    name = str(item.get("name", "")).strip()
+                    if name:
+                        raw_names.append(name)
+        except Exception as exc:
+            last_err = str(exc)
+
+    if not ok_any:
+        return [], [], [SourceReport("steam_cn", False, 0, last_err)]
+
+    simp_names = opencc_to_mainland_batch(raw_names, prefer_tw2sp=True)
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, name in enumerate(simp_names):
+        term = clean_entity_term(name, extract_mixed_cjk=True)
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(
+            RawEntity(term=term, source="steam_cn", category="game", score=float(max(150 - idx, 15)))
+        )
+    return entities, [], [SourceReport("steam_cn", True, len(entities))]
+
+
+def fetch_baidu_entity_tab(tab: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    src = f"baidu_{tab}"
+    url = f"https://top.baidu.com/api/board?platform=wise&tab={tab}"
+    try:
+        data = _http_get_json(url, timeout=10)
+        items = _extract_baidu_items(data)
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, item in enumerate(items):
+        raw = str(item.get("title") or item.get("word") or item.get("query") or "").strip()
+        term = clean_entity_term(raw)
+        if term and term not in seen:
+            seen.add(term)
+            entities.append(RawEntity(term=term, source=src, category=tab, score=_baidu_score(item, idx)))
+        # Also extract cast names from Baidu movie/teleplay descriptions ("演员：张小斐、迪丽热巴")
+        if tab in ("movie", "teleplay"):
+            for line in item.get("desc") or []:
+                sline = str(line)
+                if "演员：" in sline or "主演：" in sline:
+                    cast_part = re.split(r"演员：|主演：", sline, maxsplit=1)[-1]
+                    for actor in re.split(r"[、,，/]", cast_part):
+                        aterm = clean_entity_term(actor)
+                        if aterm and aterm not in seen:
+                            seen.add(aterm)
+                            entities.append(RawEntity(term=aterm, source=src, category="person", score=40.0))
+    return entities, [], [SourceReport(src, True, len(entities))]
+
+
+def fetch_baidu_title_tab(tab: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    src = f"baidu_{tab}"
+    url = f"https://top.baidu.com/api/board?platform=wise&tab={tab}"
+    try:
+        data = _http_get_json(url, timeout=10)
+        items = _extract_baidu_items(data)
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    titles: list[RawTitle] = []
+    for idx, item in enumerate(items):
+        raw = str(item.get("word") or item.get("title") or item.get("query") or "").strip()
+        if raw:
+            titles.append(RawTitle(title=raw, source=src, rank=idx + 1))
+    return [], titles, [SourceReport(src, True, len(titles))]
+
+
+def fetch_douban_tag(
+    src: str, kind: str, tag: str, sort: str = "recommend"
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    url = (
+        f"https://movie.douban.com/j/search_subjects?type={kind}"
+        f"&tag={urllib.parse.quote(tag)}&sort={sort}&page_limit=50&page_start=0"
+    )
+    try:
+        data = _http_get_json(url, timeout=10, headers={"Referer": "https://movie.douban.com/"})
+        subs = data.get("subjects") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, item in enumerate(subs):
+        raw = str(item.get("title") or "").strip()
+        term = clean_entity_term(raw)
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(RawEntity(term=term, source=src, category=kind, score=float(max(110 - idx, 20))))
+    return entities, [], [SourceReport(src, True, len(entities))]
+
+
+def fetch_bgm_calendar() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch currently airing seasonal anime Chinese titles from Bangumi calendar (zero old classics)."""
+    try:
+        data = _http_get_json("https://api.bgm.tv/calendar", timeout=10, browser_ua=False)
+    except Exception as exc:
+        return [], [], [SourceReport("bgm_calendar", False, 0, str(exc))]
+
+    raw_names: list[str] = []
+    for day in data if isinstance(data, list) else []:
+        for item in day.get("items") or []:
+            cn = str(item.get("name_cn") or "").strip()
+            if cn:
+                raw_names.append(cn)
+    simp_names = opencc_to_mainland_batch(raw_names, prefer_tw2sp=True)
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, simp in enumerate(simp_names):
+        term = clean_entity_term(simp)
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(RawEntity(term=term, source="bgm_calendar", category="anime", score=float(max(90 - idx, 25))))
+    return entities, [], [SourceReport("bgm_calendar", True, len(entities))]
+
+
+def fetch_bilibili_ranking(src: str, rid: int) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json(
+            f"https://api.bilibili.com/x/web-interface/ranking/v2?rid={rid}&type=all",
+            timeout=10,
+            headers={"Referer": "https://www.bilibili.com/"},
+        )
+        items = (data.get("data") or {}).get("list") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("title") or "").strip(), source=src, rank=i + 1)
+        for i, it in enumerate(items[:100])
+        if str(it.get("title") or "").strip()
+    ]
+    return [], titles, [SourceReport(src, True, len(titles))]
+
+
+def fetch_bilibili_weekly_list() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json(
+            "https://api.bilibili.com/x/web-interface/popular/series/list",
+            timeout=10,
+            headers={"Referer": "https://www.bilibili.com/"},
+        )
+        items = (data.get("data") or {}).get("list") or []
+    except Exception as exc:
+        return [], [], [SourceReport("bilibili_weekly", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("subject") or "").strip(), source="bilibili_weekly", rank=i + 1)
+        for i, it in enumerate(items[:52])
+        if str(it.get("subject") or "").strip()
+    ]
+    return [], titles, [SourceReport("bilibili_weekly", True, len(titles))]
+
+
+def fetch_weread_category(cat: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    src = f"weread_{cat}"
+    url = f"https://weread.qq.com/web/bookListInCategory/{cat}?rank=1"
+    try:
+        data = _http_get_json(url, timeout=10, headers={"Referer": "https://weread.qq.com/"})
+        books = data.get("books") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, item in enumerate(books):
+        info = item.get("bookInfo") or {}
+        raw = str(info.get("title") or "").strip()
+        term = clean_entity_term(raw)
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(
+            RawEntity(term=term, source=src, category="book", score=float(max(80 - idx * 2, 15)))
+        )
+    return entities, [], [SourceReport(src, True, len(entities))]
+
+
+def fetch_apple_cn_chart(
+    src: str, url: str, category: str, split_dash: bool = False, include_artists: bool = False
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch official Apple Marketing Tools China chart (apps/games/podcasts/music + artists)."""
+    try:
+        data = _http_get_json(url, timeout=10, browser_ua=False)
+        results = (data.get("feed") or {}).get("results") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+    raw_items: list[tuple[str, str]] = []
+    for item in results:
+        name = str(item.get("name") or "").strip()
+        if name:
+            if split_dash:
+                name = re.split(r"\s*[-—–|｜:：]\s*", name, maxsplit=1)[0].strip()
+            if name:
+                raw_items.append((name, category))
+        if include_artists:
+            artist = str(item.get("artistName") or "").strip()
+            if artist:
+                for part in re.split(r"[&,，、/]", artist):
+                    p = part.strip()
+                    if p:
+                        raw_items.append((p, "artist"))
+
+    simp_names = opencc_to_mainland_batch([x[0] for x in raw_items], prefer_tw2sp=True)
+    entities: list[RawEntity] = []
+    seen: set[str] = set()
+    for idx, (simp, (_, cat)) in enumerate(zip(simp_names, raw_items)):
+        term = clean_entity_term(simp, extract_mixed_cjk=(category == "app"))
+        if not term or term in seen:
+            continue
+        seen.add(term)
+        entities.append(
+            RawEntity(term=term, source=src, category=cat, score=float(max(120 - idx, 20)))
+        )
+    return entities, [], [SourceReport(src, True, len(entities))]
+
+
+def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json("https://cache.thepaper.cn/contentapi/wwwIndex/rightSidebar", timeout=10)
+        items = (data.get("data") or {}).get("hotNews") or []
+    except Exception as exc:
+        return [], [], [SourceReport("thepaper_hot", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("name") or "").strip(), source="thepaper_hot", rank=i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("name") or "").strip()
+    ]
+    return [], titles, [SourceReport("thepaper_hot", True, len(titles))]
+
+
+def fetch_bilibili_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json(
+            "https://s.search.bilibili.com/main/hotword",
+            timeout=10,
+            headers={"Referer": "https://www.bilibili.com/"},
+        )
+        items = data.get("list") or []
+    except Exception as exc:
+        return [], [], [SourceReport("bilibili_hot", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("show_name") or it.get("keyword") or "").strip(), source="bilibili_hot", rank=i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("show_name") or it.get("keyword") or "").strip()
+    ]
+    return [], titles, [SourceReport("bilibili_hot", True, len(titles))]
+
+
+def fetch_bilibili_popular(page: int = 1) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    src = f"bilibili_pop_p{page}"
+    try:
+        data = _http_get_json(
+            f"https://api.bilibili.com/x/web-interface/popular?ps=50&pn={page}",
+            timeout=10,
+            headers={"Referer": "https://www.bilibili.com/"},
+        )
+        items = (data.get("data") or {}).get("list") or []
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("title") or "").strip(), source=src, rank=(page - 1) * 50 + i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("title") or "").strip()
+    ]
+    return [], titles, [SourceReport(src, True, len(titles))]
+
+
+def fetch_toutiao_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json("https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc", timeout=10)
+        items = data.get("data") or []
+    except Exception as exc:
+        return [], [], [SourceReport("toutiao_hot", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("Title") or "").strip(), source="toutiao_hot", rank=i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("Title") or "").strip()
+    ]
+    return [], titles, [SourceReport("toutiao_hot", True, len(titles))]
+
+
+def fetch_weibo_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json(
+            "https://weibo.com/ajax/side/hotSearch",
+            timeout=10,
+            headers={"Referer": "https://weibo.com/"},
+        )
+        items = (data.get("data") or {}).get("realtime") or []
+    except Exception as exc:
+        return [], [], [SourceReport("weibo_hot", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items):
+        if it.get("is_ad"):
+            continue
+        t = str(it.get("word") or it.get("note") or "").strip()
+        if t:
+            titles.append(RawTitle(title=t, source="weibo_hot", rank=i + 1))
+    return [], titles, [SourceReport("weibo_hot", True, len(titles))]
+
+
+def fetch_douyin_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json("https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/", timeout=10)
+        items = data.get("word_list") or []
+    except Exception as exc:
+        return [], [], [SourceReport("douyin_hot", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("word") or "").strip(), source="douyin_hot", rank=i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("word") or "").strip()
+    ]
+    return [], titles, [SourceReport("douyin_hot", True, len(titles))]
+
+
+def fetch_tieba_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        data = _http_get_json("https://tieba.baidu.com/hottopic/browse/topicList", timeout=10)
+        items = ((data.get("data") or {}).get("bang_topic") or {}).get("topic_list") or []
+    except Exception as exc:
+        return [], [], [SourceReport("tieba_hot", False, 0, str(exc))]
+    titles = [
+        RawTitle(title=str(it.get("topic_name") or "").strip(), source="tieba_hot", rank=i + 1)
+        for i, it in enumerate(items)
+        if str(it.get("topic_name") or "").strip()
+    ]
+    return [], titles, [SourceReport("tieba_hot", True, len(titles))]
+
+
+def fetch_single_rss(src: str, url: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    try:
+        raw = _http_get(url, timeout=14)
+        cleaned = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", raw)
+        cleaned = re.sub(rb"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", b"&amp;", cleaned)
+        found: list[str] = []
+        try:
+            root = ET.fromstring(cleaned)
+            for item in root.findall(".//item"):
+                t_el = item.find("title")
+                if t_el is not None and t_el.text:
+                    found.append(html.unescape(t_el.text).strip())
+            if not found:
+                for entry in root.findall(".//{http://www.w3.org/2005/Atom}entry"):
+                    t_el = entry.find("{http://www.w3.org/2005/Atom}title")
+                    if t_el is not None and t_el.text:
+                        found.append(html.unescape(t_el.text).strip())
+        except ET.ParseError:
+            # Fallback for non-strict XML feeds (e.g. 36Kr with unescaped HTML inside description)
+            text = cleaned.decode("utf-8", errors="replace")
+            for m in re.finditer(r"<item\b[^>]*>.*?<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", text, re.S):
+                t = html.unescape(m.group(1)).strip()
+                if t:
+                    found.append(t)
+        titles = [RawTitle(title=t, source=src, rank=i + 1) for i, t in enumerate(found[:50]) if t]
+        return [], titles, [SourceReport(src, True, len(titles))]
+    except Exception as exc:
+        return [], [], [SourceReport(src, False, 0, str(exc))]
+
+
+def fetch_all_sources(wiki_days: int = 14, max_workers: int = 16) -> FetchBundle:
+    """Concurrently run all high-signal clean-room fetchers and return a unified FetchBundle."""
+    bundle = FetchBundle(fetched_at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+    jobs: list[Callable[[], tuple[list[RawEntity], list[RawTitle], list[SourceReport]]]] = [
+        lambda: fetch_zhwiki_top(days=wiki_days, min_views=15000),
+        lambda: fetch_zhwiki_monthly(months=12, min_views=80000),
+        fetch_steam_cn,
+        fetch_bgm_calendar,
+        lambda: fetch_apple_cn_chart(
+            "apple_cn_apps",
+            "https://rss.applemarketingtools.com/api/v2/cn/apps/top-free/100/apps.json",
+            "app",
+            split_dash=True,
+        ),
+        lambda: fetch_apple_cn_chart(
+            "apple_cn_music",
+            "https://rss.applemarketingtools.com/api/v2/cn/music/most-played/100/songs.json",
+            "music",
+            split_dash=False,
+            include_artists=True,
+        ),
+        lambda: fetch_baidu_entity_tab("phrase"),
+        lambda: fetch_baidu_entity_tab("movie"),
+        lambda: fetch_baidu_entity_tab("teleplay"),
+        lambda: fetch_baidu_entity_tab("car"),
+        lambda: fetch_baidu_title_tab("realtime"),
+        lambda: fetch_baidu_title_tab("finance"),
+        lambda: fetch_baidu_title_tab("livelihood"),
+        fetch_bilibili_hot,
+        fetch_bilibili_weekly_list,
+        lambda: fetch_bilibili_popular(1),
+        lambda: fetch_bilibili_popular(2),
+        fetch_toutiao_hot,
+        fetch_weibo_hot,
+        fetch_douyin_hot,
+        fetch_tieba_hot,
+        fetch_thepaper_hot,
+    ]
+    for src_name, rid in BILIBILI_RANKINGS:
+        jobs.append(lambda s=src_name, r=rid: fetch_bilibili_ranking(s, r))
+    for src_name, kind, tag, sort in DOUBAN_TAGS:
+        jobs.append(lambda s=src_name, k=kind, t=tag, so=sort: fetch_douban_tag(s, k, t, so))
+    for src_name, url in RSS_FEEDS:
+        jobs.append(lambda s=src_name, u=url: fetch_single_rss(s, u))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = [pool.submit(fn) for fn in jobs]
+        for fut in futures:
+            e, t, rs = fut.result()
+            bundle.entities.extend(e)
+            bundle.titles.extend(t)
+            bundle.reports.extend(rs)
+
+    return bundle
+
+
+if __name__ == "__main__":
+    import time
+
+    t0 = time.time()
+    b = fetch_all_sources(wiki_days=10)
+    print(f"Fetched in {time.time() - t0:.1f}s")
+    for rep in b.reports:
+        status = "OK  " if rep.ok else "FAIL"
+        extra = f" ({rep.error[:70]})" if rep.error else ""
+        print(f"[{status}] {rep.source:18s} count={rep.count:4d}{extra}")
+    print(f"\nTotal structured entities: {len(b.entities)}, total titles: {len(b.titles)}")
+    sys.exit(0)
