@@ -115,11 +115,16 @@ RSS_FEEDS: list[tuple[str, str]] = [
     ("rss_tmtpost", "https://www.tmtpost.com/rss.xml"),
     ("rss_dgtle", "https://www.dgtle.com/rss/dgtle.xml"),
     ("rss_chuapp", "https://www.chuapp.com/feed"),
-    # Global English tech / AI / science / gaming feeds (LLM extracts only established Chinese terms)
+    # Global English/Japanese tech, AI, science, and gaming feeds
     ("rss_verge", "https://www.theverge.com/rss/index.xml"),
     ("rss_techcrunch", "https://techcrunch.com/feed/"),
     ("rss_arstechnica", "https://feeds.arstechnica.com/arstechnica/index"),
     ("rss_ign", "https://feeds.feedburner.com/ign/all"),
+    ("rss_lobsters", "https://lobste.rs/rss"),
+    ("rss_openai_blog", "https://openai.com/news/rss.xml"),
+    ("rss_deepmind", "https://deepmind.google/blog/rss.xml"),
+    ("rss_hf_blog", "https://huggingface.co/blog/feed.xml"),
+    ("rss_4gamer", "https://www.4gamer.net/rss/index.xml"),
 ]
 
 # Only CURRENT Mainland hot/new boards (never all-time classics like 豆瓣高分/欧美/日剧/纪录片).
@@ -871,8 +876,23 @@ def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTit
     return [], titles, [SourceReport("hf_daily_papers", True, len(titles))]
 
 
-def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch English Wikipedia top-viewed topics so global cultural/tech spikes feed established Chinese names."""
+def fetch_hupu_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Hupu BxJ hot topic titles (sports, esports, gadgets, and mainland internet slang)."""
+    try:
+        raw = _http_get("https://bbs.hupu.com/all-gambia", timeout=10).decode("utf-8", errors="replace")
+    except Exception as exc:
+        return [], [], [SourceReport("hupu_hot", False, 0, str(exc))]
+    raw_titles = re.findall(r'class="t-title"[^>]*>(.*?)<', raw)
+    titles = [
+        RawTitle(title=html.unescape(t).strip(), source="hupu_hot", rank=i + 1)
+        for i, t in enumerate(raw_titles[:50])
+        if html.unescape(t).strip()
+    ]
+    return [], titles, [SourceReport("hupu_hot", len(titles) > 0, len(titles))]
+
+
+def fetch_wiki_top_titles(project: str, src: str, days: int = 2, min_views: int = 80000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch non-Chinese Wikipedia top-viewed topics so global/JP spikes feed established Chinese names."""
     today = dt.datetime.now(dt.timezone.utc).date()
     seen: set[str] = set()
     titles: list[RawTitle] = []
@@ -881,7 +901,7 @@ def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], li
         d = today - dt.timedelta(days=offset)
         url = (
             "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
-            f"en.wikipedia/all-access/{d.year:04d}/{d.month:02d}/{d.day:02d}"
+            f"{project}/all-access/{d.year:04d}/{d.month:02d}/{d.day:02d}"
         )
         try:
             data = _http_get_json(url, timeout=10)
@@ -891,17 +911,25 @@ def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], li
             continue
         for art in articles[:120]:
             name = str(art.get("article") or "").replace("_", " ").strip()
-            if not name or ":" in name or name in ("Main Page", "Search") or name in seen:
+            if not name or ":" in name or name in ("Main Page", "Search", "メインページ") or name in seen:
                 continue
-            if int(art.get("views") or 0) < 80000:
+            if int(art.get("views") or 0) < min_views:
                 continue
             seen.add(name)
-            titles.append(RawTitle(title=name, source="enwiki_top", rank=len(titles) + 1))
+            titles.append(RawTitle(title=name, source=src, rank=len(titles) + 1))
             if len(titles) >= 80:
                 break
         if len(titles) >= 80:
             break
-    return [], titles, [SourceReport("enwiki_top", ok_days > 0, len(titles))]
+    return [], titles, [SourceReport(src, ok_days > 0, len(titles))]
+
+
+def fetch_enwiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    return fetch_wiki_top_titles("en.wikipedia", "enwiki_top", days=days, min_views=80000)
+
+
+def fetch_jawiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    return fetch_wiki_top_titles("ja.wikipedia", "jawiki_top", days=days, min_views=40000)
 
 
 def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -1097,12 +1125,14 @@ def fetch_all_sources(
         fetch_thepaper_hot,
         fetch_zhihu_hot,
         fetch_qq_news_hot,
+        fetch_hupu_hot,
         lambda: fetch_github_trending(""),
         lambda: fetch_github_trending("zh"),
         fetch_github_recent_stars,
         lambda: fetch_hackernews_top(30),
         lambda: fetch_hf_daily_papers(30),
         lambda: fetch_enwiki_top(days=min(wiki_days, 2)),
+        lambda: fetch_jawiki_top(days=min(wiki_days, 2)),
     ]
     if wiki_months > 0:
         jobs.append(lambda: fetch_zhwiki_monthly(months=wiki_months, min_views=80000))
