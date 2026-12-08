@@ -122,7 +122,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schema/dicts/songyan_hotwords.dict.yaml judgments/hotwords_pool.json judgments/hotwords_cache.json
+          DICT_CHANGED="false"
+          if ! git diff --quiet -- schema/dicts/songyan_hotwords.dict.yaml schema/dicts/songyan_en_hotwords.dict.yaml; then
+            DICT_CHANGED="true"
+          fi
+          echo "dict_changed=${DICT_CHANGED}" >> "$GITHUB_OUTPUT"
+          git add \
+            schema/dicts/songyan_hotwords.dict.yaml \
+            schema/dicts/songyan_en_hotwords.dict.yaml \
+            judgments/hotwords_pool.json \
+            judgments/hotwords_cache.json \
+            judgments/hotwords_en_pool.json \
+            judgments/hotwords_en_cache.json
           if git diff --cached --quiet; then
             echo "No hotwords changes to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -134,18 +145,30 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish rolling release assets (fixed tag 'hotwords', dict first then manifest)
+      - name: Publish rolling release assets (fixed tag 'hotwords', dicts first then manifest)
         if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish_release == true && inputs.use_llm != false)) }}
         env:
           GH_TOKEN: ${{ github.token }}
+          DICT_CHANGED: ${{ steps.commit.outputs.dict_changed }}
         run: |
-          if ! gh release view hotwords >/dev/null 2>&1; then
+          RELEASE_EXISTS="false"
+          if gh release view hotwords >/dev/null 2>&1; then
+            RELEASE_EXISTS="true"
+          fi
+          if [ "$RELEASE_EXISTS" = "true" ] && [ "$DICT_CHANGED" != "true" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "Dictionaries unchanged and rolling release exists; skipping upload to preserve client 304 caches."
+            exit 0
+          fi
+          if [ "$RELEASE_EXISTS" != "true" ]; then
             gh release create hotwords \
               --title "Songyan Pinyin Hotwords (Rolling)" \
-              --notes "Rolling community hotwords dictionary for Songyan Pinyin. Stable asset URLs: songyan_hotwords.dict.yaml.gz and hotwords-manifest.json." \
+              --notes "Rolling community hotwords dictionary for Songyan Pinyin. Stable asset URLs: songyan_hotwords.dict.yaml.gz, songyan_en_hotwords.dict.yaml.gz, and hotwords-manifest.json." \
               --latest=false
           fi
-          # Upload dictionary payload FIRST, manifest LAST so clients never see a new manifest
+          # Upload dictionary payloads FIRST, manifest LAST so clients never see a new manifest
           # pointing to an older dictionary blob during the upload window.
           gh release upload hotwords dist/hotwords/songyan_hotwords.dict.yaml.gz --clobber
+          if [ -f dist/hotwords/songyan_en_hotwords.dict.yaml.gz ]; then
+            gh release upload hotwords dist/hotwords/songyan_en_hotwords.dict.yaml.gz --clobber
+          fi
           gh release upload hotwords dist/hotwords/hotwords-manifest.json --clobber

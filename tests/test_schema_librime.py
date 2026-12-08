@@ -1424,6 +1424,10 @@ def main() -> None:
         "---\nname: dicts/songyan_hotwords\nversion: \"fixture\"\nsort: by_weight\nuse_preset_vocabulary: false\n...\n",
         encoding="utf-8",
     )
+    (pkg_dir / "dicts" / "songyan_en_hotwords.dict.yaml").write_text(
+        "---\nname: dicts/songyan_en_hotwords\nversion: \"fixture\"\nsort: by_weight\nuse_preset_vocabulary: false\n...\n",
+        encoding="utf-8",
+    )
 
     suite = [
         ("1. Default Single-Prism Deploy", "single_prism"),

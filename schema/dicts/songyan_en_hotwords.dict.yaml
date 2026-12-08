@@ -1,0 +1,12 @@
+# Rime dictionary
+# encoding: utf-8
+# Songyan Pinyin community English hotwords lexicon (GPL-3.0-only).
+# Populated by `builder/build_hotwords.py --use-llm` and refreshed via the
+# rolling `hotwords` release. Keeping a valid header-only file allows offline
+# builds and hotwords-disabled mode without patching schema YAML.
+---
+name: dicts/songyan_en_hotwords
+version: "2026-12-08"
+sort: by_weight
+use_preset_vocabulary: false
+...

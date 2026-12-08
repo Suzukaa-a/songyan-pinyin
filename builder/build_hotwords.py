@@ -53,6 +53,10 @@ import mldsa65  # noqa: E402
 DEFAULT_DICT_OUT = ROOT / "schema" / "dicts" / "songyan_hotwords.dict.yaml"
 DEFAULT_POOL_PATH = ROOT / "judgments" / "hotwords_pool.json"
 DEFAULT_CACHE_PATH = ROOT / "judgments" / "hotwords_cache.json"
+DEFAULT_EN_DICT_OUT = ROOT / "schema" / "dicts" / "songyan_en_hotwords.dict.yaml"
+DEFAULT_EN_POOL_PATH = ROOT / "judgments" / "hotwords_en_pool.json"
+DEFAULT_EN_CACHE_PATH = ROOT / "judgments" / "hotwords_en_cache.json"
+DEFAULT_EN_MASTER_DICT = ROOT / "schema" / "dicts" / "songyan_en.dict.yaml"
 DEFAULT_RELEASE_DIR = ROOT / ".scratch" / "hotwords-release"
 
 # High-frequency everyday words whose Top-1 slot must NEVER be hijacked by a hotword.
@@ -84,6 +88,7 @@ TIER_BASE_WEIGHTS: dict[str, int] = {
 }
 
 MAX_HOTWORDS = 2500
+MAX_EN_HOTWORDS = 800
 # Unadmitted single-source title candidates soak for at most 14 days; if they do not reappear
 # or gain a second source within 14 days, they are evicted so one-day clickbait never piles up.
 SOAK_TTL_DAYS = 14
@@ -236,6 +241,44 @@ def _sign_ed25519(payload: bytes, private_key_b64: str) -> str:
     return base64.b64encode(sig).decode("ascii")
 
 
+def _verify_dict_gz_blob(
+    release_dir: Path,
+    file_name: str,
+    expected_gz_size: int,
+    expected_gz_sha256: str,
+    expected_dict_sha256: str,
+    expected_entry_count: int,
+    label: str = "zh",
+) -> None:
+    if not file_name or "/" in file_name or "\\" in file_name or ".." in file_name:
+        raise ValueError(f"[{label}] unsafe file name: {file_name!r}")
+    gz_path = release_dir / file_name
+    gz_bytes = gz_path.read_bytes()
+
+    if len(gz_bytes) != expected_gz_size:
+        raise ValueError(f"[{label}] gz_size_bytes mismatch")
+    if _sha256_bytes(gz_bytes) != expected_gz_sha256:
+        raise ValueError(f"[{label}] gz_sha256 mismatch")
+
+    dict_bytes = gzip.decompress(gz_bytes)
+    if _sha256_bytes(dict_bytes) != expected_dict_sha256:
+        raise ValueError(f"[{label}] dict_sha256 mismatch")
+
+    text = dict_bytes.decode("utf-8")
+    in_body = False
+    count = 0
+    for line in text.splitlines():
+        if not in_body:
+            if line.strip() == "...":
+                in_body = True
+            continue
+        s = line.strip()
+        if s and not s.startswith("#"):
+            count += 1
+    if count != expected_entry_count:
+        raise ValueError(f"[{label}] entry_count mismatch: header={expected_entry_count}, actual={count}")
+
+
 def verify_signed_release(
     release_dir: Path,
     mldsa65_public_key_b64: str | None = None,
@@ -244,17 +287,6 @@ def verify_signed_release(
     """Verify integrity (SHA-256, gzip round-trip, dict format) and hybrid ML-DSA-65 / Ed25519 signatures."""
     manifest_path = release_dir / "hotwords-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    gz_path = release_dir / str(manifest["file"])
-    gz_bytes = gz_path.read_bytes()
-
-    if len(gz_bytes) != int(manifest["gz_size_bytes"]):
-        raise ValueError("gz_size_bytes mismatch")
-    if _sha256_bytes(gz_bytes) != manifest["gz_sha256"]:
-        raise ValueError("gz_sha256 mismatch")
-
-    dict_bytes = gzip.decompress(gz_bytes)
-    if _sha256_bytes(dict_bytes) != manifest["dict_sha256"]:
-        raise ValueError("dict_sha256 mismatch")
 
     canonical = _canonical_manifest_payload(manifest)
     if mldsa65_public_key_b64:
@@ -276,20 +308,26 @@ def verify_signed_release(
         sig_raw = base64.b64decode(sig_b64.strip())
         Ed25519PublicKey.from_public_bytes(pub_raw).verify(sig_raw, canonical)
 
-    # Count entries in decompressed dict
-    text = dict_bytes.decode("utf-8")
-    in_body = False
-    count = 0
-    for line in text.splitlines():
-        if not in_body:
-            if line.strip() == "...":
-                in_body = True
-            continue
-        s = line.strip()
-        if s and not s.startswith("#"):
-            count += 1
-    if count != int(manifest["entry_count"]):
-        raise ValueError(f"entry_count mismatch: header={manifest['entry_count']}, actual={count}")
+    _verify_dict_gz_blob(
+        release_dir=release_dir,
+        file_name=str(manifest["file"]),
+        expected_gz_size=int(manifest["gz_size_bytes"]),
+        expected_gz_sha256=str(manifest["gz_sha256"]),
+        expected_dict_sha256=str(manifest["dict_sha256"]),
+        expected_entry_count=int(manifest["entry_count"]),
+        label="zh",
+    )
+
+    if manifest.get("en_file"):
+        _verify_dict_gz_blob(
+            release_dir=release_dir,
+            file_name=str(manifest["en_file"]),
+            expected_gz_size=int(manifest["en_gz_size_bytes"]),
+            expected_gz_sha256=str(manifest["en_gz_sha256"]),
+            expected_dict_sha256=str(manifest["en_dict_sha256"]),
+            expected_entry_count=int(manifest["en_entry_count"]),
+            label="en",
+        )
     return manifest
 
 
@@ -348,6 +386,53 @@ def _count_existing_dict_entries(path: Path) -> int:
     return n
 
 
+def load_en_master_codes(path: Path = DEFAULT_EN_MASTER_DICT) -> set[str]:
+    """Load all existing lowercase codes from schema/dicts/songyan_en.dict.yaml for strict dedup."""
+    codes: set[str] = set()
+    if not path.is_file():
+        return codes
+    in_body = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not in_body:
+            if line.strip() == "...":
+                in_body = True
+            continue
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = s.split("\t")
+        if parts[0]:
+            codes.add(parts[0].strip().lower())
+        if len(parts) >= 2 and parts[1]:
+            codes.add(parts[1].strip().lower())
+    return codes
+
+
+def _existing_dict_version_if_body_same(path: Path, body_lines: list[str]) -> str | None:
+    """Return the existing file's YAML version string if its non-comment body matches body_lines exactly."""
+    if not path.is_file():
+        return None
+    in_body = False
+    existing_version: str | None = None
+    existing_body: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not in_body:
+            stripped = line.strip()
+            if stripped.startswith("version:"):
+                raw_v = stripped.split(":", 1)[1].strip().strip('"').strip("'")
+                if raw_v:
+                    existing_version = raw_v
+            elif stripped == "...":
+                in_body = True
+            continue
+        s = line.strip()
+        if s and not s.startswith("#"):
+            existing_body.append(s)
+    if existing_body == body_lines and existing_version:
+        return existing_version
+    return None
+
+
 def _render_hotwords_dict(rows: list[tuple[str, str, int]], version_date: str) -> str:
     header = [
         "# Rime dictionary",
@@ -364,6 +449,25 @@ def _render_hotwords_dict(rows: list[tuple[str, str, int]], version_date: str) -
         "",
     ]
     body = [f"{w}\t{py}\t{wt}" for w, py, wt in rows]
+    return "\n".join(header + body) + "\n"
+
+
+def _render_en_hotwords_dict(rows: list[tuple[str, str, int]], version_date: str) -> str:
+    header = [
+        "# Rime dictionary",
+        "# encoding: utf-8",
+        "# Songyan Pinyin English mixed-input community hotwords lexicon (GPL-3.0-only).",
+        "# Generated from clean-room public trending sources, deduplicated against",
+        "# dicts/songyan_en, and audited for quality, safety, and canonical casing.",
+        "---",
+        "name: dicts/songyan_en_hotwords",
+        f'version: "{version_date}"',
+        "sort: by_weight",
+        "use_preset_vocabulary: false",
+        "...",
+        "",
+    ]
+    body = [f"{disp}\t{code}\t{wt}" for disp, code, wt in rows]
     return "\n".join(header + body) + "\n"
 
 
@@ -399,6 +503,10 @@ def main() -> int:
     parser.add_argument("--dict-out", type=Path, default=DEFAULT_DICT_OUT)
     parser.add_argument("--pool-path", type=Path, default=DEFAULT_POOL_PATH)
     parser.add_argument("--cache-path", type=Path, default=DEFAULT_CACHE_PATH)
+    parser.add_argument("--en-dict-out", type=Path, default=DEFAULT_EN_DICT_OUT)
+    parser.add_argument("--en-pool-path", type=Path, default=DEFAULT_EN_POOL_PATH)
+    parser.add_argument("--en-cache-path", type=Path, default=DEFAULT_EN_CACHE_PATH)
+    parser.add_argument("--en-master-dict", type=Path, default=DEFAULT_EN_MASTER_DICT)
     parser.add_argument("--release-dir", type=Path, default=DEFAULT_RELEASE_DIR)
     parser.add_argument("--signing-key-env", type=str, default="HOTWORDS_MLDSA65_PRIVATE_SEED")
     parser.add_argument("--signing-key-file", type=Path, help="Optional file containing base64 32-byte ML-DSA-65 seed.")
@@ -423,8 +531,13 @@ def main() -> int:
             mldsa65_public_key_b64=args.mldsa65_public_key_b64 or None,
             ed25519_public_key_b64=args.ed25519_public_key_b64 or None,
         )
+        en_info = (
+            f" en_entries={m['en_entry_count']} en_gz_bytes={m['en_gz_size_bytes']}"
+            if m.get("en_file")
+            else ""
+        )
         print(
-            f"[VERIFY OK] entries={m['entry_count']} updated_at={m['updated_at']} "
+            f"[VERIFY OK] entries={m['entry_count']}{en_info} updated_at={m['updated_at']} "
             f"gz_bytes={m['gz_size_bytes']} sig_algs={m.get('sig_algs', [])}"
         )
         return 0
@@ -435,7 +548,11 @@ def main() -> int:
 
     print("[1/6] Loading Songyan Pinyin master lexicon...")
     master = _load_master(args)
-    print(f"      Master lexicon: {len(master.words):,} unique words, {len(master.char_readings):,} chars")
+    en_master_codes = load_en_master_codes(args.en_master_dict)
+    print(
+        f"      Master lexicon: {len(master.words):,} unique zh words, "
+        f"{len(master.char_readings):,} chars | {len(en_master_codes):,} en codes"
+    )
 
     if args.load_fetch and args.load_fetch.is_file():
         print(f"[2/6] Loading saved fetch bundle from {args.load_fetch}...")
@@ -505,10 +622,48 @@ def main() -> int:
         a_cfg = llm.LLMConfig.from_env("HOTWORDS_ARBITER", "arbiter", fallback_prefix="HOTWORDS_PRIMARY")
         arbiter_client = llm.OpenAICompatClient(a_cfg) if a_cfg else None
 
-    # Update rolling lifecycle pool
-    print("[3/6] Updating lifecycle pool and deduplicating against master lexicon...")
+    # Update rolling lifecycle pools (zh + en)
+    print("[3/6] Updating lifecycle pools and deduplicating against master lexicons...")
     pool = _load_pool(args.pool_path)
     cache = llm.JudgmentCache(args.cache_path)
+    en_pool = _load_pool(args.en_pool_path)
+    en_cache = llm.JudgmentCache(args.en_cache_path)
+
+    def _en_in_master(code: str) -> bool:
+        return code in en_master_codes or not llm._PURE_EN_RE.fullmatch(code)
+
+    def _touch_en_pool(
+        code: str,
+        display: str,
+        source_names: set[str],
+        category: str,
+        score: float,
+    ) -> None:
+        code = code.strip().lower()
+        display = display.strip()
+        if not llm._PURE_EN_RE.fullmatch(code) or display.lower() != code or code in en_master_codes:
+            en_pool.pop(code, None)
+            return
+        rec = en_pool.get(code)
+        if rec is None:
+            en_pool[code] = {
+                "display": display,
+                "first_seen": today_iso,
+                "last_seen": today_iso,
+                "days_seen": 1,
+                "sources": sorted(source_names),
+                "category": category,
+                "max_score": score,
+            }
+        else:
+            if rec.get("last_seen") != today_iso:
+                rec["days_seen"] = int(rec.get("days_seen", 1)) + 1
+                rec["last_seen"] = today_iso
+            prev_disp = str(rec.get("display") or code)
+            if prev_disp.islower() and not display.islower():
+                rec["display"] = display
+            rec["sources"] = sorted(set(rec.get("sources") or []) | source_names)
+            rec["max_score"] = max(float(rec.get("max_score", 0.0)), score)
 
     def _touch_pool(
         word: str,
@@ -552,10 +707,10 @@ def main() -> int:
             score=e.score,
         )
 
-    # Round 0: Extract terms from realtime titles (only when LLM is enabled)
+    # Round 0: Extract CJK + English mixed-input terms from realtime titles (only when LLM is enabled)
     if primary_client is not None and bundle.titles:
-        print(f"      Extracting terms from {len(bundle.titles)} realtime titles...")
-        extracted = llm.extract_terms_from_titles(
+        print(f"      Extracting zh + en terms from {len(bundle.titles)} realtime titles...")
+        extracted, extracted_en = llm.extract_terms_and_en_from_titles(
             primary_client, [(t.title, t.source) for t in bundle.titles]
         )
         for word, srcs in extracted.items():
@@ -567,6 +722,14 @@ def main() -> int:
                 structured=False,
                 score=60.0,
             )
+        for code, (display, srcs) in extracted_en.items():
+            _touch_en_pool(
+                code=code,
+                display=display,
+                source_names=srcs,
+                category="realtime_en",
+                score=60.0,
+            )
 
     # Prune expired soaking entries, aged-out active entries (capped smoothly per run),
     # rejected entries, and master-merged entries
@@ -574,9 +737,17 @@ def main() -> int:
     aged_cap = None if args.allow_bootstrap or prev_count < 30 else max(10, int(prev_count * 0.15))
     prune_stats = prune_pool(pool, cache, master.has_word, now_utc.date(), max_aged_out=aged_cap)
     print(
-        f"      Pool pruned: soak_expired={prune_stats['soak_expired']}, "
+        f"      ZH pool pruned: soak_expired={prune_stats['soak_expired']}, "
         f"aged_out={prune_stats['aged_out']}, rejected_evicted={prune_stats['rejected_evicted']}, "
         f"master_merged={prune_stats['master_merged']} | remaining={len(pool)}"
+    )
+    en_prev_count = _count_existing_dict_entries(args.en_dict_out)
+    en_aged_cap = None if args.allow_bootstrap or en_prev_count < 20 else max(5, int(en_prev_count * 0.15))
+    en_prune_stats = prune_pool(en_pool, en_cache, _en_in_master, now_utc.date(), max_aged_out=en_aged_cap)
+    print(
+        f"      EN pool pruned: soak_expired={en_prune_stats['soak_expired']}, "
+        f"aged_out={en_prune_stats['aged_out']}, rejected_evicted={en_prune_stats['rejected_evicted']}, "
+        f"master_merged={en_prune_stats['master_merged']} | remaining={len(en_pool)}"
     )
 
     # Admission gate: select terms eligible for auditing
@@ -615,11 +786,36 @@ def main() -> int:
             )
         )
 
+    en_eligible_for_audit: list[llm.EnCandidateMeta] = []
+    for code, rec in en_pool.items():
+        if en_cache.is_cached_approved(code) is not None or en_cache.is_cached_rejected(code, now_utc.date()):
+            continue
+        sources = list(rec.get("sources") or [])
+        days_seen = int(rec.get("days_seen", 1))
+        admitted_en = len(sources) >= 2 or days_seen >= 2 or args.allow_bootstrap
+        if not admitted_en:
+            continue
+        disp = str(rec.get("display") or code)
+        if disp.lower() != code:
+            disp = code
+        en_eligible_for_audit.append(
+            llm.EnCandidateMeta(
+                code=code,
+                display=disp,
+                sources=sources,
+                category=str(rec.get("category") or "realtime_en"),
+            )
+        )
+
     mono_cnt = sum(1 for c in eligible_for_audit if c.plan.is_monophonic)
     poly_cnt = len(eligible_for_audit) - mono_cnt
-    print(f"[4/6] Eligible new candidates to audit: {len(eligible_for_audit)} (mono={mono_cnt}, poly={poly_cnt})")
+    print(
+        f"[4/6] Eligible new candidates to audit: zh={len(eligible_for_audit)} "
+        f"(mono={mono_cnt}, poly={poly_cnt}) | en={len(en_eligible_for_audit)}"
+    )
 
     audit_decisions: list[llm.AuditDecision] = []
+    en_audit_decisions: list[llm.AuditDecision] = []
     if primary_client is not None and eligible_for_audit:
         decisions = llm.audit_candidates_multi_round(
             candidates=eligible_for_audit,
@@ -630,12 +826,27 @@ def main() -> int:
         )
         audit_decisions = decisions
         kept = sum(1 for d in decisions if d.keep)
-        print(f"      LLM audit completed: kept={kept}/{len(decisions)}", flush=True)
+        print(f"      ZH LLM audit completed: kept={kept}/{len(decisions)}", flush=True)
         for d in decisions:
             cache.record(d, today_iso)
             if not d.keep:
                 # Immediately evict rejected words from the active soaking pool (cache keeps 90d TTL)
                 pool.pop(d.word, None)
+    if primary_client is not None and en_eligible_for_audit:
+        en_decisions = llm.audit_en_candidates_multi_round(
+            candidates=en_eligible_for_audit,
+            primary=primary_client,
+            reviewer=reviewer_client,
+            arbiter=arbiter_client,
+        )
+        en_audit_decisions = en_decisions
+        en_kept = sum(1 for d in en_decisions if d.keep)
+        print(f"      EN LLM audit completed: kept={en_kept}/{len(en_decisions)}", flush=True)
+        for d in en_decisions:
+            en_cache.record(d, today_iso)
+            if not d.keep:
+                en_pool.pop(d.word, None)
+    if primary_client is not None and (eligible_for_audit or en_eligible_for_audit):
         for label, cli in (
             ("primary", primary_client),
             ("reviewer", reviewer_client),
@@ -726,6 +937,50 @@ def main() -> int:
             pool.pop(w, None)
     _verify_no_core_hijacks(rows, master)
 
+    # Assemble active English mixed-input hotwords rows
+    en_rows: list[tuple[str, str, int]] = []
+    seen_en_codes: set[str] = set()
+    for code, rec in en_pool.items():
+        if _en_in_master(code) or code in seen_en_codes:
+            continue
+        approved = en_cache.is_cached_approved(code)
+        if approved is None:
+            continue
+        sources = list(rec.get("sources") or [])
+        days_seen = int(rec.get("days_seen", 1))
+        admitted_en = len(sources) >= 2 or days_seen >= 2 or args.allow_bootstrap
+        if not admitted_en:
+            continue
+        canonical = str(approved.get("pinyin") or "").strip()
+        if not llm._PURE_EN_RE.fullmatch(canonical) or canonical.lower() != code:
+            continue
+        tier = str(approved.get("tier") or "trend")
+        p_useful = float(approved.get("p_useful") or 0.72)
+        try:
+            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
+            age_days = max(0, (now_utc.date() - last_d).days)
+        except ValueError:
+            age_days = 0
+        raw_w = calibrate_hotword_weight(
+            p_useful=p_useful,
+            tier=tier,
+            days_seen=days_seen,
+            source_count=len(sources),
+            age_days=age_days,
+            tag=str(approved.get("reason") or ""),
+        )
+        # Keep English hotwords calibrated below permanent modern tech terms (4217) in songyan_en.
+        wt = min(3800, max(100, int(round(raw_w * 0.75))))
+        en_rows.append((canonical, code, wt))
+        seen_en_codes.add(code)
+
+    en_rows.sort(key=lambda r: (-r[2], len(r[1]), r[1]))
+    en_rows = en_rows[:MAX_EN_HOTWORDS]
+    emitted_en_codes = {r[1] for r in en_rows}
+    for code in list(en_pool.keys()):
+        if code not in emitted_en_codes and en_cache.is_cached_approved(code) is not None:
+            en_pool.pop(code, None)
+
     # Circuit breaker against unexpected collapse
     if not args.allow_bootstrap:
         if len(rows) == 0:
@@ -738,10 +993,25 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 3
+        if en_prev_count >= 20 and len(en_rows) < int(en_prev_count * (1.0 - MAX_DROP_RATIO)):
+            print(
+                f"ERROR: Circuit breaker tripped: new en count {len(en_rows)} dropped >{int(MAX_DROP_RATIO*100)}% "
+                f"from existing {en_prev_count}. Pass --allow-bootstrap to override.",
+                file=sys.stderr,
+            )
+            return 3
 
-    dict_text = _render_hotwords_dict(rows, today_iso)
+    zh_body_lines = [f"{w}\t{py}\t{wt}" for w, py, wt in rows]
+    zh_version = _existing_dict_version_if_body_same(args.dict_out, zh_body_lines) or today_iso
+    dict_text = _render_hotwords_dict(rows, zh_version)
     dict_bytes = dict_text.encode("utf-8")
     gz_bytes = _deterministic_gzip(dict_bytes)
+
+    en_body_lines = [f"{disp}\t{code}\t{wt}" for disp, code, wt in en_rows]
+    en_version = _existing_dict_version_if_body_same(args.en_dict_out, en_body_lines) or today_iso
+    en_dict_text = _render_en_hotwords_dict(en_rows, en_version)
+    en_dict_bytes = en_dict_text.encode("utf-8")
+    en_gz_bytes = _deterministic_gzip(en_dict_bytes)
 
     manifest: dict[str, Any] = {
         "schema_version": 1,
@@ -752,6 +1022,11 @@ def main() -> int:
         "dict_sha256": _sha256_bytes(dict_bytes),
         "gz_sha256": _sha256_bytes(gz_bytes),
         "gz_size_bytes": len(gz_bytes),
+        "en_file": "songyan_en_hotwords.dict.yaml.gz",
+        "en_entry_count": len(en_rows),
+        "en_dict_sha256": _sha256_bytes(en_dict_bytes),
+        "en_gz_sha256": _sha256_bytes(en_gz_bytes),
+        "en_gz_size_bytes": len(en_gz_bytes),
         "min_scheme_version": "1.0.0",
     }
 
@@ -782,18 +1057,21 @@ def main() -> int:
             manifest["ed25519_sig"] = _sign_ed25519(canonical, ed_priv_b64)
 
     print(
-        f"[6/6] Built songyan_hotwords: entries={len(rows)}, raw={len(dict_bytes):,} B, "
-        f"gz={len(gz_bytes):,} B, sig_algs={manifest.get('sig_algs', [])}"
+        f"[6/6] Built songyan_hotwords: zh_entries={len(rows)} (raw={len(dict_bytes):,} B, gz={len(gz_bytes):,} B) | "
+        f"en_entries={len(en_rows)} (raw={len(en_dict_bytes):,} B, gz={len(en_gz_bytes):,} B) | "
+        f"sig_algs={manifest.get('sig_algs', [])}"
     )
 
     # Always write release preview artifacts to --release-dir
     args.release_dir.mkdir(parents=True, exist_ok=True)
     (args.release_dir / "songyan_hotwords.dict.yaml").write_bytes(dict_bytes)
     (args.release_dir / "songyan_hotwords.dict.yaml.gz").write_bytes(gz_bytes)
+    (args.release_dir / "songyan_en_hotwords.dict.yaml").write_bytes(en_dict_bytes)
+    (args.release_dir / "songyan_en_hotwords.dict.yaml.gz").write_bytes(en_gz_bytes)
     (args.release_dir / "hotwords-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    if audit_decisions:
+    if audit_decisions or en_audit_decisions:
         report_payload = {
             "updated_at": now_ts,
             "approved": [
@@ -824,6 +1102,34 @@ def main() -> int:
                 for d in audit_decisions
                 if not d.keep
             ],
+            "en_approved": [
+                {
+                    "code": d.word,
+                    "display": d.pinyin,
+                    "tier": d.tier,
+                    "zone": d.zone,
+                    "p_useful": d.p_useful,
+                    "p_valid": d.p_valid,
+                    "p_ad": d.p_ad,
+                    "p_risk": d.p_risk,
+                    "reason": d.reason,
+                }
+                for d in en_audit_decisions
+                if d.keep
+            ],
+            "en_rejected": [
+                {
+                    "code": d.word,
+                    "zone": d.zone,
+                    "p_useful": d.p_useful,
+                    "p_valid": d.p_valid,
+                    "p_ad": d.p_ad,
+                    "p_risk": d.p_risk,
+                    "reason": d.reason,
+                }
+                for d in en_audit_decisions
+                if not d.keep
+            ],
         }
         (args.release_dir / "audit_report.json").write_text(
             json.dumps(report_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -833,13 +1139,26 @@ def main() -> int:
         pruned_app, pruned_rej = cache.prune(
             now_utc.date(), set(pool.keys()), master.has_word, approved_dormant_ttl_days=90
         )
-        if pruned_app or pruned_rej:
-            print(f"      Cache pruned: dormant_approved={pruned_app}, expired_rejected={pruned_rej}")
+        en_pruned_app, en_pruned_rej = en_cache.prune(
+            now_utc.date(), set(en_pool.keys()), _en_in_master, approved_dormant_ttl_days=90
+        )
+        if pruned_app or pruned_rej or en_pruned_app or en_pruned_rej:
+            print(
+                f"      Cache pruned: zh(dormant={pruned_app}, rej={pruned_rej}) | "
+                f"en(dormant={en_pruned_app}, rej={en_pruned_rej})"
+            )
         args.dict_out.parent.mkdir(parents=True, exist_ok=True)
         args.dict_out.write_bytes(dict_bytes)
         _save_pool(args.pool_path, pool, now_ts)
         cache.save()
-        print(f"      Updated {args.dict_out}, {args.pool_path}, and {args.cache_path}")
+        args.en_dict_out.parent.mkdir(parents=True, exist_ok=True)
+        args.en_dict_out.write_bytes(en_dict_bytes)
+        _save_pool(args.en_pool_path, en_pool, now_ts)
+        en_cache.save()
+        print(
+            f"      Updated {args.dict_out}, {args.en_dict_out}, "
+            f"{args.pool_path}, {args.cache_path}, {args.en_pool_path}, and {args.en_cache_path}"
+        )
     else:
         print(f"      Dry-run complete. Inspect preview artifacts in {args.release_dir}")
 

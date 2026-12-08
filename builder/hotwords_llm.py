@@ -40,6 +40,7 @@ from hotwords_pinyin import MasterLexiconIndex, PinyinPlan
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 _PURE_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{2,8}$")
+_PURE_EN_RE = re.compile(r"^[A-Za-z]{3,20}$")
 
 
 # 3-zone probability thresholds (transparent, deterministic, tunable in one place)
@@ -346,7 +347,8 @@ EXTRACT_SYSTEM_PROMPT = """你是中文拼音输入法热词库（「松烟拼�
 - 新能源汽车 / 智驾 / 硬件新词与车企子品牌（例：问界、尊界、方程豹、萝卜快跑、兆瓦闪充、固态电池、低空经济）
 - 近期热门新游戏 / 新番动漫 / 热播新剧新综及高频简称（例：黑神话悟空、影之刃零、绝区零、燕云十六声、丝之歌、葬送的芙莉莲、两京十五日、五哈）
 - 无害且高流传度的当下网络流行语、社会经济热词与国民级品牌（例：松弛感、情绪价值、草台班子、哈基米、胖东来、霸王茶姬、银发经济、新质生产力）
-- 遇到英文或日文标题（如 GitHub、Hacker News、OpenAI/DeepMind/HuggingFace、The Verge、IGN、4Gamer、英/日文维基）时，仅当该概念/作品在中文互联网已有**广泛公认的通行简体中文名或固定中文术语**时才提取其中文词条；**严禁生造直译或机器翻译**，无公认中文名的纯外文项目直接跳过
+- 遇到英文或日文标题（如 GitHub、Hacker News、OpenAI/DeepMind/HuggingFace、The Verge、IGN、4Gamer、英/日文维基）时，仅当该概念/作品在中文互联网已有**广泛公认的通行简体中文名或固定中文术语**时才提取其中文词条；**严禁生造直译或机器翻译**
+- 同时在 `en_terms` 中抽取值得收入「中英混输英文热词表」的当代纯英文专名/新词（3–20 个纯英文字母，不得含数字/空格/连字符，保留标准大小写，例：ComfyUI、vLLM、Ollama、Qwen、MiniMax、Labubu、Windsurf、Ghostty、Silksong、Manim、Typst、Kling、Sora、Midjourney、Cursor、Raycast）；严禁抽取普通英文单词（如 model、agent、server、phone）、极冷门 GitHub 仓库名、公司股票代码或广告词
 
 严禁抽取：
 - 新闻标题缩略语、动宾事件残片或普通自由搭配（反例：手机涨价、北京新厂、芯片功耗、腰背拉伸、引发热议、持续走低、强烈谴责）
@@ -357,7 +359,7 @@ EXTRACT_SYSTEM_PROMPT = """你是中文拼音输入法热词库（「松烟拼�
 - 小众播客节目名、网文套路书名、10 年以上老片老书、常规百科老词、刑事案件/暴力/自杀、政治敏感、普通人隐私、低俗擦边、广告营销词、极其通用的老词（反例：人工智能、新能源、手机、电影）
 
 输出严格 JSON：
-{"terms": [{"word": "词条", "category": "tech|ent|game|slang|brand|society"}]}"""
+{"terms": [{"word": "中文词条", "category": "tech|ent|game|slang|brand|society"}], "en_terms": [{"word": "CanonicalWord", "category": "tech|game|ip|app|brand"}]}"""
 
 _PROB_SCORING_SPEC = """你是极其挑剔的中文拼音输入法热词库审校官。词库面向追求纯净无噪的强迫症用户，必须「宁缺毋滥」，只放行真正值得整词输入的当代高频热词/专名/热梗。
 
@@ -528,14 +530,15 @@ class JudgmentCache:
         self.path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def extract_terms_from_titles(
+def extract_terms_and_en_from_titles(
     client: OpenAICompatClient,
     titles: list[tuple[str, str]],
     batch_size: int = 50,
     max_workers: int = 5,
-) -> dict[str, set[str]]:
-    """Round 0: Concurrently extract clean 2..8 CJK terms from (title, source) pairs."""
+) -> tuple[dict[str, set[str]], dict[str, tuple[str, set[str]]]]:
+    """Round 0: Concurrently extract clean 2..8 CJK terms and 3..20 ASCII English hotwords."""
     extracted: dict[str, set[str]] = {}
+    extracted_en: dict[str, tuple[str, set[str]]] = {}  # lower_code -> (CanonicalDisplay, sources)
     title_sources: dict[str, set[str]] = {}
     for title, src in titles:
         t = title.strip()
@@ -545,29 +548,40 @@ def extract_terms_from_titles(
     unique_titles = list(title_sources.keys())
     chunks = [unique_titles[i : i + batch_size] for i in range(0, len(unique_titles), batch_size)]
 
-    def _extract_safe(ch: list[str]) -> list[dict[str, Any]]:
+    def _extract_safe(ch: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         try:
             resp = client.chat_json(EXTRACT_SYSTEM_PROMPT, {"titles": ch})
-            return [it for it in (resp.get("terms") or []) if isinstance(it, dict)]
+            zh_items = [it for it in (resp.get("terms") or []) if isinstance(it, dict)]
+            en_items = [it for it in (resp.get("en_terms") or []) if isinstance(it, dict)]
+            return zh_items, en_items
         except TruncatedResponseError:
             if len(ch) <= 1:
-                return []
+                return [], []
             mid = len(ch) // 2
-            return _extract_safe(ch[:mid]) + _extract_safe(ch[mid:])
+            l_zh, l_en = _extract_safe(ch[:mid])
+            r_zh, r_en = _extract_safe(ch[mid:])
+            return l_zh + r_zh, l_en + r_en
         except ContentRefusalError:
             if len(ch) <= 1:
                 print(f"        [quarantine] dropped refused title: {ch[0][:30]!r}", flush=True)
-                return []
+                return [], []
             mid = len(ch) // 2
-            return _extract_safe(ch[:mid]) + _extract_safe(ch[mid:])
+            l_zh, l_en = _extract_safe(ch[:mid])
+            r_zh, r_en = _extract_safe(ch[mid:])
+            return l_zh + r_zh, l_en + r_en
 
-    def _run_chunk(idx_chunk: tuple[int, list[str]]) -> tuple[int, list[str], list[dict[str, Any]]]:
+    def _run_chunk(
+        idx_chunk: tuple[int, list[str]],
+    ) -> tuple[int, list[str], list[dict[str, Any]], list[dict[str, Any]]]:
         idx, ch = idx_chunk
-        return idx, ch, _extract_safe(ch)
+        zh_items, en_items = _extract_safe(ch)
+        return idx, ch, zh_items, en_items
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        for idx, chunk, items in pool.map(_run_chunk, enumerate(chunks, 1)):
+        for idx, chunk, items, en_items in pool.map(_run_chunk, enumerate(chunks, 1)):
             cnt = 0
+            en_cnt = 0
+            chunk_srcs = {src for t in chunk for src in title_sources.get(t, ())}
             for item in items:
                 word = str(item.get("word") or "").strip()
                 if not _PURE_CJK_RE.fullmatch(word):
@@ -576,11 +590,41 @@ def extract_terms_from_titles(
                     src for t in chunk if word in t for src in title_sources.get(t, ())
                 }
                 if not matched_sources:
-                    matched_sources = {"title_extract"}
+                    matched_sources = set(list(chunk_srcs)[:2]) or {"title_extract"}
                 extracted.setdefault(word, set()).update(matched_sources)
                 cnt += 1
-            print(f"        extract batch {idx}/{len(chunks)}: +{cnt} raw terms", flush=True)
-    return extracted
+            for item in en_items:
+                word = str(item.get("word") or "").strip()
+                if not _PURE_EN_RE.fullmatch(word):
+                    continue
+                code = word.lower()
+                matched_sources = {
+                    src for t in chunk if code in t.lower() for src in title_sources.get(t, ())
+                }
+                if not matched_sources:
+                    matched_sources = set(list(chunk_srcs)[:2]) or {"title_extract"}
+                prev = extracted_en.get(code)
+                if prev is None:
+                    extracted_en[code] = (word, set(matched_sources))
+                else:
+                    # Prefer mixed/uppercase canonical form over all-lowercase if seen
+                    best_disp = word if (prev[0].islower() and not word.islower()) else prev[0]
+                    prev[1].update(matched_sources)
+                    extracted_en[code] = (best_disp, prev[1])
+                en_cnt += 1
+            print(f"        extract batch {idx}/{len(chunks)}: +{cnt} zh, +{en_cnt} en raw terms", flush=True)
+    return extracted, extracted_en
+
+
+def extract_terms_from_titles(
+    client: OpenAICompatClient,
+    titles: list[tuple[str, str]],
+    batch_size: int = 50,
+    max_workers: int = 5,
+) -> dict[str, set[str]]:
+    """Round 0 wrapper returning CJK terms only."""
+    zh, _ = extract_terms_and_en_from_titles(client, titles, batch_size=batch_size, max_workers=max_workers)
+    return zh
 
 
 def _format_audit_item(c: CandidateMeta) -> dict[str, Any]:
@@ -1118,3 +1162,293 @@ def audit_candidates_multi_round(
             print(f"        round3 gray resolved: approved={gray_ok}/{len(gray_zone)}", flush=True)
 
     return [final[c.word] for c in candidates]
+
+
+@dataclass
+class EnCandidateMeta:
+    code: str  # lowercase pure ASCII letters (3..20)
+    display: str  # initial observed casing (e.g. ComfyUI)
+    sources: list[str]
+    category: str
+
+
+EN_AUDIT_SYSTEM_PROMPT = """你是中文拼音输入法（「松烟拼音」）中英混输英文热词库审校官。词库面向追求纯净无噪的中文用户，只放行中文圈真正高频直接打英文的当代新词/专名（模型名、开源工具、硬件/科技品牌、热门游戏/IP、跨界热词）。
+
+对每个候选英文词输出 4 个校准概率（0.00 到 1.00，保留两位小数）、标准大小写 `canonical`（必须与输入 `code` 忽略大小写完全一致，如 `comfyui` -> `ComfyUI`、`vllm` -> `vLLM`、`labubu` -> `Labubu`、`qwen` -> `Qwen`）和固定短标签 `tag`：
+1. `p_useful`（中文用户中英混输打该词的价值）：
+   - 0.85~1.00：中文科技/AI/极客/游戏/潮流圈高频新词与知名产品（如 Qwen、MiniMax、ComfyUI、vLLM、Ollama、Windsurf、Ghostty、Labubu、Sora、Kling、Silksong、Midjourney、Cursor、Manus、Raycast、Typst）
+   - 0.65~0.84：有明确中文开发者或玩家受众的知名开源工具、新模型、热门独立游戏/动漫/品牌英文名
+   - 0.00~0.35（拒收）：极冷门 GitHub 个人小仓库名、随机缩写、股票代码、纯海外地方梗、普通英文常用词（普通词已有 7.6 万主英词库）
+2. `p_valid`（词形规范度）：
+   - 0.85~1.00：拼写准确、无错字、大小写规范的独立英文专名（3..20 纯英文字母）
+   - 0.00~0.35（拒收）：拼写错误、截断残片、人名隐私、含垃圾字符
+3. `p_ad`（广告/买量推广概率）：
+   - 0.55~1.00：明显博彩、网贷、营销推广、买量小游戏名
+4. `p_risk`（安全合规风险概率）：
+   - 0.45~1.00：涉政敏感、色情低俗、暴力犯罪、普通人隐私
+5. `tag`：
+   - 收录类：`tech`、`game`、`ip`、`app`、`brand`、`slang`
+   - 拒收类：`niche`、`fragment`、`typo`、`ad_spam`、`safety_pol`、`safety_nsfw`、`safety_violence`、`safety_privacy`
+
+输出严格 JSON：
+{"results": [{"code": "comfyui", "canonical": "ComfyUI", "p_useful": 0.90, "p_valid": 0.96, "p_ad": 0.01, "p_risk": 0.00, "tag": "tech"}]}"""
+
+
+def _parse_en_score_batch(
+    resp: dict[str, Any],
+    batch: list[EnCandidateMeta],
+) -> dict[str, RoundScore]:
+    by_code = {c.code: c for c in batch}
+    out: dict[str, RoundScore] = {}
+    for row in resp.get("results") or []:
+        if not isinstance(row, dict):
+            continue
+        raw_code = str(row.get("code") or row.get("word") or "").strip().lower()
+        cand = by_code.get(raw_code)
+        if cand is None:
+            continue
+        canonical = str(row.get("canonical") or cand.display).strip()
+        ok = bool(_PURE_EN_RE.fullmatch(canonical)) and canonical.lower() == cand.code
+        out[cand.code] = RoundScore(
+            word=cand.code,
+            p_useful=_clamp_prob(row.get("p_useful"), 0.0),
+            p_valid=_clamp_prob(row.get("p_valid"), 0.0),
+            p_ad=_clamp_prob(row.get("p_ad"), 0.0),
+            p_risk=_clamp_prob(row.get("p_risk"), 0.0),
+            pinyin=canonical if ok else "",
+            note=_normalize_tag(row.get("tag") or row.get("note") or row.get("reason")),
+            pinyin_valid=ok,
+            pinyin_error="" if ok else "canonical_mismatch",
+        )
+    for c in batch:
+        if c.code not in out:
+            out[c.code] = RoundScore(
+                word=c.code,
+                p_useful=0.0,
+                p_valid=0.0,
+                p_ad=0.0,
+                p_risk=0.0,
+                pinyin="",
+                note="omitted_by_model",
+                pinyin_valid=False,
+                pinyin_error="omitted",
+            )
+    return out
+
+
+def audit_en_candidates_multi_round(
+    candidates: list[EnCandidateMeta],
+    primary: OpenAICompatClient,
+    reviewer: OpenAICompatClient | None = None,
+    arbiter: OpenAICompatClient | None = None,
+    batch_size: int = 35,
+    max_workers: int = 5,
+    thresholds: Thresholds = DEFAULT_THRESHOLDS,
+) -> list[AuditDecision]:
+    """3-model probability-gated audit for English mixed-input hotwords (stores canonical casing in decision.pinyin)."""
+    if not candidates:
+        return []
+
+    def _run_en_batches(
+        label: str,
+        items: list[EnCandidateMeta],
+        cli: OpenAICompatClient,
+        extra_builder: Any = None,
+    ) -> dict[str, RoundScore]:
+        eff = cli.cfg.reasoning_effort.lower()
+        effective_batch = batch_size if eff == "none" else min(batch_size, 10 if extra_builder else 15)
+        batches = [items[i : i + effective_batch] for i in range(0, len(items), effective_batch)]
+        out: dict[str, RoundScore] = {}
+
+        def _score_safe(b: list[EnCandidateMeta]) -> dict[str, RoundScore]:
+            payload_items = [
+                extra_builder(c)
+                if extra_builder
+                else {"code": c.code, "display": c.display, "sources": c.sources[:4], "category": c.category}
+                for c in b
+            ]
+            try:
+                resp = cli.chat_json(EN_AUDIT_SYSTEM_PROMPT, {"candidates": payload_items})
+                return _parse_en_score_batch(resp, b)
+            except TruncatedResponseError:
+                if len(b) <= 1:
+                    raise
+                mid = len(b) // 2
+                left = _score_safe(b[:mid])
+                left.update(_score_safe(b[mid:]))
+                return left
+            except ContentRefusalError:
+                if len(b) <= 1:
+                    w = b[0].code
+                    print(f"        [quarantine:en] provider safety refusal on {w!r} -> p_risk=1.0", flush=True)
+                    return {
+                        w: RoundScore(
+                            word=w,
+                            p_useful=0.0,
+                            p_valid=0.0,
+                            p_ad=0.0,
+                            p_risk=1.0,
+                            pinyin="",
+                            note="provider_safety_refusal",
+                            pinyin_valid=False,
+                            provider_refused=True,
+                        )
+                    }
+                mid = len(b) // 2
+                left = _score_safe(b[:mid])
+                left.update(_score_safe(b[mid:]))
+                return left
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            for idx, parsed in pool.map(lambda p: (p[0], _score_safe(p[1])), enumerate(batches, 1)):
+                hi_n = sum(
+                    1
+                    for s in parsed.values()
+                    if s.p_useful >= thresholds.r1_min_useful
+                    and s.p_valid >= thresholds.r1_min_valid
+                    and s.p_risk < thresholds.hard_risk_veto
+                    and s.p_ad < thresholds.hard_ad_veto
+                )
+                print(f"        en_{label} batch {idx}/{len(batches)}: pass_gate {hi_n}/{len(parsed)}", flush=True)
+                out.update(parsed)
+        return out
+
+    r1_map = _run_en_batches("round1", candidates, primary)
+    if reviewer is None:
+        out_single: list[AuditDecision] = []
+        for c in candidates:
+            s1 = r1_map[c.code]
+            keep = (
+                s1.pinyin_valid
+                and not s1.provider_refused
+                and s1.note not in REJECT_REASON_TAGS
+                and s1.p_useful >= thresholds.single_min_useful
+                and s1.p_valid >= thresholds.single_min_valid
+                and s1.p_ad < thresholds.single_max_ad
+                and s1.p_risk < thresholds.single_max_risk
+            )
+            out_single.append(
+                AuditDecision(
+                    word=c.code,
+                    keep=keep,
+                    pinyin=s1.pinyin if keep else "",
+                    tier=_tier_from_useful(s1.p_useful) if keep else "niche",
+                    reason=s1.note,
+                    p_useful=s1.p_useful,
+                    p_valid=s1.p_valid,
+                    p_ad=s1.p_ad,
+                    p_risk=s1.p_risk,
+                    zone="single",
+                    safety_flag=s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto,
+                )
+            )
+        return out_single
+
+    final: dict[str, AuditDecision] = {}
+    r2_cands: list[EnCandidateMeta] = []
+    for c in candidates:
+        s1 = r1_map[c.code]
+        if s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto:
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_safety_veto:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "veto", True)
+        elif s1.p_ad >= thresholds.hard_ad_veto:
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_ad_veto:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "veto")
+        elif s1.p_useful < thresholds.r1_min_useful or s1.p_valid < thresholds.r1_min_valid:
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_red:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "red")
+        else:
+            r2_cands.append(c)
+
+    r2_map = _run_en_batches("round2", r2_cands, reviewer) if r2_cands else {}
+    gray_zone: list[EnCandidateMeta] = []
+    for c in r2_cands:
+        s1, s2 = r1_map[c.code], r2_map[c.code]
+        u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
+        v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
+        u_min, v_min = min(s1.p_useful, s2.p_useful), min(s1.p_valid, s2.p_valid)
+        ad_max, risk_max = max(s1.p_ad, s2.p_ad), max(s1.p_risk, s2.p_risk)
+        spread = max(abs(s1.p_useful - s2.p_useful), abs(s1.p_valid - s2.p_valid))
+
+        if s2.provider_refused or risk_max >= thresholds.hard_risk_veto:
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r2_safety_veto:{s2.note}", u_mean, v_mean, ad_max, risk_max, "veto", True)
+            continue
+        if ad_max >= thresholds.hard_ad_veto:
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r2_ad_veto:{s2.note}", u_mean, v_mean, ad_max, risk_max, "veto")
+            continue
+        if (
+            u_mean < thresholds.red_useful_mean
+            or v_mean < thresholds.red_valid_mean
+            or s2.p_useful < thresholds.red_r2_min_useful
+            or s2.p_valid < thresholds.red_r2_min_valid
+        ):
+            final[c.code] = AuditDecision(c.code, False, "", "niche", f"red:{s2.note or s1.note}", u_mean, v_mean, ad_max, risk_max, "red")
+            continue
+
+        no_reject_tag = (s1.note not in REJECT_REASON_TAGS) and (s2.note not in REJECT_REASON_TAGS)
+        if (
+            s2.pinyin_valid
+            and no_reject_tag
+            and u_mean >= thresholds.green_useful_mean
+            and v_mean >= thresholds.green_valid_mean
+            and u_min >= thresholds.green_useful_min
+            and v_min >= thresholds.green_valid_min
+            and ad_max < thresholds.green_max_ad
+            and risk_max < thresholds.green_max_risk
+            and spread < thresholds.max_spread_before_arbiter
+        ):
+            final[c.code] = AuditDecision(c.code, True, s2.pinyin, _tier_from_useful(u_mean), s2.note or s1.note, u_mean, v_mean, ad_max, risk_max, "green")
+            continue
+        gray_zone.append(c)
+
+    if gray_zone:
+        if arbiter is None:
+            for c in gray_zone:
+                s1, s2 = r1_map[c.code], r2_map[c.code]
+                u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
+                v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
+                final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_fail_closed:{s2.note or s1.note}", u_mean, v_mean, max(s1.p_ad, s2.p_ad), max(s1.p_risk, s2.p_risk), "gray_rejected")
+        else:
+            def _en_gray_item(c: EnCandidateMeta) -> dict[str, Any]:
+                s1, s2 = r1_map[c.code], r2_map[c.code]
+                return {
+                    "code": c.code,
+                    "display": c.display,
+                    "sources": c.sources[:4],
+                    "category": c.category,
+                    "round1": {"p_useful": s1.p_useful, "p_valid": s1.p_valid, "p_ad": s1.p_ad, "p_risk": s1.p_risk, "canonical": s1.pinyin, "tag": s1.note},
+                    "round2": {"p_useful": s2.p_useful, "p_valid": s2.p_valid, "p_ad": s2.p_ad, "p_risk": s2.p_risk, "canonical": s2.pinyin, "tag": s2.note},
+                }
+
+            r3_map = _run_en_batches("round3_gray", gray_zone, arbiter, extra_builder=_en_gray_item)
+            for c in gray_zone:
+                s1, s2, s3 = r1_map[c.code], r2_map[c.code], r3_map[c.code]
+                med_u = round(statistics.median([s1.p_useful, s2.p_useful, s3.p_useful]), 3)
+                med_v = round(statistics.median([s1.p_valid, s2.p_valid, s3.p_valid]), 3)
+                med_ad = round(statistics.median([s1.p_ad, s2.p_ad, s3.p_ad]), 3)
+                max_risk = max(s1.p_risk, s2.p_risk, s3.p_risk)
+                max_ad = max(s1.p_ad, s2.p_ad, s3.p_ad)
+                if s3.provider_refused or max_risk >= thresholds.arb_max_risk:
+                    final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_safety_veto:{s3.note}", med_u, med_v, med_ad, max_risk, "veto", True)
+                    continue
+                if max_ad >= thresholds.hard_ad_veto:
+                    final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_ad_veto:{s3.note}", med_u, med_v, max_ad, max_risk, "veto")
+                    continue
+                canonical = s3.pinyin if s3.pinyin_valid else (s2.pinyin if s2.pinyin_valid else s1.pinyin)
+                reject_tag_votes = sum(1 for sc in (s1, s2, s3) if sc.note in REJECT_REASON_TAGS)
+                tag_ok = reject_tag_votes < 2 and (s3.note not in REJECT_REASON_TAGS)
+                score_ok = (med_u >= thresholds.arb_median_useful and med_v >= thresholds.arb_median_valid) or (
+                    med_u >= thresholds.arb_high_valid_useful and med_v >= thresholds.arb_high_valid_min and s3.note in APPROVE_REASON_TAGS
+                )
+                keep = bool(canonical) and tag_ok and score_ok and med_ad < thresholds.arb_median_max_ad and max_risk < thresholds.arb_max_risk
+                final[c.code] = AuditDecision(
+                    word=c.code,
+                    keep=keep,
+                    pinyin=canonical if keep else "",
+                    tier=_tier_from_useful(med_u) if keep else "niche",
+                    reason=f"gray_ok:{s3.note}" if keep else f"gray_rej:{s3.note}",
+                    p_useful=med_u,
+                    p_valid=med_v,
+                    p_ad=med_ad,
+                    p_risk=max_risk,
+                    zone="gray_approved" if keep else "gray_rejected",
+                )
+
+    return [final[c.code] for c in candidates]

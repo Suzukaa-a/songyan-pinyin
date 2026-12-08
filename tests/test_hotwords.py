@@ -398,12 +398,17 @@ class HotwordsRealLibrimeTests(unittest.TestCase):
                 ]
             }
             compiler.write_rime_files(lex, pkg, version="2026-12-08", base_lex=lex)
-            # Populate hotwords table (simulating synced hotwords file)
+            # Populate hotwords tables (simulating synced zh + en hotwords files)
             hw_text = bh._render_hotwords_dict(
                 [("七日世界", "qi ri shi jie", 4000), ("灵感菇", "ling gan gu", 4000)],
                 "2026-12-08",
             )
             (pkg / "dicts" / "songyan_hotwords.dict.yaml").write_text(hw_text, encoding="utf-8")
+            en_hw_text = bh._render_en_hotwords_dict(
+                [("ComfyUI", "comfyui", 3500)],
+                "2026-12-08",
+            )
+            (pkg / "dicts" / "songyan_en_hotwords.dict.yaml").write_text(en_hw_text, encoding="utf-8")
 
             ws = Path(td) / "ws"
             all_custom = (
@@ -447,6 +452,12 @@ class HotwordsRealLibrimeTests(unittest.TestCase):
                 flypy_cands, _, _ = r.candidates_for_keys(sid, "qiriuijp")
                 r.destroy_session(sid)
                 self.assertIn("七日世界", flypy_cands[:3])
+
+                # English mixed-input hotword surfaces through songyan_en -> dicts/songyan_en_hotwords
+                sid = r.create_session("songyan_pinyin")
+                en_cands, _, _ = r.candidates_for_keys(sid, "comfyui")
+                r.destroy_session(sid)
+                self.assertIn("ComfyUI", en_cands[:3])
             finally:
                 if hasattr(r, "finalize"):
                     r.finalize()
@@ -513,6 +524,121 @@ class HotwordsLifecycleAndAgingTests(unittest.TestCase):
         tech_w = bh.calibrate_hotword_weight(0.85, "core", 2, 2, 0, tag="tech")
         app_w = bh.calibrate_hotword_weight(0.85, "core", 2, 2, 0, tag="app")
         self.assertLess(app_w, int(tech_w * 0.80))
+
+
+class HotwordsEnglishAndDualManifestTests(unittest.TestCase):
+    def test_en_master_dedup_and_idempotent_dict_version(self) -> None:
+        codes = bh.load_en_master_codes()
+        self.assertGreater(len(codes), 50000)
+        self.assertIn("claude", codes)
+        self.assertIn("deepseek", codes)
+        self.assertIn("openai", codes)
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "songyan_en_hotwords.dict.yaml"
+            rows = [("ComfyUI", "comfyui", 3500)]
+            p.write_text(bh._render_en_hotwords_dict(rows, "2026-12-08"), encoding="utf-8")
+            # Identical body preserves previous version for CI idempotency
+            self.assertEqual(
+                bh._existing_dict_version_if_body_same(p, ["ComfyUI\tcomfyui\t3500"]),
+                "2026-12-08",
+            )
+            # Changed body invalidates cached version so date updates
+            self.assertIsNone(
+                bh._existing_dict_version_if_body_same(p, ["ComfyUI\tcomfyui\t3400"])
+            )
+
+    def test_en_three_round_audit_green_red_gray_and_casing(self) -> None:
+        class FakeEnClient:
+            def __init__(self, responses: dict[str, dict]) -> None:
+                self.cfg = llm.LLMConfig(name="fake", base_url="https://example.invalid", api_key="k", model="m")
+                self.responses = responses
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                out = []
+                for c in payload["candidates"]:
+                    code = c["code"]
+                    if code in self.responses:
+                        out.append({"code": code, **self.responses[code]})
+                return {"results": out}
+
+        cands = [
+            llm.EnCandidateMeta(code="comfyui", display="ComfyUI", sources=["github_trending", "hn_top"], category="realtime_en"),
+            llm.EnCandidateMeta(code="foobar", display="foobar", sources=["hn_top"], category="realtime_en"),
+            llm.EnCandidateMeta(code="vllm", display="vLLM", sources=["github_trending"], category="realtime_en"),
+            llm.EnCandidateMeta(code="badcase", display="badcase", sources=["github_trending"], category="realtime_en"),
+        ]
+        primary = FakeEnClient({
+            "comfyui": {"p_useful": 0.90, "p_valid": 0.96, "p_ad": 0.02, "p_risk": 0.0, "canonical": "ComfyUI", "tag": "tech"},
+            "foobar": {"p_useful": 0.15, "p_valid": 0.30, "p_ad": 0.05, "p_risk": 0.0, "canonical": "foobar", "tag": "fragment"},
+            "vllm": {"p_useful": 0.85, "p_valid": 0.92, "p_ad": 0.02, "p_risk": 0.0, "canonical": "vLLM", "tag": "tech"},
+            "badcase": {"p_useful": 0.85, "p_valid": 0.95, "p_ad": 0.02, "p_risk": 0.0, "canonical": "Mismatch", "tag": "tech"},
+        })
+        reviewer = FakeEnClient({
+            "comfyui": {"p_useful": 0.88, "p_valid": 0.95, "p_ad": 0.02, "p_risk": 0.0, "canonical": "ComfyUI", "tag": "tech"},
+            "vllm": {"p_useful": 0.55, "p_valid": 0.88, "p_ad": 0.02, "p_risk": 0.0, "canonical": "vLLM", "tag": "tech"},
+            "badcase": {"p_useful": 0.85, "p_valid": 0.95, "p_ad": 0.02, "p_risk": 0.0, "canonical": "Mismatch", "tag": "tech"},
+        })
+        arbiter = FakeEnClient({
+            "vllm": {"p_useful": 0.80, "p_valid": 0.94, "p_ad": 0.01, "p_risk": 0.0, "canonical": "vLLM", "tag": "tech"},
+            "badcase": {"p_useful": 0.85, "p_valid": 0.95, "p_ad": 0.02, "p_risk": 0.0, "canonical": "Mismatch", "tag": "tech"},
+        })
+
+        decisions = {d.word: d for d in llm.audit_en_candidates_multi_round(cands, primary, reviewer, arbiter)}
+        self.assertTrue(decisions["comfyui"].keep)
+        self.assertEqual(decisions["comfyui"].pinyin, "ComfyUI")
+        self.assertEqual(decisions["comfyui"].zone, "green")
+        self.assertFalse(decisions["foobar"].keep)
+        self.assertEqual(decisions["foobar"].zone, "red")
+        self.assertTrue(decisions["vllm"].keep)
+        self.assertEqual(decisions["vllm"].pinyin, "vLLM")
+        self.assertEqual(decisions["vllm"].zone, "gray_approved")
+        # Canonical mismatch (Mismatch != badcase) must fail closed
+        self.assertFalse(decisions["badcase"].keep)
+
+    def test_dual_payload_hybrid_manifest_sign_verify_and_en_tamper(self) -> None:
+        pqc_seed, pqc_pub = bh._generate_mldsa65_keypair()
+        ed_priv, ed_pub = bh._generate_ed25519_keypair()
+        zh_bytes = bh._render_hotwords_dict([("七日世界", "qi ri shi jie", 4000)], "2026-12-08").encode("utf-8")
+        en_bytes = bh._render_en_hotwords_dict([("ComfyUI", "comfyui", 3500)], "2026-12-08").encode("utf-8")
+        zh_gz = bh._deterministic_gzip(zh_bytes)
+        en_gz = bh._deterministic_gzip(en_bytes)
+
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "songyan_hotwords.dict.yaml.gz").write_bytes(zh_gz)
+            (d / "songyan_en_hotwords.dict.yaml.gz").write_bytes(en_gz)
+            manifest = {
+                "schema_version": 1,
+                "id": "songyan_hotwords",
+                "file": "songyan_hotwords.dict.yaml.gz",
+                "updated_at": "2026-12-08T12:00:00Z",
+                "entry_count": 1,
+                "dict_sha256": bh._sha256_bytes(zh_bytes),
+                "gz_sha256": bh._sha256_bytes(zh_gz),
+                "gz_size_bytes": len(zh_gz),
+                "en_file": "songyan_en_hotwords.dict.yaml.gz",
+                "en_entry_count": 1,
+                "en_dict_sha256": bh._sha256_bytes(en_bytes),
+                "en_gz_sha256": bh._sha256_bytes(en_gz),
+                "en_gz_size_bytes": len(en_gz),
+                "min_scheme_version": "1.0.0",
+                "sig_algs": ["ML-DSA-65", "Ed25519"],
+            }
+            canonical = bh._canonical_manifest_payload(manifest)
+            manifest["mldsa65_sig"] = bh._sign_mldsa65(canonical, pqc_seed)
+            manifest["ed25519_sig"] = bh._sign_ed25519(canonical, ed_priv)
+            (d / "hotwords-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+            verified = bh.verify_signed_release(d, mldsa65_public_key_b64=pqc_pub, ed25519_public_key_b64=ed_pub)
+            self.assertEqual(verified["en_entry_count"], 1)
+
+            # Tampering en_gz must fail verification
+            tampered_en = bytearray(en_gz)
+            tampered_en[-1] ^= 0xFF
+            (d / "songyan_en_hotwords.dict.yaml.gz").write_bytes(bytes(tampered_en))
+            with self.assertRaises(ValueError):
+                bh.verify_signed_release(d, mldsa65_public_key_b64=pqc_pub, ed25519_public_key_b64=ed_pub)
 
 
 if __name__ == "__main__":

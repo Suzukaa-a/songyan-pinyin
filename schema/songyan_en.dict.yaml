@@ -9,4 +9,5 @@ sort: by_weight
 use_preset_vocabulary: false
 import_tables:
   - dicts/songyan_en
+  - dicts/songyan_en_hotwords
 ...
