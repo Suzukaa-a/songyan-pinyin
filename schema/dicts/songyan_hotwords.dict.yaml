@@ -1,12 +1,76 @@
 # Rime dictionary
 # encoding: utf-8
 # Songyan Pinyin community hotwords lexicon (GPL-3.0-only).
-# Populated by `builder/build_hotwords.py --use-llm` and refreshed via the
-# rolling `hotwords` release. Keeping a valid header-only file allows offline
-# builds and hotwords-disabled mode without patching schema YAML.
+# Generated from clean-room public trending sources, deduplicated against
+# songyan_base + songyan_extend, and audited for quality, safety, and readings.
 ---
 name: dicts/songyan_hotwords
 version: "2026-12-08"
 sort: by_weight
 use_preset_vocabulary: false
 ...
+
+得物	de wu	3869
+醒图	xing tu	3514
+喜人奇妙夜	xi ren qi miao ye	3329
+怪物猎人荒野	guai wu lie ren huang ye	3315
+暗区突围无限	an qu tu wei wu xian	3229
+我独自升级	wo du zi sheng ji	3201
+药屋少女的呢喃	yao wu shao nv de ni nan	3116
+吉伊卡哇	ji yi ka wa	3073
+阿凡达火与烬	a fan da huo yu jin	3016
+九重紫	jiu chong zi	2988
+一年一度喜剧大赛	yi nian yi du xi ju da sai	2973
+五哈	wu ha	2889
+五十公里桃花坞	wu shi gong li tao hua wu	2860
+淡人	dan ren	2803
+喜剧之王单口季	xi ju zhi wang dan kou ji	2803
+苦尽柑来遇见你	ku jin gan lai yu jian ni	2788
+黑白厨师	hei bai chu shi	2774
+七日世界	qi ri shi jie	2760
+端侧智能	duan ce zhi neng	2746
+守护解放西	shou hu jie fang xi	2746
+智界汽车	zhi jie qi che	2732
+今日水印相机	jin ri shui yin xiang ji	2717
+恶魔轮盘	e mo lun pan	2675
+长安二十四计	chang an er shi si ji	2662
+快乐老友记	kuai le lao you ji	2618
+土豆兄弟	tu dou xiong di	2589
+两京十五日	liang jing shi wu ri	2578
+壁纸引擎	bi zhi yin qing	2575
+胆大党	dan da dang	2547
+锦月如歌	jin yue ru ge	2547
+我推的孩子	wo tui de hai zi	2547
+九龙城寨之围城	jiu long cheng zhai zhi wei cheng	2547
+国家医保服务平台	guo jia yi bao fu wu ping tai	2547
+熊出没之神奇宝物	xiong chu mo zhi shen qi bao wu	2547
+岚图泰山	lan tu tai shan	2476
+女子推理社	nv zi tui li she	2404
+装腔启示录	zhuang qiang qi shi lu	2404
+青之箱	qing zhi xiang	2333
+书卷一梦	shu juan yi meng	2262
+蚂蚁阿福	ma yi a fu	2262
+后量子密码	hou liang zi mi ma	2262
+深岩银河	shen yan yin he	2191
+蜘蛛侠崭新之日	zhi zhu xia zhan xin zhi ri	2178
+喜剧大会	xi ju da hui	2120
+火炬之光无限	huo ju zhi guang wu xian	2120
+湮灭之潮	yan mie zhi chao	2049
+恐鬼症	kong gui zheng	1978
+雀魂麻将	que hun ma jiang	1978
+饥荒联机版	ji huang lian ji ban	1978
+红果漫剧	hong guo man ju	1907
+弈仙牌	yi xian pai	1836
+暗河传	an he zhuan	1836
+中国航展	zhong guo hang zhan	1836
+恶意不息	e yi bu xi	1836
+名侦探的假期	ming zhen tan de jia qi	1836
+彩虹六号围攻	cai hong liu hao wei gong	1836
+阿凡达水之道	a fan da shui zhi dao	1836
+使命召唤战争地带	shi ming zhao huan zhan zheng di dai	1836
+国家网络身份认证	guo jia wang luo shen fen ren zheng	1836
+讯飞医疗	xun fei yi liao	1693
+禁闭求生	jin bi qiu sheng	1480
+巴别塔圣歌	ba bie ta sheng ge	1480
+国家数据集团	guo jia shu ju ji tuan	1480
+痛车	tong che	182
