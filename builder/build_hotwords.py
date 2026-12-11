@@ -165,7 +165,7 @@ def prune_pool(
         except ValueError:
             age_days = 9999
         approved = cache.is_cached_approved(w)
-        if approved is None:
+        if approved is None or rec.get("admitted") is False:
             if age_days > SOAK_TTL_DAYS:
                 pool.pop(w, None)
                 stats["soak_expired"] += 1
@@ -384,6 +384,208 @@ def _count_existing_dict_entries(path: Path) -> int:
         if s and not s.startswith("#"):
             n += 1
     return n
+
+
+def _load_existing_dict_keys(path: Path, col: int = 0, lower: bool = False) -> set[str]:
+    if not path.is_file():
+        return set()
+    keys: set[str] = set()
+    in_body = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not in_body:
+            if line.strip() == "...":
+                in_body = True
+            continue
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = s.split("\t")
+        if len(parts) > col and parts[col].strip():
+            key = parts[col].strip()
+            keys.add(key.lower() if lower else key)
+    return keys
+
+
+def is_zh_admitted(
+    rec: dict[str, Any],
+    *,
+    allow_bootstrap: bool = False,
+    already_active: bool = False,
+) -> bool:
+    """Return whether a ZH pool record meets admission criteria or is already active."""
+    if already_active or rec.get("admitted") is True:
+        return True
+    sources = list(rec.get("sources") or [])
+    days_seen = int(rec.get("days_seen", 1))
+    structured = bool(rec.get("structured"))
+    mainland = bool(rec.get("mainland"))
+    # Admission policy:
+    # - Mainland structured entity boards (Baidu/Douban/Apple CN/Steam/WeRead): admit directly
+    # - Multi-source (>=2) or multi-day (>=2) terms: admit directly
+    # - During initial bootstrap, also admit title-extracted mainland terms so day-1 covers realtime news/tech
+    # - Global zhwiki-only terms: require high views (>=20000) to avoid Taiwan/HK long-tail noise
+    return (
+        (structured and mainland)
+        or len(sources) >= 2
+        or days_seen >= 2
+        or (allow_bootstrap and mainland)
+        or (structured and float(rec.get("max_score", 0.0)) >= 20000.0)
+    )
+
+
+def is_en_admitted(
+    rec: dict[str, Any],
+    *,
+    allow_bootstrap: bool = False,
+    already_active: bool = False,
+) -> bool:
+    """Return whether an EN pool record meets admission criteria or is already active."""
+    if already_active or rec.get("admitted") is True:
+        return True
+    sources = list(rec.get("sources") or [])
+    days_seen = int(rec.get("days_seen", 1))
+    return len(sources) >= 2 or days_seen >= 2 or allow_bootstrap
+
+
+def assemble_active_zh_rows(
+    pool: dict[str, dict[str, Any]],
+    cache: llm.JudgmentCache,
+    master: hp.MasterLexiconIndex,
+    today: dt.date,
+    *,
+    existing_words: set[str] | None = None,
+    allow_bootstrap: bool = False,
+    max_entries: int = MAX_HOTWORDS,
+) -> list[tuple[str, str, int]]:
+    """Assemble active ZH hotword rows from pool + approved cache and bound overflow."""
+    today_iso = today.isoformat()
+    active_existing = existing_words or set()
+    rows: list[tuple[str, str, int]] = []
+    seen_words: set[str] = set()
+    invalid_words: set[str] = set()
+
+    for w, rec in pool.items():
+        if master.has_word(w) or w in seen_words:
+            continue
+        approved = cache.is_cached_approved(w)
+        if approved is None:
+            continue
+        # Already-active entries (including bootstrap-admitted ones) stay active until aged out
+        # by prune_pool; previously aged-out entries re-entering from a single noisy sighting
+        # must still pass the normal soaking/admission bar before resurrecting.
+        if not is_zh_admitted(
+            rec,
+            allow_bootstrap=allow_bootstrap,
+            already_active=w in active_existing,
+        ):
+            continue
+        py = str(approved["pinyin"])
+        ok, _ = master.validate_pinyin(w, py)
+        if not ok:
+            invalid_words.add(w)
+            continue
+        sources = list(rec.get("sources") or [])
+        days_seen = int(rec.get("days_seen", 1))
+        tier = str(approved.get("tier") or "trend")
+        p_useful = float(approved.get("p_useful") or 0.72)
+        try:
+            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
+            age_days = max(0, (today - last_d).days)
+        except ValueError:
+            age_days = 0
+        raw_w = calibrate_hotword_weight(
+            p_useful=p_useful,
+            tier=tier,
+            days_seen=days_seen,
+            source_count=len(sources),
+            age_days=age_days,
+            tag=str(approved.get("reason") or ""),
+        )
+        wt = master.safe_weight(py, raw_w)
+        rows.append((w, py, wt))
+        # For widespread colloquial dual readings (e.g. 哪吒 ne zha / na zha), emit a slightly
+        # lower-weight colloquial alias so both standard and colloquial typists match cleanly.
+        if "哪吒" in w:
+            alt_py = py.replace("ne zha", "na zha") if "ne zha" in py else py.replace("na zha", "ne zha")
+            if alt_py != py and master.validate_pinyin(w, alt_py)[0] and not master.has_pair(w, alt_py):
+                rows.append((w, alt_py, master.safe_weight(alt_py, max(50, int(raw_w * 0.75)))))
+        rec["admitted"] = True
+        seen_words.add(w)
+
+    rows.sort(key=lambda r: (-r[2], len(r[0]), r[0]))
+    overflow_words = {r[0] for r in rows[max_entries:]}
+    rows = rows[:max_entries]
+    emitted_words = {r[0] for r in rows}
+    # Evict invalid entries and rows cut off by max_entries, while keeping unadmitted
+    # re-soaking entries in pool so they can accumulate sightings across runs.
+    for w in (overflow_words - emitted_words) | invalid_words:
+        pool.pop(w, None)
+    return rows
+
+
+def assemble_active_en_rows(
+    en_pool: dict[str, dict[str, Any]],
+    en_cache: llm.JudgmentCache,
+    en_in_master: Any,
+    today: dt.date,
+    *,
+    existing_codes: set[str] | None = None,
+    allow_bootstrap: bool = False,
+    max_entries: int = MAX_EN_HOTWORDS,
+) -> list[tuple[str, str, int]]:
+    """Assemble active EN mixed-input hotword rows from pool + approved cache and bound overflow."""
+    today_iso = today.isoformat()
+    active_existing = existing_codes or set()
+    en_rows: list[tuple[str, str, int]] = []
+    seen_en_codes: set[str] = set()
+    invalid_codes: set[str] = set()
+
+    for code, rec in en_pool.items():
+        if en_in_master(code) or code in seen_en_codes:
+            continue
+        approved = en_cache.is_cached_approved(code)
+        if approved is None:
+            continue
+        if not is_en_admitted(
+            rec,
+            allow_bootstrap=allow_bootstrap,
+            already_active=code in active_existing,
+        ):
+            continue
+        canonical = str(approved.get("pinyin") or "").strip()
+        if not llm._PURE_EN_RE.fullmatch(canonical) or canonical.lower() != code:
+            invalid_codes.add(code)
+            continue
+        sources = list(rec.get("sources") or [])
+        days_seen = int(rec.get("days_seen", 1))
+        tier = str(approved.get("tier") or "trend")
+        p_useful = float(approved.get("p_useful") or 0.72)
+        try:
+            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
+            age_days = max(0, (today - last_d).days)
+        except ValueError:
+            age_days = 0
+        raw_w = calibrate_hotword_weight(
+            p_useful=p_useful,
+            tier=tier,
+            days_seen=days_seen,
+            source_count=len(sources),
+            age_days=age_days,
+            tag=str(approved.get("reason") or ""),
+        )
+        # Keep English hotwords calibrated below permanent modern tech terms (4217) in songyan_en.
+        wt = min(3800, max(100, int(round(raw_w * 0.75))))
+        en_rows.append((canonical, code, wt))
+        rec["admitted"] = True
+        seen_en_codes.add(code)
+
+    en_rows.sort(key=lambda r: (-r[2], len(r[1]), r[1]))
+    overflow_codes = {r[1] for r in en_rows[max_entries:]}
+    en_rows = en_rows[:max_entries]
+    emitted_codes = {r[1] for r in en_rows}
+    for code in (overflow_codes - emitted_codes) | invalid_codes:
+        en_pool.pop(code, None)
+    return en_rows
 
 
 def load_en_master_codes(path: Path = DEFAULT_EN_MASTER_DICT) -> set[str]:
@@ -654,6 +856,7 @@ def main() -> int:
                 "sources": sorted(source_names),
                 "category": category,
                 "max_score": score,
+                "admitted": False,
             }
         else:
             if rec.get("last_seen") != today_iso:
@@ -687,6 +890,7 @@ def main() -> int:
                 "mainland": mainland,
                 "structured": structured,
                 "max_score": score,
+                "admitted": False,
             }
         else:
             if rec.get("last_seen") != today_iso:
@@ -734,6 +938,7 @@ def main() -> int:
     # Prune expired soaking entries, aged-out active entries (capped smoothly per run),
     # rejected entries, and master-merged entries
     prev_count = _count_existing_dict_entries(args.dict_out)
+    existing_zh_words = _load_existing_dict_keys(args.dict_out, col=0)
     aged_cap = None if args.allow_bootstrap or prev_count < 30 else max(10, int(prev_count * 0.15))
     prune_stats = prune_pool(pool, cache, master.has_word, now_utc.date(), max_aged_out=aged_cap)
     print(
@@ -742,6 +947,7 @@ def main() -> int:
         f"master_merged={prune_stats['master_merged']} | remaining={len(pool)}"
     )
     en_prev_count = _count_existing_dict_entries(args.en_dict_out)
+    existing_en_codes = _load_existing_dict_keys(args.en_dict_out, col=1, lower=True)
     en_aged_cap = None if args.allow_bootstrap or en_prev_count < 20 else max(5, int(en_prev_count * 0.15))
     en_prune_stats = prune_pool(en_pool, en_cache, _en_in_master, now_utc.date(), max_aged_out=en_aged_cap)
     print(
@@ -755,23 +961,7 @@ def main() -> int:
     for w, rec in pool.items():
         if cache.is_cached_approved(w) is not None or cache.is_cached_rejected(w, now_utc.date()):
             continue
-        sources = list(rec.get("sources") or [])
-        days_seen = int(rec.get("days_seen", 1))
-        structured = bool(rec.get("structured"))
-        mainland = bool(rec.get("mainland"))
-        # Admission policy:
-        # - Mainland structured entity boards (Baidu/Douban/Apple CN/Steam/WeRead): admit directly
-        # - Multi-source (>=2) or multi-day (>=2) terms: admit directly
-        # - During initial bootstrap, also admit title-extracted mainland terms so day-1 covers realtime news/tech
-        # - Global zhwiki-only terms: require high views (>=20000) to avoid Taiwan/HK long-tail noise
-        admitted = (
-            (structured and mainland)
-            or len(sources) >= 2
-            or days_seen >= 2
-            or (args.allow_bootstrap and mainland)
-            or (structured and float(rec.get("max_score", 0.0)) >= 20000.0)
-        )
-        if not admitted:
+        if not is_zh_admitted(rec, allow_bootstrap=args.allow_bootstrap):
             continue
         plan = master.plan_pinyin(w)
         if plan is None:
@@ -779,8 +969,8 @@ def main() -> int:
         eligible_for_audit.append(
             llm.CandidateMeta(
                 word=w,
-                sources=sources,
-                mainland=mainland,
+                sources=list(rec.get("sources") or []),
+                mainland=bool(rec.get("mainland")),
                 category=str(rec.get("category") or "other"),
                 plan=plan,
             )
@@ -790,10 +980,7 @@ def main() -> int:
     for code, rec in en_pool.items():
         if en_cache.is_cached_approved(code) is not None or en_cache.is_cached_rejected(code, now_utc.date()):
             continue
-        sources = list(rec.get("sources") or [])
-        days_seen = int(rec.get("days_seen", 1))
-        admitted_en = len(sources) >= 2 or days_seen >= 2 or args.allow_bootstrap
-        if not admitted_en:
+        if not is_en_admitted(rec, allow_bootstrap=args.allow_bootstrap):
             continue
         disp = str(rec.get("display") or code)
         if disp.lower() != code:
@@ -802,7 +989,7 @@ def main() -> int:
             llm.EnCandidateMeta(
                 code=code,
                 display=disp,
-                sources=sources,
+                sources=list(rec.get("sources") or []),
                 category=str(rec.get("category") or "realtime_en"),
             )
         )
@@ -865,121 +1052,40 @@ def main() -> int:
 
     # Assemble active hotwords rows
     print("[5/6] Calibrating weights and verifying collision guards...")
-    rows: list[tuple[str, str, int]] = []
-    seen_words: set[str] = set()
-
-    # 1) Active approved entries from persistent cache that are still in pool and not in master
-    for w, rec in pool.items():
-        if master.has_word(w) or w in seen_words:
-            continue
-        approved = cache.is_cached_approved(w)
-        if approved is not None:
-            # Require the same admission bar so a previously aged-out word cannot resurrect from a
-            # single noisy title sighting without soaking.
-            sources = list(rec.get("sources") or [])
-            days_seen = int(rec.get("days_seen", 1))
-            structured = bool(rec.get("structured"))
-            mainland = bool(rec.get("mainland"))
-            admitted = (
-                (structured and mainland)
-                or len(sources) >= 2
-                or days_seen >= 2
-                or (args.allow_bootstrap and mainland)
-                or (structured and float(rec.get("max_score", 0.0)) >= 20000.0)
-            )
-            if not admitted:
-                continue
-            py = str(approved["pinyin"])
-            ok, _ = master.validate_pinyin(w, py)
-            if not ok:
-                continue
-            tier = str(approved.get("tier") or "trend")
-            p_useful = float(approved.get("p_useful") or 0.72)
-            try:
-                last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
-                age_days = max(0, (now_utc.date() - last_d).days)
-            except ValueError:
-                age_days = 0
-            raw_w = calibrate_hotword_weight(
-                p_useful=p_useful,
-                tier=tier,
-                days_seen=days_seen,
-                source_count=len(sources),
-                age_days=age_days,
-                tag=str(approved.get("reason") or ""),
-            )
-            wt = master.safe_weight(py, raw_w)
-            rows.append((w, py, wt))
-            # For widespread colloquial dual readings (e.g. 哪吒 ne zha / na zha), emit a slightly
-            # lower-weight colloquial alias so both standard and colloquial typists match cleanly.
-            if "哪吒" in w:
-                alt_py = py.replace("ne zha", "na zha") if "ne zha" in py else py.replace("na zha", "ne zha")
-                if alt_py != py and master.validate_pinyin(w, alt_py)[0] and not master.has_pair(w, alt_py):
-                    rows.append((w, alt_py, master.safe_weight(alt_py, max(50, int(raw_w * 0.75)))))
-            seen_words.add(w)
+    rows = assemble_active_zh_rows(
+        pool=pool,
+        cache=cache,
+        master=master,
+        today=now_utc.date(),
+        existing_words=existing_zh_words,
+        allow_bootstrap=args.allow_bootstrap,
+        max_entries=MAX_HOTWORDS,
+    )
 
     # 2) In --no-llm preview mode only, include deterministic monophonic mainland entities so local
     #    packaging / librime / signing can be exercised end-to-end without spending API credits.
     if not use_llm:
+        seen_words = {r[0] for r in rows}
         for c in eligible_for_audit:
             if c.word in seen_words or not (c.mainland and c.plan.is_monophonic and c.plan.auto_pinyin):
                 continue
             wt = master.safe_weight(c.plan.auto_pinyin, TIER_BASE_WEIGHTS["trend"])
             rows.append((c.word, c.plan.auto_pinyin, wt))
             seen_words.add(c.word)
-
-    rows.sort(key=lambda r: (-r[2], len(r[0]), r[0]))
-    rows = rows[:MAX_HOTWORDS]
-    emitted_words = {r[0] for r in rows}
-    # Keep pool strictly bounded: evict approved words that fell below the MAX_HOTWORDS cutoff.
-    for w in list(pool.keys()):
-        if w not in emitted_words and cache.is_cached_approved(w) is not None:
-            pool.pop(w, None)
+        rows.sort(key=lambda r: (-r[2], len(r[0]), r[0]))
+        rows = rows[:MAX_HOTWORDS]
     _verify_no_core_hijacks(rows, master)
 
     # Assemble active English mixed-input hotwords rows
-    en_rows: list[tuple[str, str, int]] = []
-    seen_en_codes: set[str] = set()
-    for code, rec in en_pool.items():
-        if _en_in_master(code) or code in seen_en_codes:
-            continue
-        approved = en_cache.is_cached_approved(code)
-        if approved is None:
-            continue
-        sources = list(rec.get("sources") or [])
-        days_seen = int(rec.get("days_seen", 1))
-        admitted_en = len(sources) >= 2 or days_seen >= 2 or args.allow_bootstrap
-        if not admitted_en:
-            continue
-        canonical = str(approved.get("pinyin") or "").strip()
-        if not llm._PURE_EN_RE.fullmatch(canonical) or canonical.lower() != code:
-            continue
-        tier = str(approved.get("tier") or "trend")
-        p_useful = float(approved.get("p_useful") or 0.72)
-        try:
-            last_d = dt.date.fromisoformat(str(rec.get("last_seen", today_iso))[:10])
-            age_days = max(0, (now_utc.date() - last_d).days)
-        except ValueError:
-            age_days = 0
-        raw_w = calibrate_hotword_weight(
-            p_useful=p_useful,
-            tier=tier,
-            days_seen=days_seen,
-            source_count=len(sources),
-            age_days=age_days,
-            tag=str(approved.get("reason") or ""),
-        )
-        # Keep English hotwords calibrated below permanent modern tech terms (4217) in songyan_en.
-        wt = min(3800, max(100, int(round(raw_w * 0.75))))
-        en_rows.append((canonical, code, wt))
-        seen_en_codes.add(code)
-
-    en_rows.sort(key=lambda r: (-r[2], len(r[1]), r[1]))
-    en_rows = en_rows[:MAX_EN_HOTWORDS]
-    emitted_en_codes = {r[1] for r in en_rows}
-    for code in list(en_pool.keys()):
-        if code not in emitted_en_codes and en_cache.is_cached_approved(code) is not None:
-            en_pool.pop(code, None)
+    en_rows = assemble_active_en_rows(
+        en_pool=en_pool,
+        en_cache=en_cache,
+        en_in_master=_en_in_master,
+        today=now_utc.date(),
+        existing_codes=existing_en_codes,
+        allow_bootstrap=args.allow_bootstrap,
+        max_entries=MAX_EN_HOTWORDS,
+    )
 
     # Circuit breaker against unexpected collapse
     if not args.allow_bootstrap:

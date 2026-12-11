@@ -525,6 +525,119 @@ class HotwordsLifecycleAndAgingTests(unittest.TestCase):
         app_w = bh.calibrate_hotword_weight(0.85, "core", 2, 2, 0, tag="app")
         self.assertLess(app_w, int(tech_w * 0.80))
 
+    def test_bootstrap_admitted_entries_survive_normal_run_and_aged_out_entries_still_soak(self) -> None:
+        import datetime as dt
+
+        today = dt.date(2026, 12, 9)
+        master = hp.MasterLexiconIndex.from_dict_lines([
+            "---", "name: test", "...",
+            "一\tyi\t50000",
+            "加\tjia\t50000",
+            "旧\tjiu\t20000",
+            "词\tci\t20000",
+            "新\txin\t20000",
+            "梗\tgeng\t20000",
+            "溢\tyi\t20000",
+            "出\tchu\t20000",
+        ])
+
+        with tempfile.TemporaryDirectory() as td:
+            zh_cache = llm.JudgmentCache(Path(td) / "zh_cache.json")
+            for w, py, p_u in [
+                ("一加", "yi jia", 0.90),
+                ("旧词", "jiu ci", 0.85),
+                ("新梗", "xin geng", 0.80),
+                ("溢出", "yi chu", 0.60),
+            ]:
+                zh_cache.approved[w] = {
+                    "pinyin": py,
+                    "tier": "trend",
+                    "decided_at": "2026-12-08",
+                    "p_useful": p_u,
+                }
+
+            # "一加": bootstrap-admitted on day 1 (single source, unstructured, no admitted flag yet,
+            #        already live in existing dict).
+            # "新梗": previously marked admitted=True (single source, unstructured).
+            # "旧词": previously aged out (not in existing dict), re-seen once today (admitted=False).
+            # "溢出": active low-weight entry that should be cut off when max_entries=2.
+            zh_pool = {
+                "一加": {"first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["bilibili_rank_tech"], "mainland": True, "structured": False},
+                "新梗": {"first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["weibo"], "mainland": True, "structured": False, "admitted": True},
+                "旧词": {"first_seen": "2026-12-09", "last_seen": "2026-12-09", "days_seen": 1, "sources": ["weibo"], "mainland": True, "structured": False, "admitted": False},
+                "溢出": {"first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["weibo"], "mainland": True, "structured": False, "admitted": True},
+            }
+
+            zh_rows = bh.assemble_active_zh_rows(
+                pool=zh_pool,
+                cache=zh_cache,
+                master=master,
+                today=today,
+                existing_words={"一加", "新梗", "溢出"},
+                allow_bootstrap=False,
+                max_entries=2,
+            )
+            self.assertEqual([r[0] for r in zh_rows], ["一加", "新梗"])
+            # Bootstrap entry is promoted to persistent admitted=True
+            self.assertTrue(zh_pool["一加"]["admitted"])
+            # Overflow active entry is evicted from pool, while re-soaking entry stays in pool
+            self.assertNotIn("溢出", zh_pool)
+            self.assertIn("旧词", zh_pool)
+            self.assertFalse(zh_pool["旧词"]["admitted"])
+
+            # Re-soaking entry expires on SOAK_TTL_DAYS (14d), NOT ACTIVE_TTL_DAYS (120d)
+            zh_pool["旧词"]["last_seen"] = "2026-11-20"
+            prune_stats = bh.prune_pool(zh_pool, zh_cache, master.has_word, today)
+            self.assertEqual(prune_stats["soak_expired"], 1)
+            self.assertNotIn("旧词", zh_pool)
+
+            # Same guarantee for English mixed-input hotwords (the exact CI circuit-breaker scenario)
+            en_cache = llm.JudgmentCache(Path(td) / "en_cache.json")
+            for code, disp, p_u in [
+                ("carplay", "CarPlay", 0.90),
+                ("ayaneo", "AYANEO", 0.85),
+                ("resoak", "Resoak", 0.80),
+                ("overflow", "Overflow", 0.60),
+            ]:
+                en_cache.approved[code] = {
+                    "pinyin": disp,
+                    "tier": "trend",
+                    "decided_at": "2026-12-08",
+                    "p_useful": p_u,
+                }
+            en_pool = {
+                "carplay": {"display": "CarPlay", "first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["rss_cnbeta"]},
+                "ayaneo": {"display": "AYANEO", "first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["rss_ithome"], "admitted": True},
+                "resoak": {"display": "Resoak", "first_seen": "2026-12-09", "last_seen": "2026-12-09", "days_seen": 1, "sources": ["rss_hn"], "admitted": False},
+                "overflow": {"display": "Overflow", "first_seen": "2026-12-08", "last_seen": "2026-12-08", "days_seen": 1, "sources": ["rss_hn"], "admitted": True},
+            }
+            en_rows = bh.assemble_active_en_rows(
+                en_pool=en_pool,
+                en_cache=en_cache,
+                en_in_master=lambda _c: False,
+                today=today,
+                existing_codes={"carplay", "ayaneo", "overflow"},
+                allow_bootstrap=False,
+                max_entries=2,
+            )
+            self.assertEqual([r[1] for r in en_rows], ["carplay", "ayaneo"])
+            self.assertTrue(en_pool["carplay"]["admitted"])
+            self.assertNotIn("overflow", en_pool)
+            self.assertIn("resoak", en_pool)
+            # Once "resoak" reaches 2 sightings, it resurrects cleanly
+            en_pool["resoak"]["days_seen"] = 2
+            en_rows2 = bh.assemble_active_en_rows(
+                en_pool=en_pool,
+                en_cache=en_cache,
+                en_in_master=lambda _c: False,
+                today=today,
+                existing_codes={"carplay", "ayaneo"},
+                allow_bootstrap=False,
+                max_entries=5,
+            )
+            self.assertEqual({r[1] for r in en_rows2}, {"carplay", "ayaneo", "resoak"})
+            self.assertTrue(en_pool["resoak"]["admitted"])
+
 
 class HotwordsEnglishAndDualManifestTests(unittest.TestCase):
     def test_en_master_dedup_and_idempotent_dict_version(self) -> None:
