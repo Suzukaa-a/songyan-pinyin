@@ -10,9 +10,9 @@ sort: by_weight
 use_preset_vocabulary: false
 ...
 
+哪吒魔童闹海	ne zha mo tong nao hai	4449
 喜人奇妙夜	xi ren qi miao ye	4009
 怪物猎人荒野	guai wu lie ren huang ye	3995
-哪吒魔童闹海	ne zha mo tong nao hai	3969
 明日方舟终末地	ming ri fang zhou zhong mo di	3881
 视觉语言模型	shi jue yu yan mo xing	3724
 无畏契约源能行动	wu wei qi yue yuan neng xing dong	3695
@@ -22,6 +22,7 @@ use_preset_vocabulary: false
 五哈	wu ha	3369
 混合专家模型	hun he zhuan jia mo xing	3358
 液态玻璃	ye tai bo li	3338
+哪吒魔童闹海	na zha mo tong nao hai	3336
 暗区突围无限	an qu tu wei wu xian	3309
 一加	yi jia	3252
 我独自升级	wo du zi sheng ji	3201
@@ -32,24 +33,26 @@ use_preset_vocabulary: false
 天问二号	tian wen er hao	3158
 提示词注入	ti shi ci zhu ru	3145
 地下城与勇士起源	di xia cheng yu yong shi qi yuan	3145
+地铁逃生	di tie tao sheng	3139
+小语言模型	xiao yu yan mo xing	3103
 超自然行动组	chao zi ran xing dong zu	3089
 装甲核心	zhuang jia he xin	3076
 吉伊卡哇	ji yi ka wa	3073
 苦尽柑来遇见你	ku jin gan lai yu jian ni	3068
-地铁逃生	di tie tao sheng	3059
 一年一度喜剧大赛	yi nian yi du xi ju da sai	3053
+视觉语言动作模型	shi jue yu yan dong zuo mo xing	3045
 阿凡达火与烬	a fan da huo yu jin	3016
 模型越狱	mo xing yue yu	3003
 蜘蛛侠纵横宇宙	zhi zhu xia zong heng yu zhou	3002
 九重紫	jiu chong zi	2988
-哪吒魔童闹海	na zha mo tong nao hai	2976
 极限竞速地平线	ji xian jing su di ping xian	2947
 物理智能	wu li zhi neng	2942
 后量子密码	hou liang zi mi ma	2942
 五十公里桃花坞	wu shi gong li tao hua wu	2940
-小语言模型	xiao yu yan mo xing	2903
+嵌入模型	qian ru mo xing	2917
 喜剧之王单口季	xi ju zhi wang dan kou ji	2883
 黑白厨师	hei bai chu shi	2854
+端侧模型	duan ce mo xing	2846
 得物	de wu	2843
 七日世界	qi ri shi jie	2840
 守护解放西	shou hu jie fang xi	2826
@@ -69,9 +72,9 @@ use_preset_vocabulary: false
 两京十五日	liang jing shi wu ri	2658
 蜘蛛侠崭新之日	zhi zhu xia zhan xin zhi ri	2658
 三国谋定天下	san guo mou ding tian xia	2632
+真我	zhen wo	2627
 熊出没之神奇宝物	xiong chu mo zhi shen qi bao wu	2627
 原生多模态	yuan sheng duo mo tai	2589
-真我	zhen wo	2547
 度华年	du hua nian	2547
 胆大党	dan da dang	2547
 命运扳机	ming yun ban ji	2547
@@ -79,8 +82,10 @@ use_preset_vocabulary: false
 我推的孩子	wo tui de hai zi	2547
 九龙城寨之围城	jiu long cheng zhai zhi wei cheng	2547
 引望	yin wang	2542
+耳夹式耳机	er jia shi er ji	2542
 红队测试	hong dui ce shi	2533
 饥困荒野	ji kun huang ye	2516
+高斯泼溅	gao si po jian	2516
 女子推理社	nv zi tui li she	2484
 装腔启示录	zhuang qiang qi shi lu	2484
 岚图泰山	lan tu tai shan	2476
@@ -93,11 +98,10 @@ use_preset_vocabulary: false
 生成式界面	sheng cheng shi jie mian	2320
 美职篮全明星	mei zhi lan quan ming xing	2320
 美职篮巅峰对决	mei zhi lan dian feng dui jue	2320
-高斯泼溅	gao si po jian	2316
+中国航展	zhong guo hang zhan	2316
 书卷一梦	shu juan yi meng	2262
 高智姐感	gao zhi jie gan	2262
 魔法工艺	mo fa gong yi	2262
-耳夹式耳机	er jia shi er ji	2262
 消逝的光芒困兽	xiao shi de guang mang kun shou	2262
 喜剧大会	xi ju da hui	2200
 千寻智能	qian xun zhi neng	2191
@@ -105,7 +109,6 @@ use_preset_vocabulary: false
 湮灭之潮	yan mie zhi chao	2129
 火炬之光无限	huo ju zhi guang wu xian	2120
 百花杀	bai hua sha	2116
-中国航展	zhong guo hang zhan	2116
 恐鬼症	kong gui zheng	2058
 凹凸世界	ao tu shi jie	2058
 雀魂麻将	que hun ma jiang	2058
@@ -117,8 +120,10 @@ use_preset_vocabulary: false
 自进化	zi jin hua	1978
 陪伴机器人	pei ban ji qi ren	1978
 方舟生存飞升	fang zhou sheng cun fei sheng	1978
+黎明行者之血	li ming xing zhe zhi xue	1978
 蜘蛛侠超越宇宙	zhi zhu xia chao yue yu zhou	1978
 苏新皓	su xin hao	1916
+恶意不息	e yi bu xi	1916
 低智商犯罪	di zhi shang fan zui	1916
 名侦探的假期	ming zhen tan de jia qi	1916
 彩虹六号围攻	cai hong liu hao wei gong	1916
@@ -127,7 +132,6 @@ use_preset_vocabulary: false
 翼龙无人机	yi long wu ren ji	1880
 弈仙牌	yi xian pai	1836
 暗河传	an he zhuan	1836
-恶意不息	e yi bu xi	1836
 赛博飞升	sai bo fei sheng	1836
 单身即地狱	dan shen ji di yu	1836
 阿凡达水之道	a fan da shui zhi dao	1836
