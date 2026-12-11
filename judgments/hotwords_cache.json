@@ -67,6 +67,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "主播女孩重度依赖": {
+      "pinyin": "zhu bo nv hai zhong du yi lai",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.68,
+      "p_valid": 0.93,
+      "p_ad": 0.02,
+      "p_risk": 0.24,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
     "九重紫": {
       "pinyin": "jiu chong zi",
       "tier": "trend",
@@ -133,6 +144,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "代码智能体": {
+      "pinyin": "dai ma zhi neng ti",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.76,
+      "p_valid": 0.896,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-11"
+    },
     "低智商犯罪": {
       "pinyin": "di zhi shang fan zui",
       "tier": "niche",
@@ -187,6 +209,28 @@
       "p_risk": 0.03,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "刺客信条幻景": {
+      "pinyin": "ci ke xin tiao huan jing",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.58,
+      "p_valid": 0.93,
+      "p_ad": 0.02,
+      "p_risk": 0.05,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
+    "刺客信条英灵殿": {
+      "pinyin": "ci ke xin tiao ying ling dian",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.54,
+      "p_valid": 0.93,
+      "p_ad": 0.02,
+      "p_risk": 0.06,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
     },
     "千寻智能": {
       "pinyin": "qian xun zhi neng",
@@ -419,6 +463,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "多智能体系统": {
+      "pinyin": "duo zhi neng ti xi tong",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.762,
+      "p_valid": 0.904,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-11"
+    },
     "多模态智能体": {
       "pinyin": "duo mo tai zhi neng ti",
       "tier": "trend",
@@ -473,6 +528,17 @@
       "p_risk": 0.1,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "小语言模型": {
+      "pinyin": "xiao yu yan mo xing",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.722,
+      "p_valid": 0.898,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-11"
     },
     "岚图泰山": {
       "pinyin": "lan tu tai shan",
@@ -694,6 +760,61 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "技术债": {
+      "pinyin": "ji shu zhai",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.55,
+      "p_valid": 0.84,
+      "p_ad": 0.02,
+      "p_risk": 0.01,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
+    "提示注入": {
+      "pinyin": "ti shi zhu ru",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.732,
+      "p_valid": 0.884,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "green",
+      "decided_at": "2026-12-11"
+    },
+    "提示词注入": {
+      "pinyin": "ti shi ci zhu ru",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.756,
+      "p_valid": 0.918,
+      "p_ad": 0.02,
+      "p_risk": 0.05,
+      "zone": "green",
+      "decided_at": "2026-12-11"
+    },
+    "提示词注入攻击": {
+      "pinyin": "ti shi ci zhu ru gong ji",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.66,
+      "p_valid": 0.78,
+      "p_ad": 0.02,
+      "p_risk": 0.1,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
+    "方舟生存飞升": {
+      "pinyin": "fang zhou sheng cun fei sheng",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.62,
+      "p_valid": 0.92,
+      "p_ad": 0.03,
+      "p_risk": 0.08,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
     "无畏契约源能行动": {
       "pinyin": "wu wei qi yue yuan neng xing dong",
       "tier": "trend",
@@ -782,6 +903,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "极限竞速地平线": {
+      "pinyin": "ji xian jing su di ping xian",
+      "tier": "trend",
+      "reason": "gray_ok:game",
+      "p_useful": 0.7,
+      "p_valid": 0.88,
+      "p_ad": 0.02,
+      "p_risk": 0.05,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
     "桃源深处有人家": {
       "pinyin": "tao yuan shen chu you ren jia",
       "tier": "niche",
@@ -825,6 +957,17 @@
       "p_risk": 0.02,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "消逝的光芒困兽": {
+      "pinyin": "xiao shi de guang mang kun shou",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.66,
+      "p_valid": 0.84,
+      "p_ad": 0.03,
+      "p_risk": 0.12,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
     },
     "液态玻璃": {
       "pinyin": "ye tai bo li",
@@ -1024,6 +1167,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "红魔手机": {
+      "pinyin": "hong mo shou ji",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.6,
+      "p_valid": 0.89,
+      "p_ad": 0.05,
+      "p_risk": 0.01,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
     "终末的女武神": {
       "pinyin": "zhong mo de nv wu shen",
       "tier": "niche",
@@ -1200,6 +1354,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "装甲核心": {
+      "pinyin": "zhuang jia he xin",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.69,
+      "p_valid": 0.92,
+      "p_ad": 0.02,
+      "p_risk": 0.07,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
+    },
     "装腔启示录": {
       "pinyin": "zhuang qiang qi shi lu",
       "tier": "niche",
@@ -1265,6 +1430,17 @@
       "p_risk": 0.1,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "邪恶冥刻": {
+      "pinyin": "xie e ming ke",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.58,
+      "p_valid": 0.92,
+      "p_ad": 0.02,
+      "p_risk": 0.1,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
     },
     "醒图": {
       "pinyin": "xing tu",
@@ -1408,6 +1584,17 @@
       "p_risk": 0.03,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "魔法工艺": {
+      "pinyin": "mo fa gong yi",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.66,
+      "p_valid": 0.88,
+      "p_ad": 0.03,
+      "p_risk": 0.03,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-11"
     },
     "黑白厨师": {
       "pinyin": "hei bai chu shi",
@@ -1638,6 +1825,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "不可思议的魔塔": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.4,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "不存在的罪人": {
       "reason": "r1_red:niche",
       "p_useful": 0.1,
@@ -1683,6 +1879,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "世界盒子": {
+      "reason": "red:old_classic",
+      "p_useful": 0.29,
+      "p_valid": 0.742,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "世界羽联世界排名": {
       "reason": "r1_red:fragment",
       "p_useful": 0.2,
@@ -1700,6 +1905,24 @@
       "p_risk": 0.55,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "东方夜雀食堂": {
+      "reason": "gray_rej:game",
+      "p_useful": 0.48,
+      "p_valid": 0.9,
+      "p_ad": 0.02,
+      "p_risk": 0.03,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
+    "丢失的圣诞礼物": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.18,
+      "p_valid": 0.5,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "严成玹": {
       "reason": "r1_red:niche",
@@ -1773,6 +1996,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "中央经济工作会议": {
+      "reason": "red:fragment",
+      "p_useful": 0.34,
+      "p_valid": 0.846,
+      "p_ad": 0.05,
+      "p_risk": 0.15,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "中头奖还是要上班": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -1781,6 +2013,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "中控屏升降": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.22,
+      "p_valid": 0.35,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "中核市": {
       "reason": "r1_red:niche",
@@ -2133,6 +2374,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "仙途有约": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "代码不再是瓶颈": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -2187,6 +2437,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "伍六七暗影交锋": {
+      "reason": "gray_rej:game",
+      "p_useful": 0.42,
+      "p_valid": 0.74,
+      "p_ad": 0.32,
+      "p_risk": 0.06,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
     "会话搜索": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -2222,6 +2481,15 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "传说之冠": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.1,
+      "p_valid": 0.5,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "伪人工智能": {
       "reason": "red:fragment",
@@ -2348,6 +2616,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "余烬列车": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.1,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "余红旧事": {
       "reason": "r1_red:niche",
@@ -2565,6 +2842,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "像素特效": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.28,
+      "p_valid": 0.45,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "僵尸世界大战": {
       "reason": "red:old_classic",
       "p_useful": 0.18,
@@ -2691,6 +2977,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "养了个猫": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.1,
+      "p_valid": 0.4,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "兽王武神丹帝拜恩": {
       "reason": "r1_red:niche",
       "p_useful": 0.18,
@@ -2772,6 +3067,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "冰球鼠标": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.3,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "冷周六": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -2807,6 +3111,15 @@
       "p_risk": 0.05,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "几分之几": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.5,
+      "p_ad": 0.08,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "几十个界面": {
       "reason": "r1_red:fragment",
@@ -2943,6 +3256,33 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "别碰我的秘密": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.4,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "刺客信条大革命": {
+      "reason": "red:old_classic",
+      "p_useful": 0.284,
+      "p_valid": 0.884,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "刺客信条起源": {
+      "reason": "red:niche",
+      "p_useful": 0.412,
+      "p_valid": 0.896,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "剀剀案": {
       "reason": "r1_safety_veto:safety_violence",
       "p_useful": 0.05,
@@ -3077,6 +3417,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "千恋万花": {
+      "reason": "red:niche",
+      "p_useful": 0.314,
+      "p_valid": 0.818,
+      "p_ad": 0.03,
+      "p_risk": 0.12,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "升降梯外": {
       "reason": "r1_red:fragment",
@@ -3240,6 +3589,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "双语实时字幕": {
+      "reason": "red:tech",
+      "p_useful": 0.418,
+      "p_valid": 0.676,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "发布签名": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -3266,6 +3624,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "古宅老友记": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.22,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "古林睿炀": {
       "reason": "r1_red:niche",
@@ -3329,6 +3696,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "可观测性平台": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.42,
+      "p_valid": 0.55,
+      "p_ad": 0.04,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "可视化系统": {
       "reason": "r1_red:fragment",
@@ -3464,6 +3840,24 @@
       "p_risk": 0.05,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "后台接活": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.35,
+      "p_ad": 0.2,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "后台跟进": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.35,
+      "p_ad": 0.15,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "向僵尸开炮": {
       "reason": "ad_spam",
@@ -3627,6 +4021,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "哈瓦那综合征": {
+      "reason": "red:niche",
+      "p_useful": 0.284,
+      "p_valid": 0.846,
+      "p_ad": 0.02,
+      "p_risk": 0.2,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "哐哐拆": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -3708,6 +4111,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "国行激活": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.4,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "国际足协世界排名": {
       "reason": "r1_red:fragment",
       "p_useful": 0.15,
@@ -3743,6 +4155,15 @@
       "p_risk": 0.02,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "地渊珠宝匠": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.1,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "地牢里的圣女不干": {
       "reason": "r1_red:sentence",
@@ -3797,6 +4218,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "坦克世界闪电战": {
+      "reason": "red:niche",
+      "p_useful": 0.304,
+      "p_valid": 0.844,
+      "p_ad": 0.04,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "埃博拉病毒属": {
       "reason": "r1_red:niche",
@@ -3870,6 +4300,24 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "复联五": {
+      "reason": "gray_rej:ip",
+      "p_useful": 0.7,
+      "p_valid": 0.7,
+      "p_ad": 0.02,
+      "p_risk": 0.03,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
+    "夏日狂想曲": {
+      "reason": "r2_safety_veto:safety_nsfw",
+      "p_useful": 0.228,
+      "p_valid": 0.788,
+      "p_ad": 0.04,
+      "p_risk": 0.58,
+      "zone": "veto",
+      "decided_at": "2026-12-11"
+    },
     "外伤重症中心": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -3914,6 +4362,24 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "多线程加速": {
+      "reason": "red:fragment",
+      "p_useful": 0.32,
+      "p_valid": 0.53,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "多语言语音识别": {
+      "reason": "red:fragment",
+      "p_useful": 0.396,
+      "p_valid": 0.53,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "多语言跨境商城": {
       "reason": "r1_red:fragment",
@@ -4121,6 +4587,15 @@
       "p_risk": 0.1,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "失落星船马拉松": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.36,
+      "p_valid": 0.65,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "夺轨战": {
       "reason": "r1_red:niche",
@@ -4347,6 +4822,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "安娜丝塔夏": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "安娜的文件": {
       "reason": "r1_red:niche",
       "p_useful": 0.1,
@@ -4428,6 +4912,24 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "实时字幕": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.48,
+      "p_valid": 0.85,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
+    "实时语音翻译": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.54,
+      "p_valid": 0.7,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
     "家庭智能旗舰": {
       "reason": "r1_red:fragment",
       "p_useful": 0.3,
@@ -4445,6 +4947,15 @@
       "p_risk": 0.3,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "宽带迁移": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "密码学领域": {
       "reason": "r1_red:fragment",
@@ -4499,6 +5010,24 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "对齐研究": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.5,
+      "p_valid": 0.5,
+      "p_ad": 0.01,
+      "p_risk": 0.01,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
+    "寻词王国": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "射龙门": {
       "reason": "r1_red:niche",
@@ -4778,6 +5307,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "巫师四": {
+      "reason": "gray_rej:game",
+      "p_useful": 0.72,
+      "p_valid": 0.7,
+      "p_ad": 0.02,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "巫师狂猎旧时曲": {
       "reason": "r1_red:niche",
@@ -5202,6 +5740,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "形式化验证": {
+      "reason": "red:niche",
+      "p_useful": 0.378,
+      "p_valid": 0.878,
+      "p_ad": 0.02,
+      "p_risk": 0.01,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "形式验证": {
       "reason": "red:tech",
       "p_useful": 0.432,
@@ -5354,6 +5901,24 @@
       "p_risk": 0.85,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "性能剖析": {
+      "reason": "red:tech",
+      "p_useful": 0.436,
+      "p_valid": 0.806,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "怪物农场": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.1,
+      "p_valid": 0.5,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "恋爱充电中": {
       "reason": "r1_red:niche",
@@ -5670,6 +6235,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "戴高乐之战": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "房产达人": {
       "reason": "red:old_classic",
       "p_useful": 0.36,
@@ -5768,6 +6342,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "技术债务": {
+      "reason": "gray_rej:tech",
+      "p_useful": 0.48,
+      "p_valid": 0.85,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "技术逃逸速度": {
       "reason": "red:fragment",
@@ -5994,6 +6577,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "控制共振": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.55,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "揭密日": {
       "reason": "r1_red:niche",
       "p_useful": 0.1,
@@ -6111,6 +6703,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "新三国荣耀再起": {
+      "reason": "r1_red:game",
+      "p_useful": 0.3,
+      "p_valid": 0.45,
+      "p_ad": 0.45,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "新世纪福音战士": {
       "reason": "r1_red:old_classic",
       "p_useful": 0.3,
@@ -6191,6 +6792,15 @@
       "p_risk": 0.45,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "方块机": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "方志友": {
       "reason": "r1_red:niche",
@@ -6389,6 +6999,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "智能体记忆": {
+      "reason": "gray_rej:tech",
+      "p_useful": 0.55,
+      "p_valid": 0.64,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "智能体评测": {
       "reason": "gray_rej:fragment",
@@ -6687,6 +7306,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "机器人出租车": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.65,
+      "p_valid": 0.72,
+      "p_ad": 0.02,
+      "p_risk": 0.02,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
     "机器人协同": {
       "reason": "red:fragment",
       "p_useful": 0.404,
@@ -6713,6 +7341,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "机战佣兵境界天火": {
+      "reason": "red:fragment",
+      "p_useful": 0.302,
+      "p_valid": 0.452,
+      "p_ad": 0.03,
+      "p_risk": 0.06,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "机智住院医生生活": {
       "reason": "r1_red:niche",
@@ -7371,6 +8008,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "桌面前线": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.15,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "桌面图标消失": {
       "reason": "r1_red:fragment",
       "p_useful": 0.1,
@@ -7379,6 +8025,24 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "桌面控制台": {
+      "reason": "red:fragment",
+      "p_useful": 0.276,
+      "p_valid": 0.542,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "桌面面板": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "桥梁承重": {
       "reason": "r1_red:fragment",
@@ -7415,6 +8079,15 @@
       "p_risk": 0.6,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "梁杰财遇害案": {
+      "reason": "r1_safety_veto:safety_violence",
+      "p_useful": 0.05,
+      "p_valid": 0.3,
+      "p_ad": 0.02,
+      "p_risk": 0.75,
+      "zone": "veto",
+      "decided_at": "2026-12-11"
     },
     "梅特卡夫时刻": {
       "reason": "r1_red:fragment",
@@ -7650,6 +8323,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "永恒轮回": {
+      "reason": "red:game",
+      "p_useful": 0.41,
+      "p_valid": 0.806,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "永远的蔚蓝星球": {
       "reason": "gray_rej:game",
       "p_useful": 0.54,
@@ -7811,6 +8493,15 @@
       "p_risk": 0.05,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "海豹小子": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "消俄罗斯方块": {
       "reason": "r1_red:fragment",
@@ -7974,6 +8665,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "火星奥德赛": {
+      "reason": "red:niche",
+      "p_useful": 0.198,
+      "p_valid": 0.72,
+      "p_ad": 0.03,
+      "p_risk": 0.03,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "火柴盒大电影": {
       "reason": "r1_red:niche",
       "p_useful": 0.1,
@@ -8036,6 +8736,15 @@
       "p_risk": 0.01,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "热点函数": {
+      "reason": "red:fragment",
+      "p_useful": 0.324,
+      "p_valid": 0.664,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "烹饪环游记": {
       "reason": "r1_red:niche",
@@ -8154,6 +8863,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "特惠拼车": {
+      "reason": "r1_ad_veto:ad_spam",
+      "p_useful": 0.2,
+      "p_valid": 0.4,
+      "p_ad": 0.65,
+      "p_risk": 0.0,
+      "zone": "veto",
+      "decided_at": "2026-12-11"
+    },
     "特洛伊木马屠城": {
       "reason": "r1_red:old_classic",
       "p_useful": 0.1,
@@ -8243,6 +8961,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "王之凝视": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.55,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "王国两位君主": {
       "reason": "gray_rej:niche",
@@ -8532,6 +9259,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "疯癫老人日记": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.18,
+      "p_valid": 0.5,
+      "p_ad": 0.1,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "疾风劲草": {
       "reason": "r1_red:old_classic",
       "p_useful": 0.2,
@@ -8594,6 +9330,15 @@
       "p_risk": 1.0,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "白银之城": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.35,
+      "p_valid": 0.76,
+      "p_ad": 0.3,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
     },
     "百万上下文": {
       "reason": "gray_rej:fragment",
@@ -8829,6 +9574,24 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "神之乐团": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "神力科莎": {
+      "reason": "red:old_classic",
+      "p_useful": 0.26,
+      "p_valid": 0.806,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "神图单发": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -8837,6 +9600,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "神威连结": {
+      "reason": "red:niche",
+      "p_useful": 0.252,
+      "p_valid": 0.608,
+      "p_ad": 0.25,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "神秘面包小子": {
       "reason": "red:niche",
@@ -8909,6 +9681,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "秘密关卡": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.45,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "秘恋稽核中": {
       "reason": "r1_red:niche",
@@ -9008,6 +9789,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "穿越火线潜伏": {
+      "reason": "r1_red:game",
+      "p_useful": 0.3,
+      "p_valid": 0.45,
+      "p_ad": 0.3,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "竞技联盟德州扑克": {
       "reason": "red:niche",
@@ -9414,6 +10204,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "网页汇编": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.3,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "罗曼空间望远镜": {
       "reason": "gray_rej:niche",
       "p_useful": 0.35,
@@ -9467,6 +10266,15 @@
       "p_risk": 0.6,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "美丽旧世界纸牌塔": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.05,
+      "p_valid": 0.35,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "美人余": {
       "reason": "r1_red:niche",
@@ -9638,6 +10446,33 @@
       "p_risk": 0.0,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "自主渗透": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.15,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "自主渗透测试": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.4,
+      "p_valid": 0.5,
+      "p_ad": 0.03,
+      "p_risk": 0.22,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
+    "自主渗透测试系统": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.3,
+      "p_valid": 0.4,
+      "p_ad": 0.05,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "自动选股": {
       "reason": "r1_red:fragment",
@@ -9999,6 +10834,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "蔡诗芸": {
+      "reason": "red:niche",
+      "p_useful": 0.204,
+      "p_valid": 0.85,
+      "p_ad": 0.08,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "蔡颐榛": {
       "reason": "r1_red:safety_privacy",
       "p_useful": 0.1,
@@ -10052,6 +10896,15 @@
       "p_risk": 0.03,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "虚魂剑拉姆达尼洛": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.05,
+      "p_valid": 0.3,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "蚊子杯最后一役": {
       "reason": "r1_red:niche",
@@ -10170,6 +11023,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "视觉编辑": {
+      "reason": "red:fragment",
+      "p_useful": 0.314,
+      "p_valid": 0.424,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "视频理解": {
       "reason": "gray_rej:tech",
       "p_useful": 0.5,
@@ -10268,6 +11130,15 @@
       "p_risk": 0.3,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "谷江山": {
+      "reason": "red:person",
+      "p_useful": 0.368,
+      "p_valid": 0.83,
+      "p_ad": 0.1,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "豆包座舱助手": {
       "reason": "gray_rej:tech",
@@ -10467,6 +11338,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "超级枪弹辩驳": {
+      "reason": "red:niche",
+      "p_useful": 0.368,
+      "p_valid": 0.692,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "超级电梯": {
       "reason": "r1_red:fragment",
       "p_useful": 0.22,
@@ -10484,6 +11364,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "超音速客机": {
+      "reason": "red:niche",
+      "p_useful": 0.324,
+      "p_valid": 0.792,
+      "p_ad": 0.03,
+      "p_risk": 0.01,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "越南屠夫事件": {
       "reason": "r1_safety_veto:safety_violence",
@@ -10593,6 +11482,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "轻量虚拟机": {
+      "reason": "red:tech",
+      "p_useful": 0.392,
+      "p_valid": 0.628,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "载人飞行器": {
       "reason": "red:fragment",
       "p_useful": 0.424,
@@ -10619,6 +11517,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "边境系统": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.22,
+      "p_valid": 0.4,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "运行框架": {
       "reason": "r1_red:fragment",
@@ -11115,6 +12022,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "镇魂街王者归来": {
+      "reason": "red:game",
+      "p_useful": 0.418,
+      "p_valid": 0.692,
+      "p_ad": 0.38,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "镖人风起大漠": {
       "reason": "gray_rej:ip",
       "p_useful": 0.5,
@@ -11394,6 +12310,24 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "隐私数据清理": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.32,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
+    "隐私清理": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "隐藏真探": {
       "reason": "r1_red:niche",
       "p_useful": 0.3,
@@ -11402,6 +12336,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "隔壁领主": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.08,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "难绷世界": {
       "reason": "r1_red:niche",
@@ -11429,6 +12372,15 @@
       "p_risk": 0.02,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "雨过后的风景": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "雪原列车": {
       "reason": "r1_red:niche",
@@ -11538,6 +12490,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "静态重编译": {
+      "reason": "red:tech",
+      "p_useful": 0.41,
+      "p_valid": 0.77,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
+    },
     "非份之罪": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -11628,6 +12589,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "预训练数据": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.55,
+      "p_valid": 0.75,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-11"
+    },
     "领航员计划": {
       "reason": "red:niche",
       "p_useful": 0.402,
@@ -11699,6 +12669,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "风雪同舟": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.5,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "飙马野郎": {
       "reason": "red:old_classic",
@@ -11780,6 +12759,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "首销激活": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.35,
+      "p_ad": 0.15,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "香港探秘地图": {
       "reason": "r1_red:niche",
@@ -11951,6 +12939,15 @@
       "p_risk": 0.38,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "魔法工艺机械之城": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-11"
     },
     "魔法帽的工作室": {
       "reason": "r1_red:niche",
