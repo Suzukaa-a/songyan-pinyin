@@ -1,44 +1,58 @@
+<div align="center">
+
 # songyan-pinyin
 
-[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
+**Modern Simplified Chinese Pinyin & Double Pinyin RIME schema, lexicon, Cantonese table, and community hotwords.**
 
-[中文](README.zh-CN.md)
+[![CI](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml/badge.svg)](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Suzukaa-a/songyan-pinyin)](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-Modern Simplified Chinese Pinyin Rime schema and lexicon for [Songyan IME](https://github.com/Suzukaa-a/songyan-android) ([iOS](https://github.com/Suzukaa-a/songyan-ios)) and desktop Rime (`librime`).
+English · [简体中文](README.zh-CN.md)
 
-- **Language & grammar models**: [github.com/Suzukaa-a/songyan-lm](https://github.com/Suzukaa-a/songyan-lm) · [huggingface.co/Suzukaa-a/songyan-lm](https://huggingface.co/Suzukaa-a/songyan-lm)
-- **Prebuilt release packages**: [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
+<br>
+
+<img src=".github/screenshots/demo.png" width="820" alt="Songyan Pinyin live demo — hotwords, niche terms, and whole-sentence reranking">
+
+</div>
+
+Built for [Songyan for Android](https://github.com/Suzukaa-a/songyan-android), [Songyan for iOS](https://github.com/Suzukaa-a/songyan-ios), and desktop RIME (`librime`).
+
+- **Prebuilt release packages:** [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
+- **Language & grammar models:** [github.com/Suzukaa-a/songyan-lm](https://github.com/Suzukaa-a/songyan-lm) · [huggingface.co/Suzukaa-a/songyan-lm](https://huggingface.co/Suzukaa-a/songyan-lm)
 
 ## Features
 
-- **4 built-in input methods** all available out of the box, sharing one dictionary and user dictionary (`user_dict: songyan_pinyin`):
+- **4 built-in input methods** out of the box, sharing one lexicon and user dictionary (`user_dict: songyan_pinyin`):
   - `songyan_pinyin` — Full Pinyin
   - `songyan_flypy` — Xiaohe Double Pinyin (小鹤双拼)
   - `songyan_double_pinyin` — Ziranma Double Pinyin (自然码双拼)
   - `songyan_mspy` — Microsoft Double Pinyin (微软双拼)
-- **Open-source lexicon**: compiled from Unicode Unihan, THUOCL, and public corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)).
-- **Single package, two-tier dictionary** (`songyan-pinyin.zip`, ~2.29M entries total, ~24 MB ZIP), both enabled by default in `songyan_pinyin.dict.yaml`:
+- **Open-source two-tier lexicon** (`songyan-pinyin.zip`, ~2.29M entries total, ~24 MB ZIP), compiled from Unicode Unihan, THUOCL, and public corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)):
   - `dicts/songyan_base.dict.yaml` — core lexicon (~1.36M entries)
-  - `dicts/songyan_extend.dict.yaml` — extended lexicon (~931K entries); on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` and redeploy to reduce memory usage
-- **Built-in conveniences**:
-  - 11 independently toggleable fuzzy pinyin pairs (applied before full-pinyin and double-pinyin algebra)
+  - `dicts/songyan_extend.dict.yaml` — extended lexicon (~931K entries); comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` on low-RAM devices to reduce memory usage
+- **Optional Cantonese lexicon (`dicts/songyan_yue.dict.yaml`):** Toggleable via `songyan_pinyin_yue.dict.yaml` (zero RAM or compile cost when off) so everyday Cantonese words and phrases can be typed directly with Full Pinyin or Double Pinyin.
+- **Automated community hotwords (`dicts/songyan_hotwords.dict.yaml`):** Periodically refreshed Chinese and mixed-English trending vocabulary with soaking-pool aging, ad/spam veto, and hybrid ML-DSA-65 + Ed25519 signed releases.
+- **Built-in conveniences:**
+  - Google AOSP (Apache-2.0) English mixed-input lexicon (`songyan_en`)
   - OpenCC script conversion (`简体` / `繁體` / `臺灣` / `香港`)
-  - English mixed input (`songyan_en`)
-  - Toggleable Emoji candidates (OpenCC)
-  - Punctuation presets (`“”` / `「」`) and quick symbol menus (`/fh`, `/bd`, `/jt`, `/sx`, `/dw`, `/sz`, `/lm`, `/xl`, `/xing`, `/bq`)
+  - Toggleable Emoji & kaomoji candidates (OpenCC)
+  - 11 independently toggleable fuzzy pinyin presets in `songyan_algebra.yaml`
+  - Punctuation presets (`“”` / `「」` / menu) and quick symbol menus (`/fh`, `/bd`, `/jt`, `/sx`, `/dw`, `/sz`, `/lm`, `/xl`, `/xing`, `/bq`)
   - Sandbox-safe Lua quick triggers (`rq`/`date`, `sj`/`time`, `xq`/`week`, `dt`, `ts`, `rmb<amount>`)
-- **Non-destructive customization**: app settings live in `songyan_app_settings.yaml`; user-authored `<schema_id>.custom.yaml` files are never overwritten and always take precedence.
+- **Non-destructive customization:** App UI settings write only to `songyan_app_settings.yaml`; user-authored `<schema_id>.custom.yaml` files are never overwritten and always take precedence.
 
 ## Installation
 
 ### Songyan IME (Android / iOS)
 
-Download the latest `songyan-pinyin.zip` from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) (or install directly from Songyan IME settings) and import it.
+- **iOS:** Bundled with Songyan and prepared automatically on first launch.
+- **Android:** One-tap install from onboarding or **Settings → Input schemes**, with in-app update suggestions when a new release is available. You can also import `songyan-pinyin.zip` manually from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest).
 
-### Desktop Rime (Squirrel / Weasel / Fcitx5-Rime / IBus-Rime)
+### Desktop RIME (Squirrel / Weasel / Fcitx5-Rime / IBus-Rime)
 
 1. Download `songyan-pinyin.zip` from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest).
-2. Extract its contents into your Rime user data directory.
+2. Extract its contents into your RIME user data directory.
 3. Optional: to reduce memory on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml`.
 4. Optional: to enable double-pinyin schemas alongside full pinyin, add them to `default.custom.yaml`:
    ```yaml
@@ -49,12 +63,12 @@ Download the latest `songyan-pinyin.zip` from [GitHub Releases](https://github.c
        - schema: songyan_double_pinyin
        - schema: songyan_mspy
    ```
-5. Redeploy Rime.
+5. Redeploy RIME.
 
 ## Repository Layout
 
-- `schema/` — Rime schemas, algebra presets, symbols, English mixed-input dictionary, Lua quick triggers, and OpenCC emoji table
-- `builder/` — lexicon compiler (`compile_rime_dict.py`), source verifier (`verify_data_sources.py`), and deterministic ZIP release packager (`package_songyan_scheme.py`)
+- `schema/` — RIME schemas, algebra presets, symbols, Cantonese & English dictionaries, Lua quick triggers, and OpenCC emoji mappings
+- `builder/` — lexicon compiler (`compile_rime_dict.py`), English/Cantonese builders (`build_en_dict.py`, `build_yue_dict.py`), community hotwords pipeline (`build_hotwords.py`, `hotwords_*.py`, `mldsa65.py`), source verifier (`verify_data_sources.py`), and deterministic ZIP packager (`package_songyan_scheme.py`)
 - `tests/` — real-`librime` integration test suite (`test_schema_librime.py`)
 - `DATA_SOURCES.lock` & `NOTICE` — provenance lockfile and third-party data attributions
 
@@ -76,6 +90,17 @@ python3 builder/package_songyan_scheme.py \
   --out-dir dist
 ```
 
+## Songyan Ecosystem
+
+| Repository | Description |
+| --- | --- |
+| **songyan-pinyin** (this repo) | Modern Simplified Chinese Pinyin & Double Pinyin RIME scheme, lexicon, Cantonese table & hotwords |
+| [songyan-android](https://github.com/Suzukaa-a/songyan-android) | Customizable RIME keyboard for Android |
+| [songyan-ios](https://github.com/Suzukaa-a/songyan-ios) | Customizable RIME keyboard for iPhone and iPad |
+| [songyan-lm](https://github.com/Suzukaa-a/songyan-lm) | On-device `.sylm` language models, `.sygr` grammar models, C++ `mmap` runtimes & `librime` plugin |
+| [songyan-asr](https://github.com/Suzukaa-a/songyan-asr) | On-device streaming Mandarin / Cantonese / English ASR (`.syasr`) & standalone Android addon |
+| [songyan-themes](https://github.com/Suzukaa-a/songyan-themes) | Static web appearance editor ([open online](https://suzukaa-a.github.io/songyan-themes/)) shared by Android & iOS |
+
 ## License
 
-This repository is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright © 2026 Suzukaa-a. [GPL-3.0-only](LICENSE). See [NOTICE](NOTICE) for third-party data attributions.
