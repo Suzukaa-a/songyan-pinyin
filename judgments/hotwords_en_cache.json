@@ -67,6 +67,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "avengers": {
+      "pinyin": "Avengers",
+      "tier": "niche",
+      "reason": "gray_ok:ip",
+      "p_useful": 0.63,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.02,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
     "ayaneo": {
       "pinyin": "AYANEO",
       "tier": "trend",
@@ -154,6 +165,17 @@
       "p_risk": 0.01,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "casdoor": {
+      "pinyin": "Casdoor",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.68,
+      "p_valid": 0.96,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
     },
     "cleanshot": {
       "pinyin": "CleanShot",
@@ -265,6 +287,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "duskbloods": {
+      "pinyin": "Duskbloods",
+      "tier": "trend",
+      "reason": "game",
+      "p_useful": 0.72,
+      "p_valid": 0.926,
+      "p_ad": 0.01,
+      "p_risk": 0.02,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "embeddinggemma": {
       "pinyin": "EmbeddingGemma",
       "tier": "trend",
@@ -286,6 +319,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "epicgames": {
+      "pinyin": "EpicGames",
+      "tier": "core",
+      "reason": "brand",
+      "p_useful": 0.872,
+      "p_valid": 0.96,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "eveonline": {
       "pinyin": "EVEOnline",
@@ -309,6 +353,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "findx": {
+      "pinyin": "FindX",
+      "tier": "niche",
+      "reason": "gray_ok:brand",
+      "p_useful": 0.68,
+      "p_valid": 0.88,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
     "fitbit": {
       "pinyin": "Fitbit",
       "tier": "trend",
@@ -319,6 +374,17 @@
       "p_risk": 0.01,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "fortnite": {
+      "pinyin": "Fortnite",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.904,
+      "p_valid": 0.976,
+      "p_ad": 0.03,
+      "p_risk": 0.02,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "forza": {
       "pinyin": "Forza",
@@ -419,6 +485,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "hbm": {
+      "pinyin": "HBM",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.726,
+      "p_valid": 0.956,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "hellogithub": {
       "pinyin": "HelloGitHub",
       "tier": "trend",
@@ -429,6 +506,28 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "hololive": {
+      "pinyin": "hololive",
+      "tier": "core",
+      "reason": "ip",
+      "p_useful": 0.86,
+      "p_valid": 0.966,
+      "p_ad": 0.02,
+      "p_risk": 0.02,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
+    "honkaistarrail": {
+      "pinyin": "HonkaiStarRail",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.93,
+      "p_valid": 0.958,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "huggingface": {
       "pinyin": "HuggingFace",
@@ -463,6 +562,39 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "ign": {
+      "pinyin": "IGN",
+      "tier": "trend",
+      "reason": "gray_ok:brand",
+      "p_useful": 0.8,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
+    "infisical": {
+      "pinyin": "Infisical",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.64,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
+    "iqoo": {
+      "pinyin": "iQOO",
+      "tier": "core",
+      "reason": "brand",
+      "p_useful": 0.856,
+      "p_valid": 0.966,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "jdm": {
       "pinyin": "JDM",
       "tier": "niche",
@@ -484,6 +616,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "jpegxl": {
+      "pinyin": "JPEGXL",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.714,
+      "p_valid": 0.878,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "kiiikiii": {
       "pinyin": "KiiiKiii",
@@ -517,6 +660,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "ktransformers": {
+      "pinyin": "KTransformers",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.786,
+      "p_valid": 0.96,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "labubu": {
       "pinyin": "Labubu",
@@ -573,6 +727,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "ltx": {
+      "pinyin": "LTX",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.58,
+      "p_valid": 0.86,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
     "lunatranslator": {
       "pinyin": "LunaTranslator",
       "tier": "trend",
@@ -606,6 +771,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "marvelrivals": {
+      "pinyin": "MarvelRivals",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.886,
+      "p_valid": 0.96,
+      "p_ad": 0.03,
+      "p_risk": 0.01,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "matebook": {
       "pinyin": "MateBook",
       "tier": "core",
@@ -616,6 +792,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-11"
+    },
+    "matepad": {
+      "pinyin": "MatePad",
+      "tier": "trend",
+      "reason": "brand",
+      "p_useful": 0.844,
+      "p_valid": 0.966,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "mbti": {
       "pinyin": "MBTI",
@@ -683,6 +870,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "moonshot": {
+      "pinyin": "Moonshot",
+      "tier": "trend",
+      "reason": "brand",
+      "p_useful": 0.744,
+      "p_valid": 0.968,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "mujica": {
       "pinyin": "Mujica",
       "tier": "trend",
@@ -693,6 +891,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "musicfree": {
+      "pinyin": "MusicFree",
+      "tier": "trend",
+      "reason": "gray_ok:app",
+      "p_useful": 0.7,
+      "p_valid": 0.96,
+      "p_ad": 0.01,
+      "p_risk": 0.02,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
     },
     "nanobanana": {
       "pinyin": "NanoBanana",
@@ -715,6 +924,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "nemotron": {
+      "pinyin": "Nemotron",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.748,
+      "p_valid": 0.972,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "newjeans": {
       "pinyin": "NewJeans",
@@ -749,6 +969,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "olmo": {
+      "pinyin": "Olmo",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.71,
+      "p_valid": 0.962,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "onedrive": {
       "pinyin": "OneDrive",
       "tier": "trend",
@@ -781,6 +1012,17 @@
       "p_risk": 0.01,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "openui": {
+      "pinyin": "OpenUI",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.62,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
     },
     "oppo": {
       "pinyin": "OPPO",
@@ -815,6 +1057,17 @@
       "zone": "green",
       "decided_at": "2026-12-11"
     },
+    "pathofexile": {
+      "pinyin": "PathOfExile",
+      "tier": "trend",
+      "reason": "game",
+      "p_useful": 0.832,
+      "p_valid": 0.938,
+      "p_ad": 0.02,
+      "p_risk": 0.01,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "pearlabyss": {
       "pinyin": "PearlAbyss",
       "tier": "trend",
@@ -836,6 +1089,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "piclist": {
+      "pinyin": "PicList",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.68,
+      "p_valid": 0.96,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
     },
     "postgres": {
       "pinyin": "Postgres",
@@ -914,6 +1178,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-11"
     },
+    "rivian": {
+      "pinyin": "Rivian",
+      "tier": "niche",
+      "reason": "gray_ok:brand",
+      "p_useful": 0.62,
+      "p_valid": 0.97,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
+    },
     "rtx": {
       "pinyin": "RTX",
       "tier": "core",
@@ -924,6 +1199,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "ruoyi": {
+      "pinyin": "RuoYi",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.78,
+      "p_valid": 0.968,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "ryzen": {
       "pinyin": "Ryzen",
@@ -969,6 +1255,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "shizuku": {
+      "pinyin": "Shizuku",
+      "tier": "trend",
+      "reason": "app",
+      "p_useful": 0.756,
+      "p_valid": 0.972,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "silksong": {
       "pinyin": "Silksong",
       "tier": "core",
@@ -990,6 +1287,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "snk": {
+      "pinyin": "SNK",
+      "tier": "trend",
+      "reason": "gray_ok:game",
+      "p_useful": 0.72,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-13"
     },
     "solidigm": {
       "pinyin": "Solidigm",
@@ -1090,6 +1398,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "taketwo": {
+      "pinyin": "TakeTwo",
+      "tier": "trend",
+      "reason": "brand",
+      "p_useful": 0.744,
+      "p_valid": 0.864,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "tcl": {
       "pinyin": "TCL",
       "tier": "trend",
@@ -1178,6 +1497,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "unsloth": {
+      "pinyin": "Unsloth",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.804,
+      "p_valid": 0.96,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
     "visionpro": {
       "pinyin": "VisionPro",
       "tier": "trend",
@@ -1221,6 +1551,50 @@
       "p_risk": 0.03,
       "zone": "green",
       "decided_at": "2026-12-08"
+    },
+    "witcher": {
+      "pinyin": "Witcher",
+      "tier": "trend",
+      "reason": "game",
+      "p_useful": 0.76,
+      "p_valid": 0.956,
+      "p_ad": 0.02,
+      "p_risk": 0.03,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
+    "wutheringwaves": {
+      "pinyin": "WutheringWaves",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.898,
+      "p_valid": 0.948,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
+    "wwdc": {
+      "pinyin": "WWDC",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.838,
+      "p_valid": 0.972,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
+    },
+    "zenlesszonezero": {
+      "pinyin": "ZenlessZoneZero",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.916,
+      "p_valid": 0.954,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-13"
     },
     "zerotier": {
       "pinyin": "ZeroTier",
@@ -1298,6 +1672,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "beos": {
+      "reason": "red:tech",
+      "p_useful": 0.378,
+      "p_valid": 0.956,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
+    },
     "bielik": {
       "reason": "r1_red:niche",
       "p_useful": 0.28,
@@ -1306,6 +1689,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "bitsummit": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.55,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-13"
     },
     "blocksite": {
       "reason": "r1_red:niche",
@@ -1370,6 +1762,15 @@
       "zone": "red",
       "decided_at": "2026-12-11"
     },
+    "cuga": {
+      "reason": "red:niche",
+      "p_useful": 0.302,
+      "p_valid": 0.828,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
+    },
     "dbcart": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -1387,6 +1788,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "decepticon": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.4,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.01,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-13"
     },
     "doordash": {
       "reason": "red:niche",
@@ -1496,6 +1906,33 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "hikyuu": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.45,
+      "p_valid": 0.92,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-13"
+    },
+    "idroid": {
+      "reason": "red:niche",
+      "p_useful": 0.344,
+      "p_valid": 0.888,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
+    },
+    "jarvisbench": {
+      "reason": "red:niche",
+      "p_useful": 0.344,
+      "p_valid": 0.908,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
+    },
     "jensenhuang": {
       "reason": "gray_rej:niche",
       "p_useful": 0.4,
@@ -1586,6 +2023,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "midivla": {
+      "reason": "red:niche",
+      "p_useful": 0.306,
+      "p_valid": 0.906,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
+    },
     "nand": {
       "reason": "red:niche",
       "p_useful": 0.42,
@@ -1639,6 +2085,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "persistentmode": {
+      "reason": "red:niche",
+      "p_useful": 0.27,
+      "p_valid": 0.796,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
     },
     "phimint": {
       "reason": "r1_red:niche",
@@ -1739,6 +2194,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "romo": {
+      "reason": "gray_rej:brand",
+      "p_useful": 0.52,
+      "p_valid": 0.9,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-13"
+    },
     "rustanything": {
       "reason": "r1_red:niche",
       "p_useful": 0.28,
@@ -1748,6 +2212,15 @@
       "zone": "red",
       "decided_at": "2026-12-11"
     },
+    "samwaf": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.52,
+      "p_valid": 0.95,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-13"
+    },
     "sandai": {
       "reason": "red:niche",
       "p_useful": 0.326,
@@ -1756,6 +2229,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-11"
+    },
+    "sequoiax": {
+      "reason": "red:niche",
+      "p_useful": 0.306,
+      "p_valid": 0.852,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
     },
     "shirudo": {
       "reason": "r1_red:niche",
@@ -1774,6 +2256,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "smartmom": {
+      "reason": "red:niche",
+      "p_useful": 0.294,
+      "p_valid": 0.918,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
     },
     "snesmaker": {
       "reason": "red:niche",
@@ -1837,6 +2328,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "tapnow": {
+      "reason": "red:niche",
+      "p_useful": 0.428,
+      "p_valid": 0.93,
+      "p_ad": 0.12,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
     },
     "termexo": {
       "reason": "r1_red:niche",
@@ -1954,6 +2454,15 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "wtt": {
+      "reason": "red:niche",
+      "p_useful": 0.488,
+      "p_valid": 0.848,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-13"
     }
   }
 }
