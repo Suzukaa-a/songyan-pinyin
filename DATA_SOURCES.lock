@@ -16,7 +16,7 @@
         "kMandarin",
         "kHanyuPinlu",
         "kSimplifiedVariant",
-        "kCantonese (reserved)"
+        "kCantonese"
       ]
     },
     {
@@ -118,15 +118,6 @@
       "v3_chars": 60000012
     },
     {
-      "id": "wenet",
-      "repo": "TaurenMountain/WenetSpeech-Formal",
-      "url": "https://huggingface.co/datasets/TaurenMountain/WenetSpeech-Formal",
-      "version": "4895e1b4bab4937c0ef5b5ca42dc0fbbd0437e71",
-      "license": "CC-BY-4.0",
-      "license_status": "verified_permissive",
-      "v3_chars": 11119647
-    },
-    {
       "id": "wildchat",
       "repo": "allenai/WildChat-1M",
       "url": "https://huggingface.co/datasets/allenai/WildChat-1M",
@@ -134,6 +125,15 @@
       "license": "ODC-By-1.0",
       "license_status": "verified_permissive",
       "v3_chars": 10674061
+    },
+    {
+      "id": "wildchat_48m",
+      "repo": "allenai/WildChat-4.8M",
+      "url": "https://huggingface.co/datasets/allenai/WildChat-4.8M",
+      "version": "main",
+      "license": "ODC-By-1.0",
+      "license_status": "verified_permissive",
+      "notes": "Expanded multi-turn conversational corpus replacing upstream-NC speech transcripts"
     },
     {
       "id": "dianping",
@@ -199,13 +199,43 @@
       "notes": "Cantonese parallel sentences (yue split) for songyan_yue.dict.yaml"
     },
     {
-      "id": "legco_yue",
-      "repo": "JackyHoCL/legco-yue-asr-transcript",
-      "url": "https://huggingface.co/datasets/JackyHoCL/legco-yue-asr-transcript",
-      "version": "main",
-      "license": "Apache-2.0",
+      "id": "hplt3_yue",
+      "repo": "HPLT/HPLT-3.0",
+      "config": "yue_Hant",
+      "url": "https://data.hplt-project.org/three/sorted/yue_Hant.map",
+      "version": "3.0",
+      "license": "CC0-1.0",
       "license_status": "verified_permissive",
-      "notes": "HK LegCo spoken Cantonese transcripts (sentence column only) for songyan_yue.dict.yaml"
+      "notes": "HPLT 3.0 Traditional Cantonese web corpus for Cantonese lexicon & LM"
+    },
+    {
+      "id": "bouquet_yue",
+      "repo": "facebook/bouquet",
+      "config": "yue_Hant",
+      "url": "https://huggingface.co/datasets/facebook/bouquet",
+      "version": "main",
+      "license": "CC-BY-4.0",
+      "license_status": "verified_permissive",
+      "notes": "Meta BOUQuET Cantonese benchmark/conversational sentences"
+    },
+    {
+      "id": "common_voice_22_yue",
+      "repo": "fsicoli/common_voice_22_0",
+      "config": "yue+zh-HK",
+      "url": "https://huggingface.co/datasets/fsicoli/common_voice_22_0",
+      "version": "22.0",
+      "license": "CC0-1.0",
+      "license_status": "verified_permissive",
+      "notes": "Mozilla Common Voice 22.0 Cantonese (yue + zh-HK) transcripts"
+    },
+    {
+      "id": "rime_cantonese",
+      "repo": "rime/rime-cantonese",
+      "url": "https://github.com/rime/rime-cantonese",
+      "version": "main",
+      "license": "CC-BY-4.0",
+      "license_status": "verified_permissive",
+      "notes": "HK Cantonese Jyutping reading reference cross-checked with Unihan kCantonese (Unicode-3.0)"
     },
     {
       "id": "fineweb2_yue",

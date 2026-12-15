@@ -1,0 +1,109 @@
+# Rime schema — Songyan Cantonese Jyutping / 松烟粤拼 (GPL-3.0-only)
+# encoding: utf-8
+
+schema:
+  schema_id: songyan_jyutping
+  name: 松烟粤拼
+  version: "1.0.0"
+  author:
+    - Songyan Contributors
+  description: |
+    松烟现代香港粤语拼音方案（标准 LSHK 粤拼，无需输入声调数字）。支持中英混输、繁简切换、Emoji、标点符号与日期快捷输入。
+  dependencies:
+    - songyan_en
+
+switches:
+  - name: ascii_mode
+    states: [ 粵, 英 ]
+  - options: [ zh_hk_native, simplification ]
+    states: [ 繁體, 简体 ]
+    reset: 0
+  - name: full_shape
+    states: [ 半角, 全角 ]
+    reset:
+      __include: songyan_app_settings:/full_shape_reset
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+    reset:
+      __include: songyan_app_settings:/ascii_punct_reset
+  - name: emoji
+    states: [ 😶, 😄 ]
+    reset:
+      __include: songyan_app_settings:/emoji_reset
+
+engine:
+  processors:
+    __include: songyan_base:/engine_pinyin/processors
+  segmentors:
+    __include: songyan_base:/engine_pinyin/segmentors
+  translators:
+    - punct_translator
+    - script_translator
+    - table_translator@songyan_en
+    - lua_translator@*songyan_csw
+    - lua_translator@*songyan_date
+  filters:
+    - simplifier@simplification
+    - simplifier@emoji
+    - uniquifier
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    # Standard toneless LSHK Jyutping (strip tone digits if any extended dict carries them).
+    - xform/[1-6]$//
+    # Single-letter and digraph initial abbreviations (`hg` -> 香港, `mg` -> 唔該, `ngd` -> 我哋).
+    - abbrev/^([a-z]).+$/$1/
+    - abbrev/^([gk]w|ng).+$/$1/
+    # Common HK everyday forgiving derivations (lazy ng- initial, n-/l-, gw-/g- before o, jyu/yu).
+    - derive/^ng(?=[aeiou])//
+    - derive/^n(?=[aeiou])/l/
+    - derive/^([gk])w(?=o)/$1/
+    - derive/^jyu/yu/
+
+translator:
+  dictionary: songyan_jyutping
+  prism: songyan_jyutping
+  user_dict: songyan_jyutping
+  db_class: userdb
+  enable_user_dict: true
+  enable_sentence: true
+  enable_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  max_phrase_length: 8
+  initial_quality: 1.2
+  max_homophones:
+    __include: songyan_app_settings:/songyan_grammar/max_homophones
+
+songyan_en:
+  __include: songyan_base:/songyan_en
+
+songyan_date:
+  __include: songyan_base:/songyan_date
+
+simplification:
+  option_name: simplification
+  opencc_config: hk2s.json
+
+emoji:
+  __include: songyan_base:/emoji
+
+punctuator:
+  __include: songyan_base:/punctuator
+
+recognizer:
+  __include: songyan_base:/recognizer
+
+key_binder:
+  __include: songyan_base:/key_binder
+
+songyan_grammar:
+  __include: songyan_base:/songyan_grammar
+
+songyan_lm:
+  sentence_prior_weight: 0.25
+  allowed_packs:
+    - yue
+    - en

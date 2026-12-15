@@ -20,6 +20,7 @@ entrypoints:
     - songyan_flypy
     - songyan_double_pinyin
     - songyan_mspy
+    - songyan_jyutping
 dictionaries:
   - name: songyan_pinyin
     file: songyan_pinyin.dict.yaml
@@ -36,6 +37,12 @@ dictionaries:
         file: dicts/songyan_yue.dict.yaml
         defaultEnabled: false
         note: 可选粤语扩展词库（默认关闭，通过 translator_patch 切换至 songyan_pinyin_yue 启用）
+  - name: songyan_jyutping
+    file: songyan_jyutping.dict.yaml
+    sharedUserDict: songyan_jyutping
+    modules:
+      - dicts/songyan_jyutping_chars.dict.yaml
+    note: 原生香港粤语粤拼词库（无需声调数字）
   - name: songyan_en
     file: songyan_en.dict.yaml
     modules:

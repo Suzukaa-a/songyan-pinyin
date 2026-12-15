@@ -117,7 +117,32 @@ MODERN_SUPPLEMENT: list[tuple[str, int, bool]] = [
     ("Taobao", 135, True),
     ("Douyin", 135, True),
     ("Xiaohongshu", 125, True),
+    ("RedNote", 138, True),
     ("Zhihu", 130, True),
+    ("Siri", 136, True),
+    ("Jira", 134, True),
+    ("Dify", 134, True),
+    ("Coze", 132, True),
+    ("Trae", 132, True),
+    ("Windsurf", 134, True),
+    ("Manus", 134, True),
+    ("NotebookLM", 134, True),
+    ("Perplexity", 134, True),
+    ("SGLang", 134, True),
+    ("Unsloth", 132, True),
+    ("MLflow", 130, True),
+    ("Stripe", 132, False),
+    ("Playwright", 134, False),
+    ("pnpm", 132, True),
+    ("npm", 136, True),
+    ("conda", 132, False),
+    ("ffmpeg", 134, False),
+    ("nvim", 130, False),
+    ("zsh", 132, False),
+    ("DDL", 138, True),
+    ("CDN", 138, True),
+    ("matcha", 132, False),
+    ("americano", 132, False),
     ("Telegram", 140, True),
     ("WhatsApp", 145, True),
     ("Instagram", 145, True),
@@ -170,11 +195,98 @@ MODERN_SUPPLEMENT: list[tuple[str, int, bool]] = [
     ("MongoDB", 130, True),
     ("PyTorch", 140, True),
     ("TensorFlow", 135, True),
-    ("vLLM", 130, True),
+    ("vLLM", 135, True),
     ("ONNX", 130, True),
     ("CUDA", 135, True),
-    ("LoRA", 130, True),
+    ("Triton", 135, True),
+    ("LoRA", 135, True),
+    ("HuggingFace", 145, True),
+    ("Colab", 140, True),
+    ("LangChain", 138, True),
+    ("LangGraph", 132, True),
+    ("LlamaIndex", 130, True),
+    ("Pydantic", 134, True),
+    ("GGUF", 134, True),
+    ("RLHF", 132, True),
+    ("GRPO", 132, True),
+    ("DeepSpeed", 132, True),
+    ("TensorRT", 134, True),
+    ("CoreML", 132, True),
+    ("WebGPU", 132, True),
+    ("MLX", 132, True),
+    ("FlashAttention", 130, True),
+    ("Tokenizer", 132, True),
+    ("Rerank", 130, True),
+    ("FineTune", 132, True),
+    ("WandB", 130, True),
+    ("ElevenLabs", 132, True),
+    ("SDXL", 130, True),
+    ("Jupyter", 136, True),
+    ("Kaggle", 134, True),
+    ("arXiv", 136, True),
+    ("NeurIPS", 132, True),
+    ("ICML", 130, True),
+    ("ICLR", 130, True),
+    ("CVPR", 130, True),
     ("Markdown", 135, True),
+    ("FastAPI", 140, True),
+    ("WebRTC", 140, True),
+    ("WebSocket", 136, True),
+    ("Protobuf", 134, True),
+    ("FlatBuffers", 128, True),
+    ("DuckDB", 135, True),
+    ("ClickHouse", 134, True),
+    ("Milvus", 130, True),
+    ("Qdrant", 130, True),
+    ("Pinecone", 130, True),
+    ("Terraform", 136, True),
+    ("Grafana", 135, True),
+    ("Datadog", 130, True),
+    ("OpenTelemetry", 130, True),
+    ("Ansible", 130, True),
+    ("ArgoCD", 130, True),
+    ("Istio", 130, True),
+    ("Traefik", 128, True),
+    ("MinIO", 130, True),
+    ("etcd", 130, True),
+    ("eBPF", 132, True),
+    ("QUIC", 132, True),
+    ("CORS", 134, True),
+    ("OIDC", 130, True),
+    ("WebAuthn", 130, True),
+    ("Passkey", 134, True),
+    ("RBAC", 132, True),
+    ("DevOps", 136, True),
+    ("MLOps", 132, True),
+    ("CICD", 134, True),
+    ("GitOps", 130, True),
+    ("Vulkan", 134, True),
+    ("Skia", 132, True),
+    ("TestFlight", 136, True),
+    ("AppStore", 136, True),
+    ("PlayStore", 132, True),
+    ("SwiftPM", 130, True),
+    ("KMP", 130, True),
+    ("Pytest", 134, True),
+    ("mypy", 130, True),
+    ("ESLint", 132, True),
+    ("Webpack", 132, True),
+    ("Vitest", 130, True),
+    ("Deno", 132, True),
+    ("Turborepo", 128, True),
+    ("Nuxt", 130, True),
+    ("Shadcn", 132, True),
+    ("Prisma", 132, True),
+    ("tRPC", 130, True),
+    ("Hono", 128, True),
+    ("Dockerfile", 134, True),
+    ("Makefile", 134, True),
+    ("Neovim", 134, True),
+    ("Tmux", 134, True),
+    ("NixOS", 132, True),
+    ("Alacritty", 128, True),
+    ("WezTerm", 128, True),
+    ("iTerm", 132, True),
     # Programming languages & frameworks
     ("Python", 155, True),
     ("JavaScript", 150, True),
@@ -266,6 +378,22 @@ MODERN_SUPPLEMENT: list[tuple[str, int, bool]] = [
     ("FPS", 145, True),
     ("KPI", 140, True),
     ("OKR", 140, True),
+    ("CEO", 145, True),
+    ("CTO", 140, True),
+    ("CFO", 135, True),
+    ("COO", 135, True),
+    ("SRE", 135, True),
+    ("HR", 140, True),
+    ("QA", 140, True),
+    ("RD", 135, True),
+    ("PM", 140, True),
+    ("Ops", 132, False),
+    ("Uber", 140, True),
+    ("Starbucks", 135, True),
+    ("Zoom", 140, True),
+    ("Slack", 140, True),
+    ("latte", 130, False),
+    ("debug", 138, False),
     ("ROI", 135, True),
     ("QPS", 135, True),
     ("SLA", 130, True),
@@ -290,6 +418,30 @@ MODERN_SUPPLEMENT: list[tuple[str, int, bool]] = [
     ("async", 135, False),
     ("await", 135, False),
     ("rebase", 135, False),
+    ("merge", 140, False),
+    ("deploy", 140, False),
+    ("standup", 130, False),
+    ("latency", 135, False),
+    ("benchmark", 135, False),
+    ("agent", 140, False),
+    ("mmap", 134, False),
+    ("monorepo", 134, False),
+    ("refactor", 136, False),
+    ("linter", 132, False),
+    ("docstring", 130, False),
+    ("middleware", 134, False),
+    ("sharding", 132, False),
+    ("oncall", 134, False),
+    ("runbook", 130, False),
+    ("coldstart", 128, False),
+    ("PR", 140, True),
+    ("LGTM", 136, True),
+    ("RFC", 132, True),
+    ("PRD", 134, True),
+    ("FYI", 136, True),
+    ("EOD", 132, True),
+    ("TLDR", 134, True),
+    ("CHANGELOG", 132, True),
     ("hotfix", 135, False),
     ("dogfood", 125, False),
     ("todo", 140, False),
@@ -310,13 +462,50 @@ MODERN_SUPPLEMENT: list[tuple[str, int, bool]] = [
     ("blog", 140, False),
 ]
 
+# Alphanumeric tech terms surfaced via pure-alpha Rime speller aliases (since Rime
+# digits select candidates rather than composing letters).
+ALPHA_ALIASES: list[tuple[str, str, int]] = [
+    ("k8s", "kube", 136),
+    ("OAuth2", "oauth", 132),
+]
+
+
+def _load_corpus_freq(path: Path) -> dict[str, int]:
+    """Load optional permissive English corpus word-frequency TSV (`word\\tcount`, plain or .gz)."""
+    raw = gzip.decompress(path.read_bytes()).decode("utf-8", errors="replace") if path.suffix == ".gz" else path.read_text(encoding="utf-8")
+    counts: dict[str, int] = {}
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = s.split("\t")
+        if len(parts) < 2:
+            continue
+        word, cnt_s = parts[0].strip(), parts[1].strip()
+        if not PURE_ALPHA_RE.match(word):
+            continue
+        try:
+            cnt = int(cnt_s)
+        except ValueError:
+            continue
+        if cnt <= 0:
+            continue
+        lo = word.lower()
+        if cnt > counts.get(lo, 0):
+            counts[lo] = cnt
+    return counts
+
 
 def aosp_freq_to_weight(f: int) -> int:
     """Convert AOSP logarithmic frequency (1..222) back to linear Rime weight."""
     return max(1, int(round(10.0 ** (f / 40.0))))
 
 
-def build_entries(aosp_gz: Path, min_freq: int = 45) -> list[tuple[str, str, int]]:
+def build_entries(
+    aosp_gz: Path,
+    min_freq: int = 45,
+    corpus_freq_path: Path | None = None,
+) -> list[tuple[str, str, int]]:
     text = gzip.decompress(aosp_gz.read_bytes()).decode("utf-8")
 
     # Best AOSP record per lowercase key: code -> (display_word, freq)
@@ -366,6 +555,17 @@ def build_entries(aosp_gz: Path, min_freq: int = 45) -> list[tuple[str, str, int
             if f > prev_f or (f == prev_f and prev_word.isupper() and not word.isupper()):
                 best[lo] = (word, f)
 
+    # Optional corpus-frequency boost hook for permissive English corpus TSVs (e.g. FineWeb-2 / WildChat)
+    if corpus_freq_path is not None:
+        corpus_counts = _load_corpus_freq(corpus_freq_path)
+        for lo, cnt in corpus_counts.items():
+            if lo not in best or cnt < 20:
+                continue
+            prev_word, prev_f = best[lo]
+            boosted_f = min(175, int(round(45 + 32.0 * math.log10(cnt))))
+            if boosted_f > prev_f:
+                best[lo] = (prev_word, boosted_f)
+
     # Merge curated modern tech & brand terms.
     # For proper-cased brands that also exist as lowercase words (e.g. "app",
     # "android", "python", "google"), store proper-cased primary AND keep a
@@ -384,6 +584,9 @@ def build_entries(aosp_gz: Path, min_freq: int = 45) -> list[tuple[str, str, int
                 best[lo] = (display, max(prev_f, eff_f))
             else:
                 best[lo] = (prev_word, max(prev_f, eff_f))
+
+    for display, alias_code, eff_f in ALPHA_ALIASES:
+        extra_variants.append((display, alias_code, aosp_freq_to_weight(eff_f)))
 
     # Add no-apostrophe aliases for contractions (e.g. `dont` -> `don't`,
     # `cant` -> `can't`) when unambiguous or overwhelmingly preferred on mobile.
@@ -425,7 +628,7 @@ def write_dict(rows: list[tuple[str, str, int]], out_path: Path) -> None:
         "# Regenerate via: python3 builder/build_en_dict.py",
         "---",
         "name: dicts/songyan_en",
-        'version: "2026-12-04"',
+        'version: "2026-12-14"',
         "sort: by_weight",
         "use_preset_vocabulary: false",
         "...",
@@ -441,9 +644,15 @@ def main() -> None:
     p.add_argument("--aosp-gz", type=Path, default=DEFAULT_AOSP_GZ)
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     p.add_argument("--min-freq", type=int, default=45)
+    p.add_argument(
+        "--corpus-freq",
+        type=Path,
+        default=None,
+        help="Optional permissive English word-frequency TSV (`word\\tcount`, plain or .gz) to boost modern word weights.",
+    )
     args = p.parse_args()
 
-    rows = build_entries(args.aosp_gz, min_freq=args.min_freq)
+    rows = build_entries(args.aosp_gz, min_freq=args.min_freq, corpus_freq_path=args.corpus_freq)
     write_dict(rows, args.out)
     print(f"Wrote {len(rows)} entries to {args.out} ({args.out.stat().st_size:,} bytes)")
 

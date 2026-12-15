@@ -16,17 +16,20 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "builder"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import build_en_dict as bed  # noqa: E402
 import build_hotwords as bh  # noqa: E402
 import compile_rime_dict as compiler  # noqa: E402
 import hotwords_llm as llm  # noqa: E402
 import hotwords_pinyin as hp  # noqa: E402
 import hotwords_sources as src  # noqa: E402
 import test_schema_librime as rime_test  # noqa: E402
+import verify_data_sources as vds  # noqa: E402
 
 
 class HotwordsSourcesTests(unittest.TestCase):
@@ -752,6 +755,145 @@ class HotwordsEnglishAndDualManifestTests(unittest.TestCase):
             (d / "songyan_en_hotwords.dict.yaml.gz").write_bytes(bytes(tampered_en))
             with self.assertRaises(ValueError):
                 bh.verify_signed_release(d, mldsa65_public_key_b64=pqc_pub, ed25519_public_key_b64=ed_pub)
+
+
+class ComplianceAndEnHotwordsFormatTests(unittest.TestCase):
+    def test_zero_nc_compliance_and_nc_rejection(self) -> None:
+        res = vds.verify_lock(strict_permissive=True)
+        self.assertEqual(res["nc_audit"], "clean")
+        self.assertEqual(res["flagged_needs_review"], [])
+
+        # Confirm _check_zero_nc rejects NC licenses and known upstream-NC repos
+        with self.assertRaises(ValueError):
+            vds._check_zero_nc({
+                "corpora": [{"id": "bad_nc", "repo": "org/ds", "license": "CC-BY-NC-4.0", "license_status": "verified_permissive"}]
+            })
+        with self.assertRaises(ValueError):
+            vds._check_zero_nc({
+                "corpora": [{"id": "bad_legco", "repo": "JackyHoCL/legco-yue-asr-transcript", "license": "Apache-2.0", "license_status": "verified_permissive"}]
+            })
+        with self.assertRaises(ValueError):
+            vds._check_zero_nc({
+                "corpora": [{"id": "bad_wenet", "repo": "TaurenMountain/WenetSpeech-Formal", "license": "CC-BY-4.0", "license_status": "verified_permissive"}]
+            })
+
+    def test_en_master_dict_and_corpus_freq_hook(self) -> None:
+        p = ROOT / "schema" / "dicts" / "songyan_en.dict.yaml"
+        words: set[str] = set()
+        in_body = False
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if not in_body:
+                if line.strip() == "...":
+                    in_body = True
+                continue
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            parts = s.split("\t")
+            self.assertEqual(len(parts), 3, f"Expected 3 tab-separated columns: {line!r}")
+            disp, code, wt_s = parts
+            self.assertTrue(all(ch.isalpha() and ch.islower() or ch == "'" for ch in code), f"Invalid code: {code!r}")
+            self.assertGreater(int(wt_s), 0)
+            words.add(disp)
+
+        for must_have in (
+            "WebRTC", "FastAPI", "Colab", "mmap", "k8s", "OAuth2", "HuggingFace",
+            "LangChain", "DuckDB", "GGUF", "GRPO", "vLLM", "FlashAttention", "DeepSeek", "Qwen",
+        ):
+            self.assertIn(must_have, words)
+
+        # Verify optional --corpus-freq hook boosts existing AOSP word weights cleanly
+        import gzip as _gzip
+
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            mini_aosp = d / "aosp.combined.gz"
+            mini_aosp.write_bytes(
+                _gzip.compress(b"dictionary=main:en,version=54\nword=latency,f=80\nword=hello,f=160\n")
+            )
+            freq_tsv = d / "freq.tsv"
+            freq_tsv.write_text("latency\t50000\n# comment\n123bad\t99999\n", encoding="utf-8")
+
+            base_rows = dict(((w, c), wt) for w, c, wt in bed.build_entries(mini_aosp))
+            boosted_rows = dict(((w, c), wt) for w, c, wt in bed.build_entries(mini_aosp, corpus_freq_path=freq_tsv))
+            self.assertGreater(boosted_rows[("latency", "latency")], base_rows[("latency", "latency")])
+            self.assertIn(("k8s", "kube"), boosted_rows)
+            self.assertIn(("OAuth2", "oauth"), boosted_rows)
+
+    def test_new_tech_ai_hotwords_sources_offline_mocked(self) -> None:
+        # 1. HuggingFace Trending Models
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value=[
+                {"id": "Qwen/Qwen3-30B-A3B", "pipeline_tag": "text-generation"},
+                {"id": "deepseek-ai/DeepSeek-R1", "pipeline_tag": ""},
+            ],
+        ):
+            _, titles, reps = src.fetch_hf_trending_models(limit=10)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([t.title for t in titles], [
+                "Qwen/Qwen3-30B-A3B [text-generation]",
+                "deepseek-ai/DeepSeek-R1",
+            ])
+
+        # 2. HuggingFace Trending Spaces
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value=[
+                {"id": "black-forest-labs/FLUX.1-dev", "cardData": {"title": "Flux Playground"}},
+                {"id": "org/Demo", "cardData": {"title": "Demo"}},
+            ],
+        ):
+            _, titles, reps = src.fetch_hf_trending_spaces(limit=10)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([t.title for t in titles], [
+                "black-forest-labs/FLUX.1-dev: Flux Playground",
+                "org/Demo",
+            ])
+
+        # 3. Show HN (strips "Show HN:" prefix)
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={"hits": [{"title": "Show HN: Ghostty GPU terminal"}, {"title": "Show HN: DuckDB WASM"}]},
+        ):
+            _, titles, reps = src.fetch_hackernews_show(limit=10)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([t.title for t in titles], ["Ghostty GPU terminal", "DuckDB WASM"])
+
+        # 4. Hacker News Top fallback to Firebase when Algolia raises
+        def fake_hn_get(url: str, **_kwargs):
+            if "algolia.com" in url:
+                raise RuntimeError("algolia timeout")
+            if url.endswith("topstories.json"):
+                return [101, 102]
+            if url.endswith("101.json"):
+                return {"title": "FastAPI 1.0 Released"}
+            if url.endswith("102.json"):
+                return {"title": "WebRTC over QUIC"}
+            raise AssertionError(f"unexpected url: {url}")
+
+        with mock.patch.object(src, "_http_get_json", side_effect=fake_hn_get):
+            _, titles, reps = src.fetch_hackernews_top(limit=5)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([t.title for t in titles], ["FastAPI 1.0 Released", "WebRTC over QUIC"])
+
+        # 5. crates.io recent popular + graceful error isolation
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={"crates": [{"name": "tokio", "description": "Async runtime for Rust"}]},
+        ):
+            _, titles, reps = src.fetch_crates_recent_popular(limit=5)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([t.title for t in titles], ["tokio: Async runtime for Rust"])
+
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("network down")):
+            _, titles, reps = src.fetch_hf_trending_models(limit=5)
+            self.assertFalse(reps[0].ok)
+            self.assertEqual(titles, [])
 
 
 if __name__ == "__main__":

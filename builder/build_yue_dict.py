@@ -6,11 +6,12 @@ Design goals:
   1. 100% clean-room strictly-permissive data:
        - Unihan.zip (Unicode-3.0) for official Mandarin pinyin readings (`kTGHZ2013`,
          `kXHC1983`, `kMandarin`, `kHanyuPinyin`) and `kCantonese` coverage.
-       - Strictly-permissive Cantonese corpora registered in DATA_SOURCES.lock:
+       - Strictly-permissive Cantonese corpora registered in DATA_SOURCES.lock (zero NC):
            * HKCanCor (CC-BY-4.0 via pycantonese MIT)
-           * Common Voice zh-HK (CC0-1.0)
+           * Mozilla Common Voice 22.0 yue + zh-HK (CC0-1.0)
            * Cantonese-Written Chinese Parallel Corpus (CC0-1.0)
-           * HK LegCo Spoken Cantonese ASR Transcript (Apache-2.0)
+           * HPLT 3.0 yue_Hant (CC0-1.0)
+           * Meta BOUQuET yue_Hant (CC-BY-4.0)
            * FineWeb-2 yue_Hani (ODC-By-1.0)
        - Curated everyday Cantonese core lexicon (Songyan Contributors, GPL-3.0-only).
        - Zero third-party Rime dictionaries or non-permissive wordlists.
@@ -734,7 +735,7 @@ CORE_PHRASES: list[tuple[str, str | None, int]] = [
     ("一阵间", None, 6500),
 ]
 
-# Reject broken corpus fragments / LegCo parliamentary noise.
+# Reject broken corpus fragments and formal parliamentary/bureaucratic boilerplate.
 NOISE_SUBSTRINGS = (
     "二零", "一九", "咧係", "修正案", "议案", "条例草案", "委员会", "立法会",
     "财政预算", "施政报告", "政府部门", "保安局", "医务卫生", "发展局", "运输及",
@@ -924,8 +925,10 @@ def _mine_corpus_phrases(
 ) -> list[tuple[str, int]]:
     sources = [
         (corpus_dir / "yue_permissive.txt", 3),
+        (corpus_dir / "hplt3_yue_cc0.txt", 3),
+        (corpus_dir / "bouquet_yue_ccby.txt", 3),
+        (corpus_dir / "common_voice_22_yue_cc0.txt", 3),
         (corpus_dir / "fineweb2_yue_odcby.txt", 2),
-        (corpus_dir / "legco_yue_apache2.txt", 1),
     ]
     c1: Counter[str] = Counter()
     ng: Counter[str] = Counter()
@@ -1097,8 +1100,8 @@ def build_yue_dict(
         "# Rime dictionary",
         "# encoding: utf-8",
         "# Songyan Pinyin Optional Cantonese Lexicon (GPL-3.0-only).",
-        "# Built cleanly from Unihan (Unicode-3.0) + permissive Cantonese corpora (HKCanCor CC-BY-4.0,",
-        "# Common Voice zh-HK CC0-1.0, Cantonese Parallel CC0-1.0, LegCo Apache-2.0, FineWeb-2 ODC-By-1.0).",
+        "# Built cleanly from Unihan (Unicode-3.0) + strictly-permissive Cantonese corpora (HKCanCor CC-BY-4.0,",
+        "# Common Voice 22.0 yue/zh-HK CC0-1.0, Cantonese Parallel CC0-1.0, HPLT 3.0 CC0-1.0, BOUQuET CC-BY-4.0, FineWeb-2 ODC-By-1.0).",
         "---",
         "name: songyan_yue",
         f'version: "{version}"',

@@ -31,8 +31,9 @@ emoji_reset: 0
 
 # 4. English mixed input (`table_translator@songyan_en`):
 #    en_tag: "abc" to enable, "songyan_en_disabled" to disable in O(1) without touching engine/translators.
-#    en_initial_quality: 1.1 stays just below exact Chinese matches (1.2) while beating
-#    typo-corrected or fragmented Chinese sentences so words like `android`/`google`/`iphone` surface #1.
+#    en_initial_quality: 1.1 stays just below exact Chinese matches and 2-letter Mandarin
+#    abbreviations (`by`=不要, `bc`=不错, `mm`=妈妈, `st`=身体, `lt`=聊天) while beating
+#    fragmented Chinese sentences so English words (`github`/`docker`/`android`/`iphone`) surface #1.
 en_tag: abc
 en_initial_quality: 1.1
 
@@ -66,8 +67,14 @@ songyan_grammar:
 
 songyan_lm:
   sentence_prior_weight: 0.25
+  allowed_packs:
+    - cmn
+    - en
 
 # 8. Optional Cantonese lexicon (`dicts/songyan_yue.dict.yaml`):
 #    translator_patch: {}                                (default off — zero RAM/compile cost)
 #    translator_patch: { dictionary: songyan_pinyin_yue } (on — enables Cantonese words & phrases)
+#    When enabled, also set `songyan_lm_patch: { allowed_packs: [cmn, en, yue] }` (or override
+#    `songyan_lm/allowed_packs`) so SongyanOmni v10's static router unlocks Cantonese pack decoding.
 translator_patch: {}
+songyan_lm_patch: {}

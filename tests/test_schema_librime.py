@@ -1044,13 +1044,14 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     )
     for sid in expected_schemas:
         assert f"- {sid}" in manifest_txt, f"manifest.yaml missing entrypoint: {sid}"
+    assert "- songyan_jyutping" in manifest_txt, "manifest.yaml missing entrypoint: songyan_jyutping"
 
     # Ensure removed schemas do not linger in package
     for removed in ("songyan_sogou", "songyan_abc", "songyan_ziguang", "songyan_t9"):
         assert not (pkg_dir / f"{removed}.schema.yaml").exists(), f"Removed schema still exists: {removed}"
 
-    bundled_opencc = {"s2t.json", "s2tw.json", "s2twp.json", "s2hk.json"}
-    for sid in expected_schemas + ["songyan_en"]:
+    bundled_opencc = {"s2t.json", "s2tw.json", "s2twp.json", "s2hk.json", "hk2s.json"}
+    for sid in expected_schemas + ["songyan_en", "songyan_jyutping"]:
         p = pkg_dir / f"{sid}.schema.yaml"
         assert p.is_file(), f"Missing schema file: {p}"
         txt = p.read_text(encoding="utf-8")
@@ -1058,7 +1059,7 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         assert m_id and m_id.group(1) == sid, f"schema_id mismatch in {p.name}"
         # Never place root-level __patch in *.schema.yaml (would disable AutoPatchConfigPlugin!)
         assert not re.search(r"(?m)^__patch:", txt), f"{p.name} has root-level __patch!"
-        if sid != "songyan_en":
+        if sid not in ("songyan_en", "songyan_jyutping"):
             assert re.search(r"(?m)^keyboard_adapter_source:\s*canonical_pinyin\s*$", txt), (
                 f"{sid} missing keyboard_adapter_source: canonical_pinyin"
             )
@@ -1068,20 +1069,30 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
             assert set(alpha).issubset(set("abcdefghijklmnopqrstuvwxyz;")), (
                 f"{sid} speller/alphabet not CompactSchemaAdapter-safe: {alpha}"
             )
+        elif sid == "songyan_jyutping":
+            m_alpha = re.search(r'(?m)^\s*alphabet:\s*"?([^"\n]+)"?\s*$', txt)
+            assert m_alpha, "songyan_jyutping missing speller/alphabet"
+            assert set(m_alpha.group(1).strip()).issubset(set("abcdefghijklmnopqrstuvwxyz")), (
+                f"songyan_jyutping speller/alphabet must be pure a-z: {m_alpha.group(1)}"
+            )
 
     # Check modular dicts + opencc + lua files exist
     for rel in (
         "songyan_pinyin.dict.yaml",
+        "songyan_jyutping.dict.yaml",
         "songyan_en.dict.yaml",
         "dicts/songyan_base.dict.yaml",
         "dicts/songyan_extend.dict.yaml",
         "dicts/songyan_en.dict.yaml",
+        "dicts/songyan_jyutping_chars.dict.yaml",
         "songyan_base.yaml",
         "songyan_algebra.yaml",
         "songyan_symbols.yaml",
         "songyan_app_settings.yaml",
         "lua/songyan_date.lua",
         "lua/songyan_en_rank.lua",
+        "lua/songyan_csw.lua",
+        "lua/songyan_csw_words.lua",
         "opencc/songyan_emoji.json",
         "opencc/songyan_emoji.txt",
     ):
@@ -1097,20 +1108,78 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         assert oc in bundled_opencc or (pkg_dir / "opencc" / oc).is_file(), f"Missing OpenCC config: {oc}"
 
     # Check LuaSandbox compliance (no forbidden calls in lua/*.lua)
-    for lua_name in ("lua/songyan_date.lua", "lua/songyan_en_rank.lua"):
+    for lua_name in ("lua/songyan_date.lua", "lua/songyan_en_rank.lua", "lua/songyan_csw.lua", "lua/songyan_csw_words.lua"):
         lua_src = (pkg_dir / lua_name).read_text(encoding="utf-8")
         for forbidden in ("io.open", "io.popen", "os.execute", "os.remove", "os.rename", "os.getenv", "os.exit", "loadlib", "dofile"):
             assert forbidden not in lua_src, f"Sandbox-forbidden Lua call `{forbidden}` in {lua_name}"
 
     # Check both base and extend tables enabled by default + commented Cantonese slot + yue master dict
+    # AND guarantee primary_table stays strictly free of English CSW tokens (CompactSchemaAdapter safety).
     master_dict = (pkg_dir / "songyan_pinyin.dict.yaml").read_text(encoding="utf-8")
     assert re.search(r"(?m)^\s*-\s*dicts/songyan_base\s*$", master_dict), "Missing default dicts/songyan_base import"
     assert re.search(r"(?m)^\s*-\s*dicts/songyan_extend\s*$", master_dict), "Missing default dicts/songyan_extend import"
+    assert "songyan_csw_en" not in master_dict, "songyan_pinyin.dict.yaml must not pollute primary_table with CSW English tokens"
     assert "# - dicts/songyan_yue" in master_dict, "Missing commented dicts/songyan_yue Cantonese slot"
     yue_master = (pkg_dir / "songyan_pinyin_yue.dict.yaml").read_text(encoding="utf-8")
     assert re.search(r"(?m)^\s*-\s*dicts/songyan_yue\s*$", yue_master), "Missing dicts/songyan_yue import in songyan_pinyin_yue.dict.yaml"
+    assert "songyan_csw_en" not in yue_master, "songyan_pinyin_yue.dict.yaml must not pollute primary_table with CSW English tokens"
+    jp_master = (pkg_dir / "songyan_jyutping.dict.yaml").read_text(encoding="utf-8")
+    assert "songyan_csw_en" not in jp_master, "songyan_jyutping.dict.yaml must not pollute primary_table with CSW English tokens"
     assert (pkg_dir / "dicts/songyan_yue.dict.yaml").is_file(), "Missing dicts/songyan_yue.dict.yaml"
-    return {"schemas": len(expected_schemas), "sandbox_ok": True}
+
+    # CompactSchemaAdapter mathematical invariant check on primary_table syllabary tokens:
+    # 1. tokenAliasLimit = 4096, foldTokenLimit = 8192, foldSpellingLimit = 500_000
+    # 2. songyan_pinyin primary_table must pass isCanonicalPinyinDomainAllowingBenignExtras
+    import build_csw_en_dict as _csw_mod
+
+    canonical_py = set(_csw_mod.CANONICAL_MANDARIN_SYLLABLES)
+    foldable = set("abcdefghijklmnopqrstuvwxyz")
+
+    def _collect_table_tokens(dict_paths: list[Path]) -> set[str]:
+        toks: set[str] = set()
+        for dp in dict_paths:
+            in_body = False
+            for line in dp.read_text(encoding="utf-8").splitlines():
+                if not in_body:
+                    if line.strip() == "...":
+                        in_body = True
+                    continue
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                parts = s.split("\t")
+                if len(parts) >= 2:
+                    for tok in parts[1].split():
+                        toks.add(tok)
+        return toks
+
+    py_tokens = _collect_table_tokens([
+        pkg_dir / "dicts/songyan_base.dict.yaml",
+        pkg_dir / "dicts/songyan_extend.dict.yaml",
+        pkg_dir / "dicts/songyan_hotwords.dict.yaml",
+    ])
+    non_canonical = [
+        t for t in py_tokens
+        if t not in canonical_py and not (len(t) == 1 and "A" <= t <= "Z")
+    ]
+    assert not non_canonical, f"songyan_pinyin primary_table has non-canonical tokens breaking 9-key: {non_canonical[:10]}"
+    assert len(py_tokens) <= 4096, f"songyan_pinyin tokens exceed tokenAliasLimit(4096): {len(py_tokens)}"
+    py_fold_spellings = sum(1 << len(set(t.lower()) & foldable) for t in py_tokens)
+    assert py_fold_spellings <= 500_000, f"songyan_pinyin exceeds foldSpellingLimit(500k): {py_fold_spellings}"
+
+    jp_tokens = _collect_table_tokens([pkg_dir / "dicts/songyan_jyutping_chars.dict.yaml"])
+    assert len(jp_tokens) <= 4096, f"songyan_jyutping tokens exceed tokenAliasLimit(4096): {len(jp_tokens)}"
+    jp_fold_spellings = sum(1 << len(set(t.lower()) & foldable) for t in jp_tokens)
+    assert jp_fold_spellings <= 500_000, f"songyan_jyutping exceeds foldSpellingLimit(500k): {jp_fold_spellings}"
+
+    return {
+        "schemas": len(expected_schemas),
+        "sandbox_ok": True,
+        "py_tokens": len(py_tokens),
+        "py_fold_spellings": py_fold_spellings,
+        "jp_tokens": len(jp_tokens),
+        "jp_fold_spellings": jp_fold_spellings,
+    }
 
 
 def worker_cantonese_toggle(payload: dict) -> dict:
@@ -1200,6 +1269,810 @@ def worker_cantonese_toggle(payload: dict) -> dict:
     r_on.destroy_session(sid_fly)
     r_on.finalize()
     return {"cantonese_toggle_ok": True}
+
+
+def _extract_allowed_packs(compiled_schema_text: str) -> list[str]:
+    """Parse `songyan_lm/allowed_packs` from a librime-compiled YAML schema file."""
+    m = re.search(r"(?m)^songyan_lm:\n((?:  .*\n)+)", compiled_schema_text)
+    assert m, "Compiled schema missing `songyan_lm:` section"
+    block = m.group(1)
+    # Match either block list (`allowed_packs:\n    - cmn`) or flow list (`allowed_packs: [cmn, en]`)
+    m_flow = re.search(r"(?m)^  allowed_packs:\s*\[([^\]]*)\]", block)
+    if m_flow:
+        return [x.strip().strip("\"'") for x in m_flow.group(1).split(",") if x.strip()]
+    m_block = re.search(r"(?m)^  allowed_packs:\n((?:    - .+\n)+)", block)
+    assert m_block, f"Compiled schema missing `songyan_lm/allowed_packs` in:\n{block}"
+    return [ln.strip().lstrip("- ").strip().strip("\"'") for ln in m_block.group(1).splitlines() if ln.strip()]
+
+
+def worker_allowed_packs_contract(payload: dict) -> dict:
+    """Verify SongyanOmni v10 `songyan_lm/allowed_packs` static router mask across all schemas."""
+    base = Path(payload["work_dir"])
+    pkg = Path(payload["pkg_dir"])
+    base_settings = (pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8")
+
+    # 1. Default deploy of all schemas (Mandarin 4 + songyan_en + songyan_jyutping)
+    all_custom = (
+        "patch:\n"
+        "  schema_list:\n"
+        "    - schema: songyan_pinyin\n"
+        "    - schema: songyan_flypy\n"
+        "    - schema: songyan_double_pinyin\n"
+        "    - schema: songyan_mspy\n"
+        "    - schema: songyan_en\n"
+        "    - schema: songyan_jyutping\n"
+    )
+    s1, u1, l1 = _prep_dirs(base, pkg, "packs_default", custom_files={"default.custom.yaml": all_custom})
+    r1 = RealRime(s1, u1, l1)
+    r1.deploy()
+    r1.finalize()
+
+    for sid in ("songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
+        packs = _extract_allowed_packs((u1 / "build" / f"{sid}.schema.yaml").read_text(encoding="utf-8"))
+        assert packs == ["cmn", "en"], f"{sid} default allowed_packs expected ['cmn', 'en'], got {packs}"
+    en_packs = _extract_allowed_packs((u1 / "build/songyan_en.schema.yaml").read_text(encoding="utf-8"))
+    assert en_packs == ["en"], f"songyan_en allowed_packs expected ['en'], got {en_packs}"
+    jp_packs = _extract_allowed_packs((u1 / "build/songyan_jyutping.schema.yaml").read_text(encoding="utf-8"))
+    assert jp_packs == ["yue", "en"], f"songyan_jyutping allowed_packs expected ['yue', 'en'], got {jp_packs}"
+
+    # 2. Legacy app_settings WITHOUT allowed_packs or songyan_lm_patch preserves ['cmn', 'en']
+    legacy_settings = re.sub(
+        r"(?ms)^songyan_lm:\n(?:  .*\n)+",
+        "songyan_lm:\n  sentence_prior_weight: 0.25\n",
+        base_settings,
+    )
+    legacy_settings = re.sub(r"(?m)^songyan_lm_patch:.*\n?", "", legacy_settings)
+    s2, u2, l2 = _prep_dirs(base, pkg, "packs_legacy", app_settings=legacy_settings)
+    r2 = RealRime(s2, u2, l2)
+    r2.deploy()
+    r2.finalize()
+    leg_packs = _extract_allowed_packs((u2 / "build/songyan_pinyin.schema.yaml").read_text(encoding="utf-8"))
+    assert leg_packs == ["cmn", "en"], f"Legacy settings allowed_packs expected ['cmn', 'en'], got {leg_packs}"
+
+    # 3. Cantonese-enabled override via songyan_lm_patch unlocks ['cmn', 'en', 'yue']
+    yue_settings = re.sub(
+        r"(?m)^translator_patch:.*$",
+        "translator_patch:\n  dictionary: songyan_pinyin_yue",
+        base_settings,
+    )
+    yue_settings = re.sub(
+        r"(?m)^songyan_lm_patch:.*$",
+        "songyan_lm_patch:\n  allowed_packs: [cmn, en, yue]",
+        yue_settings,
+    )
+    s3, u3, l3 = _prep_dirs(base, pkg, "packs_yue_on", app_settings=yue_settings)
+    r3 = RealRime(s3, u3, l3)
+    r3.deploy()
+    r3.finalize()
+    yue_packs = _extract_allowed_packs((u3 / "build/songyan_pinyin.schema.yaml").read_text(encoding="utf-8"))
+    assert yue_packs == ["cmn", "en", "yue"], f"Cantonese-enabled allowed_packs expected ['cmn', 'en', 'yue'], got {yue_packs}"
+
+    return {"default": ["cmn", "en"], "en": en_packs, "jyutping": jp_packs, "yue_override": yue_packs}
+
+
+def worker_modern_en_lexicon(payload: dict) -> dict:
+    """Verify 2024-2026 tech/AI/CSW English terms permanently built into dicts/songyan_en.dict.yaml."""
+    base = Path(payload["work_dir"])
+    pkg = Path(payload["pkg_dir"])
+    s, u, l = _prep_dirs(base, pkg, "modern_en")
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    sid = r.create_session("songyan_pinyin")
+    modern_top1 = [
+        ("kubernetes", "Kubernetes"),
+        ("kube", "k8s"),
+        ("pytorch", "PyTorch"),
+        ("deepseek", "DeepSeek"),
+        ("qwen", "Qwen"),
+        ("gemini", "Gemini"),
+        ("claude", "Claude"),
+        ("chatgpt", "ChatGPT"),
+        ("cloudflare", "Cloudflare"),
+        ("vercel", "Vercel"),
+        ("github", "GitHub"),
+        ("gitlab", "GitLab"),
+        ("huggingface", "HuggingFace"),
+        ("docker", "Docker"),
+        ("typescript", "TypeScript"),
+        ("graphql", "GraphQL"),
+        ("webrtc", "WebRTC"),
+        ("fastapi", "FastAPI"),
+        ("vllm", "vLLM"),
+        ("lora", "LoRA"),
+        ("mmap", "mmap"),
+        ("colab", "Colab"),
+        ("cuda", "CUDA"),
+        ("triton", "Triton"),
+        ("langchain", "LangChain"),
+        ("duckdb", "DuckDB"),
+        ("terraform", "Terraform"),
+        ("grafana", "Grafana"),
+        ("devops", "DevOps"),
+        ("monorepo", "monorepo"),
+        ("refactor", "refactor"),
+        ("lgtm", "LGTM"),
+        ("arxiv", "arXiv"),
+        ("jupyter", "Jupyter"),
+        ("testflight", "TestFlight"),
+        ("websocket", "WebSocket"),
+        ("protobuf", "Protobuf"),
+        ("passkey", "Passkey"),
+        ("gguf", "GGUF"),
+        ("rlhf", "RLHF"),
+        ("grpo", "GRPO"),
+    ]
+    for seq, expected in modern_top1:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"Modern EN '{seq}': expected {expected} #1, got {cands[:5]}"
+
+    # OAuth + OAuth2 both surface cleanly on 'oauth'
+    c_oauth, _, _ = r.candidates_for_keys(sid, "oauth")
+    assert c_oauth[:2] == ["OAuth", "OAuth2"], f"Expected ['OAuth', 'OAuth2'], got {c_oauth[:5]}"
+    # Chinese collision safety still holds
+    for zh_seq, zh_exp in [("nihao", "你好"), ("zhongguo", "中国"), ("ai", "爱")]:
+        c_zh, _, _ = r.candidates_for_keys(sid, zh_seq)
+        assert c_zh and c_zh[0] == zh_exp, f"Chinese safety failed on '{zh_seq}': {c_zh[:5]}"
+    r.destroy_session(sid)
+
+    # Also verify standalone ABC mode (`songyan_en`)
+    sid_en = r.create_session("songyan_en")
+    for seq, expected in [("webrt", "WebRTC"), ("fasta", "FastAPI"), ("hugg", "HuggingFace"), ("kube", "k8s")]:
+        c_abc, _, _ = r.candidates_for_keys(sid_en, seq)
+        assert expected in c_abc[:5], f"ABC '{seq}' missing {expected}: {c_abc[:5]}"
+    r.destroy_session(sid_en)
+    r.finalize()
+    return {"modern_en_verified": len(modern_top1) + 2}
+
+
+def worker_native_jyutping(payload: dict) -> dict:
+    """Verify native Hong Kong Cantonese Jyutping (`songyan_jyutping`) in real librime."""
+    base = Path(payload["work_dir"])
+    pkg = Path(payload["pkg_dir"])
+    jp_custom = (
+        "patch:\n"
+        "  schema_list:\n"
+        "    - schema: songyan_pinyin\n"
+        "    - schema: songyan_jyutping\n"
+    )
+    s, u, l = _prep_dirs(base, pkg, "native_jyutping", custom_files={"default.custom.yaml": jp_custom})
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    assert (u / "build/songyan_jyutping.prism.bin").is_file(), "Missing songyan_jyutping.prism.bin"
+    assert (u / "build/songyan_jyutping.table.bin").is_file(), "Missing songyan_jyutping.table.bin"
+    packs = _extract_allowed_packs((u / "build/songyan_jyutping.schema.yaml").read_text(encoding="utf-8"))
+    assert packs == ["yue", "en"], f"songyan_jyutping allowed_packs mismatch: {packs}"
+
+    sid = r.create_session("songyan_jyutping")
+    jp_top1 = [
+        ("hoenggong", "香港"),
+        ("mgoi", "唔該"),
+        ("doze", "多謝"),
+        ("neihou", "你好"),
+        ("dimgaai", "點解"),
+        ("moumantai", "冇問題"),
+        ("ngodei", "我哋"),
+        ("odei", "我哋"),
+        ("keoidei", "佢哋"),
+        ("mhai", "唔係"),
+        ("haidou", "喺度"),
+        ("matje", "乜嘢"),
+        ("gwongdungwaa", "廣東話"),
+        ("jyutjyu", "粵語"),
+        ("yutjyu", "粵語"),
+        ("sikfaan", "食飯"),
+        ("faangung", "返工"),
+        ("jigaa", "而家"),
+        ("tingjat", "聽日"),
+    ]
+    for seq, expected in jp_top1:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"Jyutping '{seq}': expected {expected!r} #1, got {cands[:5]}"
+
+    # Single-letter initial abbreviation (`hg` -> 香港)
+    c_hg, _, _ = r.candidates_for_keys(sid, "hg")
+    assert "香港" in c_hg[:5], f"Jyutping abbreviation 'hg' missing 香港: {c_hg[:5]}"
+
+    # HK Traditional single-char priority (never beaten by Simplified variant by Unicode tie-break)
+    for jp_code, trad_ch, simp_ch in [("se", "寫", "写"), ("gwok", "國", "国"), ("ce", "車", "车"), ("mun", "門", "门")]:
+        c_hk, _, _ = r.candidates_for_keys(sid, jp_code)
+        assert c_hk and trad_ch in c_hk[:3] and simp_ch not in c_hk[:5], (
+            f"Jyutping '{jp_code}': HK Traditional '{trad_ch}' vs Simplified '{simp_ch}' failed: {c_hk[:5]}"
+        )
+
+    # Pure Jyutping must not emit spurious English CSW substring splits (`ngodei` != `我God誒`)
+    c_nd, _, _ = r.candidates_for_keys(sid, "ngodei")
+    assert all("God" not in x for x in c_nd[:5]), f"Jyutping 'ngodei' polluted by CSW substring: {c_nd[:5]}"
+
+    # Mixed English input inside Jyutping
+    for en_seq, en_exp in [("python", "Python"), ("github", "GitHub"), ("webrtc", "WebRTC"), ("fastapi", "FastAPI")]:
+        c_en, _, _ = r.candidates_for_keys(sid, en_seq)
+        assert c_en and c_en[0] == en_exp, f"Jyutping mixed EN '{en_seq}': expected {en_exp!r}, got {c_en[:5]}"
+
+    # Shared punctuation
+    r._clear_composition(sid)
+    h_c, comma = r.process_key_commit(sid, ord(","))
+    assert h_c and comma == "，", f"Jyutping comma expected '，', got {(h_c, comma)!r}"
+
+    # HK Traditional -> Simplified switch via OpenCC hk2s.json
+    r.set_option(sid, "simplification", True)
+    c_simp, _, _ = r.candidates_for_keys(sid, "gwongdungwaa")
+    assert c_simp and c_simp[0] == "广东话", f"Jyutping simplification expected '广东话', got {c_simp[:5]}"
+    c_simp2, _, _ = r.candidates_for_keys(sid, "dimgaai")
+    assert c_simp2 and c_simp2[0] == "点解", f"Jyutping simplification expected '点解', got {c_simp2[:5]}"
+
+    r.destroy_session(sid)
+    r.finalize()
+    return {"jyutping_verified": len(jp_top1), "allowed_packs": packs}
+
+
+def worker_one_breath_csw(payload: dict) -> dict:
+    """Verify one-breath continuous CN+EN CSW across Full Pinyin, Flypy, Ziranma, MSPY, and Jyutping,
+    strict collision safety (zero English hijack), cross-schema UserDict, and en_tag disable gate."""
+    base = Path(payload["work_dir"])
+
+    # Build a rich compact lexicon with everyday Chinese words + real lua/songyan_csw.lua
+    lex = _build_fixture_lexicon()
+    lex["entries"].extend([
+        ["我", "wo", 150000, "char"], ["用", "yong", 80000, "char"], ["看", "kan", 80000, "char"],
+        ["喝", "he", 50000, "char"], ["杯", "bei", 40000, "char"], ["喝杯", "he bei", 30000, "word"],
+        ["这", "zhe", 120000, "char"], ["个", "ge", 120000, "char"], ["这个", "zhe ge", 100000, "word"],
+        ["怎", "zen", 60000, "char"], ["么", "me", 60000, "char"], ["怎么", "zen me", 90000, "word"],
+        ["修", "xiu", 40000, "char"], ["开", "kai", 70000, "char"], ["开个", "kai ge", 30000, "word"],
+        ["发", "fa", 70000, "char"], ["段", "duan", 40000, "char"], ["写", "xie", 60000, "char"],
+        ["买", "mai", 60000, "char"], ["了", "le", 150000, "char"], ["们", "men", 90000, "char"],
+        ["部", "bu", 80000, "char"], ["署", "shu", 30000, "char"], ["部署", "bu shu", 40000, "word"],
+        ["到", "dao", 120000, "char"], ["服", "fu", 60000, "char"], ["务", "wu", 60000, "char"],
+        ["服务", "fu wu", 60000, "word"], ["部署到", "bu shu dao", 25000, "word"],
+        ["不错", "bu cuo", 90000, "word"], ["妈妈", "ma ma", 90000, "word"],
+        ["身体", "shen ti", 80000, "word"], ["聊天", "liao tian", 70000, "word"],
+        ["出门", "chu men", 60000, "word"], ["方面", "fang mian", 80000, "word"],
+        ["成都", "cheng du", 70000, "word"], ["体量", "ti liang", 1649, "word"],
+        ["首尔", "shou er", 1878, "word"], ["打扰", "da rao", 1624, "word"],
+        ["摆设", "bai she", 1205, "word"], ["摸着", "mo zhe", 1191, "word"],
+        ["我们", "wo men", 120000, "word"], ["没有", "mei you", 120000, "word"],
+        ["可以", "ke yi", 120000, "word"], ["如何", "ru he", 80000, "word"],
+        ["上海", "shang hai", 90000, "word"], ["人们", "ren men", 80000, "word"],
+        ["不要", "bu yao", 110000, "word"], ["不过", "bu guo", 100000, "word"],
+        ["地点", "di dian", 50000, "word"], ["热点", "re dian", 50000, "word"],
+        ["达到", "da dao", 70000, "word"], ["安定", "an ding", 40000, "word"],
+        ["那么", "na me", 150000, "word"], ["立刻", "li ke", 50000, "word"],
+        ["马克", "ma ke", 40000, "word"], ["打他", "da ta", 30000, "word"],
+        ["错的", "cuo de", 1737, "word"], ["过来", "guo lai", 80000, "word"],
+        ["普通", "pu tong", 60000, "word"], ["多么", "duo me", 40000, "word"],
+        ["测量", "ce liang", 40000, "word"], ["可用", "ke yong", 40000, "word"],
+        ["妈的", "ma de", 30000, "word"],
+        ["不", "bu", 150000, "char"], ["要", "yao", 100000, "char"], ["过", "guo", 90000, "char"],
+        ["可", "ke", 90000, "char"], ["以", "yi", 90000, "char"], ["有", "you", 120000, "char"],
+        ["没", "mei", 100000, "char"], ["如", "ru", 80000, "char"], ["上", "shang", 100000, "char"],
+        ["海", "hai", 80000, "char"], ["人", "ren", 120000, "char"], ["参", "can", 30000, "char"],
+        ["慢", "man", 40000, "char"], ["安", "an", 60000, "char"], ["错", "cuo", 50000, "char"],
+        ["的", "de", 300000, "char"], ["来", "lai", 100000, "char"], ["多", "duo", 100000, "char"],
+    ])
+    csw_pkg = base / "pkg_csw"
+    compiler.write_rime_files(lex, csw_pkg, schema_dir=SCHEMA_DIR)
+
+    all_schemas_custom = (
+        "patch:\n"
+        "  schema_list:\n"
+        "    - schema: songyan_pinyin\n"
+        "    - schema: songyan_flypy\n"
+        "    - schema: songyan_double_pinyin\n"
+        "    - schema: songyan_mspy\n"
+        "    - schema: songyan_jyutping\n"
+    )
+    s, u, l = _prep_dirs(base, csw_pkg, "csw_on", custom_files={"default.custom.yaml": all_schemas_custom})
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    # 1. Full Pinyin one-breath CSW sentences
+    sid = r.create_session("songyan_pinyin")
+    csw_full_cases = [
+        ("woyonggithubkandocker", "我用GitHub看Docker", "wo yong github kan docker"),
+        ("woyonggithub", "我用GitHub", "wo yong github"),
+        ("hebeilatte", "喝杯latte", "he bei latte"),
+        ("zhegebugzenmexiu", "这个bug怎么修", "zhe ge bug zen me xiu"),
+        ("xiubug", "修bug", "xiu bug"),
+        ("kaigemeeting", "开个meeting", "kai ge meeting"),
+        ("faduanemail", "发段email", "fa duan email"),
+        ("woyongpython", "我用Python", "wo yong python"),
+        # Syllable-boundary overlap regressions (`bush` must not steal `bu shu` from `部署`)
+        ("bushudaoaws", "部署到AWS", "bu shu dao aws"),
+        ("yongdockerbushufuwu", "用Docker部署服务", "yong docker bu shu fu wu"),
+        ("yonggitpull", "用Git pull", "yong git pull"),
+    ]
+    for seq, expected, exp_preedit in csw_full_cases:
+        cands, _, preedit = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"CSW full '{seq}': expected {expected!r} #1, got {cands[:5]}"
+        assert preedit == exp_preedit, f"CSW preedit '{seq}': expected {exp_preedit!r}, got {preedit!r}"
+
+    # OpenCC Traditional (`zht=true`) flows cleanly over CSW candidates
+    r.set_option(sid, "zht", True)
+    c_zht_csw, _, _ = r.candidates_for_keys(sid, "zhegebugzenmexiu")
+    assert c_zht_csw and c_zht_csw[0] == "這個bug怎麼修", f"CSW zht failed: {c_zht_csw[:5]}"
+    r.set_option(sid, "zht", False)
+
+    # 2-letter Mandarin abbreviation hijack guard (regression for en_initial_quality=1.2 bug)
+    for abbr, exp_zh in [("by", "不要"), ("bc", "不错"), ("mm", "妈妈"), ("st", "身体"), ("lt", "聊天"), ("cm", "出门"), ("fm", "方面"), ("cd", "成都")]:
+        c_ab, _, _ = r.candidates_for_keys(sid, abbr)
+        assert c_ab and c_ab[0] == exp_zh, f"2-letter abbr '{abbr}' hijacked: expected {exp_zh!r}, got {c_ab[:5]}"
+
+    # Anchored preedit_format keeps English `lue`/`nv` clean while preserving Chinese `lü`/`lüe`
+    _, _, p_blue = r.candidates_for_keys(sid, "blue")
+    _, _, p_lvse = r.candidates_for_keys(sid, "lvse")
+    _, _, p_lve = r.candidates_for_keys(sid, "shenglve")
+    assert p_blue == "blue", f"English 'blue' preedit mangled: {p_blue!r}"
+    assert p_lvse == "lü se", f"Chinese 'lvse' preedit broken: {p_lvse!r}"
+    assert p_lve == "sheng lüe", f"Chinese 'shenglve' preedit broken: {p_lve!r}"
+
+    # Zero single-letter abbrev leak (`g` must NOT emit GitHub)
+    c_g, _, _ = r.candidates_for_keys(sid, "g")
+    assert "GitHub" not in c_g[:9], f"Single-letter abbrev 'g' polluted by CSW: {c_g[:9]}"
+
+    # 2. Strict Chinese collision safety (100% Chinese #1, zero English hijack)
+    collision_guard = [
+        "he", "can", "you", "an", "man", "shanghai", "women", "renmen", "meiyou",
+        "keyi", "ruhe", "key", "buy", "did", "dad", "red", "and", "name", "like", "make", "data",
+    ]
+    for seq in collision_guard:
+        c_zh, _, _ = r.candidates_for_keys(sid, seq)
+        assert c_zh and not c_zh[0].isascii(), (
+            f"CSW collision hijack on '{seq}': expected Chinese #1, got {c_zh[:5]}"
+        )
+
+    # 3. Cross-schema UserDict learning for mixed CSW phrase
+    committed = r.commit_for_keys(sid, "woyonggithub1")
+    assert committed == "我用GitHub", f"Expected commit '我用GitHub', got {committed!r}"
+    r.destroy_session(sid)
+
+    # 4. Double Pinyin (Flypy / Ziranma / MSPY) one-breath CSW + Double-Pinyin collision safety
+    sid_fly = r.create_session("songyan_flypy")
+    for seq, expected in [
+        ("woysgithubkjdocker", "我用GitHub看Docker"),
+        ("woysgithub", "我用GitHub"),
+        ("vegebugzfmexq", "这个bug怎么修"),
+        ("hebwlatte", "喝杯latte"),
+        ("kdgemeeting", "开个meeting"),
+        ("fadremail", "发段email"),
+        ("code", "错的"),
+        ("till", "体量"),
+        ("move", "摸着"),
+        ("gold", "过来"),
+        ("puts", "普通"),
+        ("dome", "多么"),
+        ("cell", "测量"),
+        ("keys", "可用"),
+        ("made", "妈的"),
+    ]:
+        cands, _, _ = r.candidates_for_keys(sid_fly, seq)
+        assert cands and cands[0] == expected, f"Flypy '{seq}': expected {expected!r} #1, got {cands[:5]}"
+    r.destroy_session(sid_fly)
+
+    sid_zrm = r.create_session("songyan_double_pinyin")
+    for seq, expected in [
+        ("woysgithubkjdocker", "我用GitHub看Docker"),
+        ("uber", "首尔"),
+        ("dark", "打扰"),
+        ("blue", "摆设"),
+        ("code", "错的"),
+    ]:
+        c_zrm, _, _ = r.candidates_for_keys(sid_zrm, seq)
+        assert c_zrm and c_zrm[0] == expected, f"Ziranma '{seq}' failed: expected {expected!r}, got {c_zrm[:5]}"
+    r.destroy_session(sid_zrm)
+
+    sid_ms = r.create_session("songyan_mspy")
+    for seq, expected in [("woysgithubkjdocker", "我用GitHub看Docker"), ("fadremail", "发段email")]:
+        c_ms, _, _ = r.candidates_for_keys(sid_ms, seq)
+        assert c_ms and c_ms[0] == expected, f"MSPY CSW '{seq}' failed: {c_ms[:5]}"
+    r.destroy_session(sid_ms)
+
+    # 5. Cantonese Jyutping one-breath CSW
+    sid_jp = r.create_session("songyan_jyutping")
+    for seq, expected in [("ngojungdocker", "我用Docker"), ("hoenggonglatte", "香港latte")]:
+        c_jp, _, _ = r.candidates_for_keys(sid_jp, seq)
+        assert c_jp and c_jp[0] == expected, f"Jyutping CSW '{seq}' failed: {c_jp[:5]}"
+    r.destroy_session(sid_jp)
+    r.finalize()
+
+    # 6. en_tag: songyan_en_disabled cleanly disables CSW English candidates too
+    off_settings = (csw_pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8").replace(
+        "en_tag: abc", "en_tag: songyan_en_disabled"
+    )
+    s2, u2, l2 = _prep_dirs(base, csw_pkg, "csw_off", app_settings=off_settings)
+    r2 = RealRime(s2, u2, l2)
+    r2.deploy()
+    sid2 = r2.create_session("songyan_pinyin")
+    c_py_off, _, _ = r2.candidates_for_keys(sid2, "python")
+    c_csw_off, _, _ = r2.candidates_for_keys(sid2, "woyonggithub")
+    c_zh_ok, _, _ = r2.candidates_for_keys(sid2, "nihao")
+    assert "Python" not in c_py_off[:5], f"en_tag disabled leaked Python: {c_py_off[:5]}"
+    assert all(not re.search(r"[A-Za-z]", x) for x in c_csw_off[:5]), f"en_tag disabled leaked CSW: {c_csw_off[:5]}"
+    assert c_zh_ok and c_zh_ok[0] == "你好", f"en_tag disabled broke Chinese: {c_zh_ok[:5]}"
+    r2.destroy_session(sid2)
+    r2.finalize()
+
+    return {
+        "csw_full_verified": len(csw_full_cases),
+        "collision_guard_verified": len(collision_guard),
+        "csw_gate_disabled_ok": True,
+    }
+
+
+def worker_csw_adversarial_regressions(payload: dict) -> dict:
+    """Round 2 adversarial regressions for `songyan_csw.lua`, `songyan_jyutping`,
+    and `compile_rime_dict.py`:
+      - Partial confirmation (`seg.start > 0`)
+      - Apostrophe delimiters across Full Pinyin / Flypy / MSPY / Jyutping (`xi'an'github` -> `西安GitHub`)
+      - MSPY `;` (`ing`) CSW (`q;ysgithub` -> `请用GitHub`)
+      - Exact 2-letter Double Pinyin validation for even-length non-priority words (`woysstripe`)
+      - Trailing incomplete pinyin stability (`woyonggithubk`, `woyonggithubkand`) + Backspace + `gith` guard
+      - Fuzzy Pinyin ON (all 11 pairs) + CSW (`fuigithub`, `shonggeemail`, `anzuangdocker`, `cuangjiangithub`)
+      - 20-50 char long-sentence stress & latency gate (P99 < 3.0ms, MAX < 10.0ms)
+      - 2024-2026 CSW vocabulary + `GIBBERISH_FRAGMENT_BLOCKLIST` (`gemini` -> `Gemini`, `zuoyigedemo`)
+      - Jyutping colloquial Cantonese (`ni` -> `呢`, `heoijambuilatte`, `ngo'jung'github`)
+    """
+    base = Path(payload["work_dir"])
+
+    lex = _build_fixture_lexicon()
+    lex["entries"].extend([
+        ["我", "wo", 150000, "char"], ["用", "yong", 80000, "char"], ["看", "kan", 80000, "char"],
+        ["可", "ke", 90000, "char"], ["到", "dao", 120000, "char"], ["请", "qing", 90000, "char"],
+        ["明", "ming", 80000, "char"], ["天", "tian", 90000, "char"], ["开", "kai", 70000, "char"],
+        ["个", "ge", 120000, "char"], ["一", "yi", 150000, "char"], ["这", "zhe", 120000, "char"],
+        ["怎", "zen", 60000, "char"], ["么", "me", 60000, "char"], ["修", "xiu", 40000, "char"],
+        ["西", "xi", 70000, "char"], ["安", "an", 60000, "char"], ["做", "zuo", 80000, "char"],
+        ["赶", "gan", 50000, "char"], ["下", "xia", 90000, "char"], ["配", "pei", 50000, "char"],
+        ["置", "zhi", 50000, "char"], ["喝", "he", 50000, "char"], ["杯", "bei", 40000, "char"],
+        ["发", "fa", 70000, "char"], ["条", "tiao", 50000, "char"], ["回", "hui", 80000, "char"],
+        ["送", "song", 60000, "char"], ["装", "zhuang", 50000, "char"], ["创", "chuang", 50000, "char"],
+        ["建", "jian", 60000, "char"], ["使", "shi", 70000, "char"], ["的", "de", 300000, "char"],
+        ["不", "bu", 150000, "char"], ["够", "gou", 50000, "char"], ["啊", "a", 60000, "char"],
+        ["牛", "niu", 50000, "char"], ["奶", "nai", 40000, "char"], ["飞", "fei", 50000, "char"],
+        ["机", "ji", 60000, "char"], ["苹", "ping", 40000, "char"], ["果", "guo", 50000, "char"],
+        ["上", "shang", 100000, "char"], ["海", "hai", 80000, "char"], ["活", "huo", 60000, "char"],
+        ["我用", "wo yong", 60000, "word"], ["请用", "qing yong", 50000, "word"],
+        ["明天", "ming tian", 80000, "word"], ["开个", "kai ge", 30000, "word"],
+        ["一个", "yi ge", 120000, "word"], ["这个", "zhe ge", 100000, "word"],
+        ["怎么", "zen me", 90000, "word"], ["西安", "xi an", 70000, "word"],
+        ["做一个", "zuo yi ge", 50000, "word"], ["赶一下", "gan yi xia", 40000, "word"],
+        ["配置", "pei zhi", 60000, "word"], ["喝杯", "he bei", 30000, "word"],
+        ["发一条", "fa yi tiao", 40000, "word"], ["安装", "an zhuang", 60000, "word"],
+        ["创建", "chuang jian", 60000, "word"], ["使用", "shi yong", 80000, "word"],
+        ["送个", "song ge", 30000, "word"], ["一个不够", "yi ge bu gou", 5000, "word"],
+        ["看到", "kan dao", 70000, "word"], ["牛奶", "niu nai", 50000, "word"],
+        ["飞机", "fei ji", 60000, "word"], ["苹果", "ping guo", 70000, "word"],
+        ["上海", "shang hai", 90000, "word"], ["生活", "sheng huo", 80000, "word"],
+    ])
+    pkg = base / "pkg_csw_r2"
+    compiler.write_rime_files(lex, pkg, schema_dir=SCHEMA_DIR)
+
+    # Verify GIBBERISH_FRAGMENT_BLOCKLIST removes low-freq fragments on full-scale compilation
+    fake_full = {"entries": [
+        ["个迷你", "ge mi ni", 21, "word"],
+        ["噶么", "ga me", 32, "word"],
+        ["用命令行", "yong ming ling hang", 36, "word"],
+        ["股股份", "gu gu fen", 416, "word"],
+        *[[f"词{i}", "ci", 100, "word"] for i in range(10_005)],
+    ]}
+    blk_pkg = base / "pkg_blk_check"
+    compiler.write_rime_files(fake_full, blk_pkg, schema_dir=SCHEMA_DIR)
+    blk_txt = (blk_pkg / "dicts/songyan_base.dict.yaml").read_text(encoding="utf-8")
+    for blocked in ("个迷你\tge mi ni\t", "噶么\tga me\t", "用命令行\tyong ming ling hang\t", "股股份\tgu gu fen\t"):
+        assert blocked not in blk_txt, f"Blocked gibberish fragment leaked into compiled dict: {blocked!r}"
+
+    all_schemas = (
+        "patch:\n"
+        "  schema_list:\n"
+        "    - schema: songyan_pinyin\n"
+        "    - schema: songyan_flypy\n"
+        "    - schema: songyan_double_pinyin\n"
+        "    - schema: songyan_mspy\n"
+        "    - schema: songyan_jyutping\n"
+    )
+    s, u, l = _prep_dirs(base, pkg, "r2_default", custom_files={"default.custom.yaml": all_schemas})
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    # 1. Partial confirmation (`seg.start > 0`)
+    sid = r.create_session("songyan_pinyin")
+    r._clear_composition(sid)
+    r._simulate_keys(sid, b"woyonggithubkandocker")
+    c_full, _, _ = r.candidates_for_keys(sid, "woyonggithubkandocker")
+    assert c_full and c_full[0] == "我用GitHub看Docker", f"Full CSW failed: {c_full[:5]}"
+    idx_wy = next((i for i, c in enumerate(c_full) if c == "我用"), None)
+    assert idx_wy is not None, f"Expected partial '我用' in candidates: {c_full[:9]}"
+    r._process_key(sid, ord("1") + idx_wy, 0)
+    ctx = _rime_init_struct(RimeContext())
+    rem_cands: list[str] = []
+    if r._get_context(sid, C.byref(ctx)):
+        for i in range(ctx.menu.num_candidates):
+            if ctx.menu.candidates[i].text:
+                rem_cands.append(ctx.menu.candidates[i].text.decode("utf-8"))
+        r._free_context(C.byref(ctx))
+    assert rem_cands and rem_cands[0] == "GitHub看Docker", (
+        f"Partial confirm seg.start>0 failed: {rem_cands[:5]}"
+    )
+
+    # 2. Apostrophe delimiters + abbreviated-phrase quality dominance (`yi'ge'bug` beats `一个不够`)
+    apos_cases = [
+        ("wo'yong'github", "我用GitHub"),
+        ("xi'an'github", "西安GitHub"),
+        ("yi'ge'bug", "一个bug"),
+        ("yigebug", "一个bug"),
+        ("wo'yong'git'pull", "我用Git pull"),
+        ("wo'yong'github'", "我用GitHub"),
+        ("zhe'ge'bug'zen'me'xiu", "这个bug怎么修"),
+    ]
+    for seq, expected in apos_cases:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"Apostrophe CSW {seq!r}: expected {expected!r}, got {cands[:5]}"
+
+    # 3. Trailing incomplete pinyin initial stability + Backspace + standalone `gith` guard
+    c_k, _, _ = r.candidates_for_keys(sid, "woyonggithubk")
+    assert c_k and c_k[0].startswith("我用GitHub"), f"Trailing initial 'woyonggithubk' collapsed: {c_k[:5]}"
+    c_kd, _, _ = r.candidates_for_keys(sid, "woyonggithubkand")
+    assert c_kd and c_kd[0].startswith("我用GitHub看"), f"Trailing initial 'woyonggithubkand' collapsed: {c_kd[:5]}"
+    c_gith, _, _ = r.candidates_for_keys(sid, "gith")
+    assert c_gith and c_gith[0] == "GitHub", f"Standalone English prefix 'gith' hijacked: {c_gith[:5]}"
+
+    # Backspace from `woyonggithubkan` back to `woyonggithub` stays stable
+    r._clear_composition(sid)
+    r._simulate_keys(sid, b"woyonggithubkan")
+    for _ in range(3):
+        r._process_key(sid, 0xFF08, 0)  # XK_BackSpace
+    ctx_bs = _rime_init_struct(RimeContext())
+    bs_top = ""
+    if r._get_context(sid, C.byref(ctx_bs)):
+        if ctx_bs.menu.num_candidates > 0 and ctx_bs.menu.candidates[0].text:
+            bs_top = ctx_bs.menu.candidates[0].text.decode("utf-8")
+        r._free_context(C.byref(ctx_bs))
+    assert bs_top == "我用GitHub", f"Backspace stability failed: got {bs_top!r}"
+
+    # 4. 2024-2026 tech & netizen CSW vocabulary
+    modern_csw = [
+        ("zuoyigedemo", "做一个demo"),
+        ("ganyixiaddl", "赶一下DDL"),
+        ("peizhicdn", "配置CDN"),
+        ("fayitiaorednote", "发一条RedNote"),
+        ("hebeimatcha", "喝杯matcha"),
+        ("yongdockercompose", "用Docker compose"),
+        ("yongmlx", "用MLX"),
+        ("gemini", "Gemini"),
+        ("siri", "Siri"),
+        ("dify", "Dify"),
+        ("jira", "Jira"),
+    ]
+    for seq, expected in modern_csw:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"Modern CSW {seq!r}: expected {expected!r}, got {cands[:5]}"
+
+    # 5. Long-sentence stress & latency torture (20-50 chars, zero exponential blowup)
+    stress_seqs = [
+        "woyonggithubkandockerhepythonbushudaovercel",
+        "woyongcursorxiepythonyongdockerhegithubbushuaws",
+        "woyonggithubkandockerhepythonbushudaocloudflaree",
+        "woyonggithubkandockerhepythonbushudaocloudflarexyz",
+        "asdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiop",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "wobugloggitapicodeappwebtestpassfailgoodnice",
+    ]
+    timings_ms: list[float] = []
+    for seq in stress_seqs:
+        r.candidates_for_keys(sid, seq, use_set_input=True)
+        for _ in range(10):
+            r._clear_composition(sid)
+            t0 = time.perf_counter()
+            r._set_input(sid, seq.encode())
+            ctx_t = _rime_init_struct(RimeContext())
+            if r._get_context(sid, C.byref(ctx_t)):
+                r._free_context(C.byref(ctx_t))
+            timings_ms.append((time.perf_counter() - t0) * 1000.0)
+    timings_ms.sort()
+    p99_ms = timings_ms[int(len(timings_ms) * 0.99)]
+    max_ms = timings_ms[-1]
+    assert p99_ms < 3.0 and max_ms < 10.0, f"CSW stress latency too high: P99={p99_ms:.2f}ms MAX={max_ms:.2f}ms"
+    r.destroy_session(sid)
+
+    # 6. Double Pinyin: Flypy even-length non-priority CSW + apostrophe, MSPY `;` (`ing`) CSW
+    sid_fly = r.create_session("songyan_flypy")
+    for seq, expected in [
+        ("woysstripe", "我用stripe"),
+        ("woysnextjs", "我用NextJS"),
+        ("woysgguf", "我用GGUF"),
+        ("wo'ys'github", "我用GitHub"),
+    ]:
+        c_fly, _, _ = r.candidates_for_keys(sid_fly, seq)
+        assert c_fly and c_fly[0] == expected, f"Flypy R2 {seq!r}: expected {expected!r}, got {c_fly[:5]}"
+    r.destroy_session(sid_fly)
+
+    sid_ms = r.create_session("songyan_mspy")
+    for seq, expected in [
+        ("q;ysgithub", "请用GitHub"),
+        ("m;tmklgemeeting", "明天开个meeting"),
+        ("q;'ys'github", "请用GitHub"),
+    ]:
+        c_ms, _, _ = r.candidates_for_keys(sid_ms, seq, use_set_input=True)
+        assert c_ms and c_ms[0] == expected, f"MSPY R2 {seq!r}: expected {expected!r}, got {c_ms[:5]}"
+    r.destroy_session(sid_ms)
+
+    # 7. Jyutping colloquial Cantonese (`ni` -> `呢`) + apostrophe CSW
+    sid_jp = r.create_session("songyan_jyutping")
+    for seq, expected in [
+        ("ni", "呢"),
+        ("nigo", "呢個"),
+        ("mgoibongngotaihaa", "唔該幫我睇下"),
+        ("heoijambuilatte", "去飲杯latte"),
+        ("hoigomeeting", "開個meeting"),
+        ("maaigoipad", "買個iPad"),
+        ("ngo'jung'github", "我用GitHub"),
+    ]:
+        c_jp, _, _ = r.candidates_for_keys(sid_jp, seq)
+        assert c_jp and c_jp[0] == expected, f"Jyutping R2 {seq!r}: expected {expected!r}, got {c_jp[:5]}"
+    r.destroy_session(sid_jp)
+    r.finalize()
+
+    # 8. Fuzzy Pinyin ON (all 11 presets) + CSW + zero pure-Chinese hijack
+    base_settings = (pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8")
+    all_fuzzy = (
+        "fuzzy_algebra:\n"
+        "  __include: songyan_algebra:/fuzzy_empty\n"
+        "  __patch:\n"
+        "    - songyan_algebra:/patch_fuzzy_zh_z\n"
+        "    - songyan_algebra:/patch_fuzzy_ch_c\n"
+        "    - songyan_algebra:/patch_fuzzy_sh_s\n"
+        "    - songyan_algebra:/patch_fuzzy_n_l\n"
+        "    - songyan_algebra:/patch_fuzzy_r_l\n"
+        "    - songyan_algebra:/patch_fuzzy_f_h\n"
+        "    - songyan_algebra:/patch_fuzzy_an_ang\n"
+        "    - songyan_algebra:/patch_fuzzy_en_eng\n"
+        "    - songyan_algebra:/patch_fuzzy_in_ing\n"
+        "    - songyan_algebra:/patch_fuzzy_ian_iang\n"
+        "    - songyan_algebra:/patch_fuzzy_uan_uang\n"
+    )
+    fuzzy_settings = re.sub(
+        r"fuzzy_algebra:\n  __include: songyan_algebra:/fuzzy_empty\n  __patch: \[\]",
+        all_fuzzy.rstrip(),
+        base_settings,
+    )
+    sf, uf, lf = _prep_dirs(base, pkg, "r2_fuzzy_on", app_settings=fuzzy_settings)
+    rf = RealRime(sf, uf, lf)
+    rf.deploy()
+    sid_f = rf.create_session("songyan_pinyin")
+    for seq, want in [
+        ("zegebugzengmexiu", "这个bug怎么修"),
+        ("siyongdocker", "使用Docker"),
+        ("anzuangdocker", "安装Docker"),
+        ("cuangjiangithub", "创建GitHub"),
+        ("fuigithub", "回GitHub"),
+        ("shonggeemail", "送个email"),
+    ]:
+        cf, _, _ = rf.candidates_for_keys(sid_f, seq)
+        assert cf and cf[0] == want, f"Fuzzy CSW {seq!r}: expected {want!r}, got {cf[:5]}"
+    for zh_seq in ("zenme", "zengme", "shenghuo", "niunai", "feiji", "pingguo", "shanghai"):
+        cz, _, _ = rf.candidates_for_keys(sid_f, zh_seq)
+        assert cz and not re.search(r"[A-Za-z]", cz[0]), f"Fuzzy pure ZH {zh_seq!r} hijacked: {cz[:5]}"
+    rf.destroy_session(sid_f)
+    rf.finalize()
+
+    return {
+        "p99_ms": round(p99_ms, 2),
+        "max_ms": round(max_ms, 2),
+        "apos_verified": len(apos_cases),
+        "modern_csw_verified": len(modern_csw),
+        "fuzzy_csw_verified": 6,
+    }
+
+
+def worker_neibianju_heteronym_regression(payload: dict) -> dict:
+    """Regression test for production `neibianju` (`内边距` vs `那边距`) bug:
+    verifies synthetic 1%-floor secondary heteronym demotion (`那/nei`, `的/di`, `和/hu`, `说/yue`, `说/shui`)
+    and modern UI/dev multi-char weights so `内边距` ranks strictly #1 above `那边距`."""
+    base = Path(payload["work_dir"])
+
+    # Construct a lexicon reproducing exact raw frequencies from v4_lexicon_standard.json
+    lex = {
+        "entries": [
+            ["的", "de", 1891616, "char"],
+            ["的", "di", 19007, "char"],
+            ["和", "he", 618027, "char"],
+            ["和", "hu", 6221, "char"],
+            ["和", "huo", 6221, "char"],
+            ["那", "na", 343904, "char"],
+            ["那", "nei", 3459, "char"],
+            ["那", "ne", 3459, "char"],
+            ["那", "nai", 3459, "char"],
+            ["说", "shuo", 288307, "char"],
+            ["说", "yue", 2965, "char"],
+            ["说", "shui", 7885, "char"],
+            ["内", "nei", 45596, "char"],
+            ["外", "wai", 60000, "char"],
+            ["边", "bian", 50000, "char"],
+            ["距", "ju", 25000, "char"],
+            ["地", "di", 120000, "char"],
+            ["第", "di", 90000, "char"],
+            ["月", "yue", 80000, "char"],
+            ["水", "shui", 50363, "char"],
+            ["谁", "shei", 37367, "char"],
+            ["谁", "shui", 19949, "char"],
+            ["个", "ge", 150000, "char"],
+            ["这", "zhe", 387228, "char"],
+            ["这", "zhei", 39, "char"],
+            ["边距", "bian ju", 67, "word"],
+            ["内边距", "nei bian ju", 21, "word"],
+            ["外边距", "wai bian ju", 25, "word"],
+            ["那边", "na bian", 16399, "word"],
+            ["这边", "zhe bian", 16709, "word"],
+            # Include calibrated UI/spoken phrases as emitted for full-scale lexicons
+            *[[w, py, wt, "word"] for w, py, wt in (
+                ("内边距", "nei bian ju", 5000),
+                ("外边距", "wai bian ju", 5000),
+                ("边距", "bian ju", 2500),
+                ("那边", "nei bian", 150),
+                ("这边", "zhei bian", 200),
+                ("说服", "shui fu", 1500),
+                ("关卡", "guan ka", 1500),
+                ("落枕", "lao zhen", 600),
+            )],
+        ]
+    }
+    pkg = base / "pkg_neibianju"
+    compiler.write_rime_files(lex, pkg, schema_dir=SCHEMA_DIR)
+
+    # Verify compiled base dict demoted all synthetic 1%-floor / literary secondary heteronyms to <= 5
+    weights: dict[tuple[str, str], int] = {}
+    for line in (pkg / "dicts/songyan_base.dict.yaml").read_text(encoding="utf-8").splitlines():
+        p = line.split("\t")
+        if len(p) >= 3 and p[2].isdigit():
+            weights[(p[0], p[1])] = int(p[2])
+    for key in (("那", "nei"), ("那", "ne"), ("那", "nai"), ("的", "di"), ("和", "hu"), ("和", "huo"), ("说", "yue"), ("说", "shui")):
+        assert weights.get(key, 999) <= compiler.SECONDARY_HETERONYM_MAX_WEIGHT, (
+            f"Secondary heteronym {key} was not demoted: W={weights.get(key)}"
+        )
+    # Primary readings must remain untouched
+    assert weights[("那", "na")] > 100_000, f"Primary 那/na unexpectedly demoted: {weights[('那', 'na')]}"
+    assert weights[("谁", "shei")] > 10_000, f"Primary 谁/shei unexpectedly demoted: {weights[('谁', 'shei')]}"
+
+    s, u, l = _prep_dirs(base, pkg, "run_neibianju")
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    sid = r.create_session("songyan_pinyin")
+    c_nbj, _, _ = r.candidates_for_keys(sid, "neibianju")
+    assert c_nbj and c_nbj[0] == "内边距", f"neibianju expected '内边距' #1, got {c_nbj[:5]}"
+    assert "那边距" not in c_nbj[:3], f"neibianju still surfaced '那边距' near top: {c_nbj[:5]}"
+
+    c_wbj, _, _ = r.candidates_for_keys(sid, "waibianju")
+    assert c_wbj and c_wbj[0] == "外边距", f"waibianju expected '外边距' #1, got {c_wbj[:5]}"
+
+    c_nb, _, _ = r.candidates_for_keys(sid, "neibian")
+    assert c_nb and c_nb[0] == "那边", f"Spoken 'neibian' expected '那边' #1, got {c_nb[:5]}"
+
+    c_zb, _, _ = r.candidates_for_keys(sid, "zheibian")
+    assert c_zb and c_zb[0] == "这边", f"Spoken 'zheibian' expected '这边' #1, got {c_zb[:5]}"
+
+    c_di, _, _ = r.candidates_for_keys(sid, "di")
+    assert c_di and c_di[0] in ("地", "第") and "的" not in c_di[:2], f"'di' hijacked by 的: {c_di[:5]}"
+
+    c_yue, _, _ = r.candidates_for_keys(sid, "yue")
+    assert c_yue and c_yue[0] == "月", f"'yue' hijacked by 说: {c_yue[:5]}"
+
+    c_shui, _, _ = r.candidates_for_keys(sid, "shui")
+    assert c_shui and c_shui[0] == "水", f"'shui' hijacked by 说: {c_shui[:5]}"
+
+    for seq, expected in [("shuifu", "说服"), ("guanka", "关卡"), ("laozhen", "落枕")]:
+        c_sp, _, _ = r.candidates_for_keys(sid, seq)
+        assert c_sp and c_sp[0] == expected, f"Spoken heteronym '{seq}' expected {expected!r} #1, got {c_sp[:5]}"
+    r.destroy_session(sid)
+
+    # Also verify Flypy double pinyin (`nwbmju` = nei bian ju -> 内边距)
+    sid_fly = r.create_session("songyan_flypy")
+    c_fly_nbj, _, _ = r.candidates_for_keys(sid_fly, "nwbmju")
+    assert c_fly_nbj and c_fly_nbj[0] == "内边距", f"Flypy 'nwbmju' expected '内边距' #1, got {c_fly_nbj[:5]}"
+    r.destroy_session(sid_fly)
+    r.finalize()
+
+    return {"neibianju_top1": c_nbj[0], "flypy_top1": c_fly_nbj[0], "demoted_verified": 8}
 
 
 def worker_verify_unzipped_release(payload: dict) -> dict:
@@ -1390,6 +2263,12 @@ def main() -> None:
             "verify_unzipped": worker_verify_unzipped_release,
             "disable_extend": worker_disable_extend_dict,
             "cantonese_toggle": worker_cantonese_toggle,
+            "allowed_packs": worker_allowed_packs_contract,
+            "modern_en": worker_modern_en_lexicon,
+            "native_jyutping": worker_native_jyutping,
+            "one_breath_csw": worker_one_breath_csw,
+            "csw_r2_adversarial": worker_csw_adversarial_regressions,
+            "neibianju_heteronym": worker_neibianju_heteronym_regression,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -1441,6 +2320,12 @@ def main() -> None:
         ("9. UserDictionary (Existing + OOV + Cross-Schema Sharing)", "userdict"),
         ("10. Disable Optional dicts/songyan_extend Cleanly", "disable_extend"),
         ("11. Optional Cantonese Lexicon Toggle (Full/Flypy/HK-Trad/Legacy)", "cantonese_toggle"),
+        ("12. SongyanOmni v10 allowed_packs Static Router Mask Contract", "allowed_packs"),
+        ("13. Modern 2024-2026 Tech/AI/CSW English Lexicon Refresh", "modern_en"),
+        ("14. Native HK Cantonese Jyutping Schema & Dictionary", "native_jyutping"),
+        ("15. One-Breath CSW Composition, Collision Safety & Toggle Gate", "one_breath_csw"),
+        ("16. neibianju (内边距) & Secondary Heteronym Demotion Regression", "neibianju_heteronym"),
+        ("17. Round 2 CSW Adversarial Regressions (Partial/Apos/MSPY/Fuzzy/Stress/Jyutping)", "csw_r2_adversarial"),
     ]
 
     passed = 0

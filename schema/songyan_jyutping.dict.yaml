@@ -1,0 +1,12 @@
+# Rime dictionary
+# encoding: utf-8
+# Songyan Cantonese Jyutping master dictionary (GPL-3.0-only).
+# Imports dicts/songyan_jyutping_chars (toneless LSHK Jyutping, Unihan kCantonese + CC-BY-4.0).
+---
+name: songyan_jyutping
+version: "2026-12-14"
+sort: by_weight
+use_preset_vocabulary: false
+import_tables:
+  - dicts/songyan_jyutping_chars
+...

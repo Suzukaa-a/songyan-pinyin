@@ -11,7 +11,10 @@ from ~45 public, login-free endpoints:
       WeRead rising/newbook/all, Chinese Wikipedia 10-day top views (tw2sp).
   - Realtime title streams (for LLM term extraction):
       Baidu realtime/finance/livelihood, Weibo, Douyin, Toutiao, Tieba,
-      Bilibili hot + popular (2 pages), ThePaper hot, and 8 Chinese tech/AI/gaming RSS feeds.
+      Bilibili hot + popular + rankings, ThePaper hot, Zhihu, QQ News, Hupu,
+      GitHub Trending + recent stars, Hacker News (front page + Show HN),
+      HuggingFace (Daily Papers + Trending Models + Trending Spaces), crates.io,
+      and Chinese/global tech, AI, engineering, and gaming RSS feeds.
 
 Never reads or imports third-party Rime dictionaries or commercial IME wordlists.
 """
@@ -124,6 +127,12 @@ RSS_FEEDS: list[tuple[str, str]] = [
     ("rss_openai_blog", "https://openai.com/news/rss.xml"),
     ("rss_deepmind", "https://deepmind.google/blog/rss.xml"),
     ("rss_hf_blog", "https://huggingface.co/blog/feed.xml"),
+    ("rss_cloudflare_blog", "https://blog.cloudflare.com/rss/"),
+    ("rss_github_blog", "https://github.blog/feed/"),
+    ("rss_rust_blog", "https://blog.rust-lang.org/feed.xml"),
+    ("rss_kotlin_blog", "https://blog.jetbrains.com/kotlin/feed/"),
+    ("rss_android_dev", "https://android-developers.googleblog.com/feeds/posts/default?alt=rss"),
+    ("rss_simonwillison", "https://simonwillison.net/atom/everything/"),
     ("rss_4gamer", "https://www.4gamer.net/rss/index.xml"),
 ]
 
@@ -840,27 +849,80 @@ def fetch_github_recent_stars() -> tuple[list[RawEntity], list[RawTitle], list[S
 
 
 def fetch_hackernews_top(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch Hacker News front-page stories in a single request via official Algolia HN API."""
+    """Fetch Hacker News front-page stories via Algolia HN API (with official Firebase API fallback)."""
+    algolia_err = ""
     try:
         data = _http_get_json(
             f"https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage={max(1, limit)}",
             timeout=10,
+            browser_ua=False,
+        )
+        hits = data.get("hits") or []
+        titles = [
+            RawTitle(title=str(it.get("title") or "").strip(), source="hn_top", rank=i + 1)
+            for i, it in enumerate(hits[:limit])
+            if isinstance(it, dict) and str(it.get("title") or "").strip()
+        ]
+        if titles:
+            return [], titles, [SourceReport("hn_top", True, len(titles))]
+    except Exception as exc:
+        algolia_err = str(exc)
+
+    # Fallback to official zero-API-key HN Firebase API if Algolia is unavailable
+    try:
+        story_ids = _http_get_json(
+            "https://hacker-news.firebaseio.com/v0/topstories.json",
+            timeout=10,
+            browser_ua=False,
+        )
+        if not isinstance(story_ids, list):
+            raise ValueError("unexpected Firebase topstories payload")
+        titles = []
+        for idx, sid in enumerate(story_ids[: min(max(1, limit), 15)]):
+            try:
+                item = _http_get_json(
+                    f"https://hacker-news.firebaseio.com/v0/item/{int(sid)}.json",
+                    timeout=6,
+                    browser_ua=False,
+                )
+            except Exception:
+                continue
+            t = str((item or {}).get("title") or "").strip() if isinstance(item, dict) else ""
+            if t:
+                titles.append(RawTitle(title=t[:160], source="hn_top", rank=idx + 1))
+        return [], titles, [SourceReport("hn_top", len(titles) > 0, len(titles), "" if titles else algolia_err)]
+    except Exception as exc:
+        return [], [], [SourceReport("hn_top", False, 0, algolia_err or str(exc))]
+
+
+def fetch_hackernews_show(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch recent high-signal Show HN developer/AI launches via official Algolia HN API."""
+    try:
+        data = _http_get_json(
+            f"https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=points>30&hitsPerPage={max(1, limit)}",
+            timeout=10,
+            browser_ua=False,
         )
         hits = data.get("hits") or []
     except Exception as exc:
-        return [], [], [SourceReport("hn_top", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("title") or "").strip(), source="hn_top", rank=i + 1)
-        for i, it in enumerate(hits[:limit])
-        if isinstance(it, dict) and str(it.get("title") or "").strip()
-    ]
-    return [], titles, [SourceReport("hn_top", len(titles) > 0, len(titles))]
+        return [], [], [SourceReport("hn_show", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(hits[:limit]):
+        if not isinstance(it, dict):
+            continue
+        raw_t = str(it.get("title") or "").strip()
+        if not raw_t:
+            continue
+        cleaned = re.sub(r"^Show HN:\s*", "", raw_t, flags=re.IGNORECASE).strip()
+        if cleaned:
+            titles.append(RawTitle(title=" ".join(cleaned.split())[:160], source="hn_show", rank=i + 1))
+    return [], titles, [SourceReport("hn_show", len(titles) > 0, len(titles))]
 
 
 def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
     try:
-        items = _http_get_json(f"https://huggingface.co/api/daily_papers?limit={limit}", timeout=12)
+        items = _http_get_json(f"https://huggingface.co/api/daily_papers?limit={limit}", timeout=12, browser_ua=False)
         if not isinstance(items, list):
             return [], [], [SourceReport("hf_daily_papers", False, 0, "unexpected payload")]
     except Exception as exc:
@@ -874,6 +936,83 @@ def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTit
         if t:
             titles.append(RawTitle(title=" ".join(t.split())[:160], source="hf_daily_papers", rank=i + 1))
     return [], titles, [SourceReport("hf_daily_papers", True, len(titles))]
+
+
+def fetch_hf_trending_models(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch HuggingFace Trending Models (frontier open-weight model & org names)."""
+    try:
+        items = _http_get_json(
+            f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+            timeout=12,
+            browser_ua=False,
+        )
+        if not isinstance(items, list):
+            return [], [], [SourceReport("hf_trending_models", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("hf_trending_models", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:limit]):
+        if not isinstance(it, dict):
+            continue
+        model_id = str(it.get("id") or it.get("modelId") or "").strip()
+        if not model_id:
+            continue
+        pipeline_tag = str(it.get("pipeline_tag") or "").strip()
+        line = f"{model_id} [{pipeline_tag}]" if pipeline_tag else model_id
+        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_models", rank=i + 1))
+    return [], titles, [SourceReport("hf_trending_models", len(titles) > 0, len(titles))]
+
+
+def fetch_hf_trending_spaces(limit: int = 25) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch HuggingFace Trending Spaces (popular interactive AI apps & developer demos)."""
+    try:
+        items = _http_get_json(
+            f"https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+            timeout=12,
+            browser_ua=False,
+        )
+        if not isinstance(items, list):
+            return [], [], [SourceReport("hf_trending_spaces", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("hf_trending_spaces", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:limit]):
+        if not isinstance(it, dict):
+            continue
+        space_id = str(it.get("id") or "").strip()
+        if not space_id:
+            continue
+        card = it.get("cardData") if isinstance(it.get("cardData"), dict) else {}
+        space_title = str(card.get("title") or "").strip()
+        line = f"{space_id}: {space_title}" if space_title and space_title.lower() not in space_id.lower() else space_id
+        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_spaces", rank=i + 1))
+    return [], titles, [SourceReport("hf_trending_spaces", len(titles) > 0, len(titles))]
+
+
+def fetch_crates_recent_popular(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch popular Rust/systems crates from crates.io public API (uses BOT_UA per crawler policy)."""
+    try:
+        data = _http_get_json(
+            f"https://crates.io/api/v1/crates?sort=recent-downloads&per_page={max(1, limit)}",
+            timeout=12,
+            browser_ua=False,
+        )
+        crates = data.get("crates") if isinstance(data, dict) else None
+        if not isinstance(crates, list):
+            return [], [], [SourceReport("crates_trending", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("crates_trending", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(crates[:limit]):
+        if not isinstance(it, dict):
+            continue
+        name = str(it.get("name") or "").strip()
+        if not name:
+            continue
+        desc = " ".join(str(it.get("description") or "").split())
+        line = f"{name}: {desc}" if desc else name
+        titles.append(RawTitle(title=line[:160], source="crates_trending", rank=i + 1))
+    return [], titles, [SourceReport("crates_trending", len(titles) > 0, len(titles))]
 
 
 def fetch_hupu_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -1135,7 +1274,11 @@ def fetch_all_sources(
         lambda: fetch_github_trending("zh"),
         fetch_github_recent_stars,
         lambda: fetch_hackernews_top(30),
+        lambda: fetch_hackernews_show(30),
         lambda: fetch_hf_daily_papers(30),
+        lambda: fetch_hf_trending_models(30),
+        lambda: fetch_hf_trending_spaces(25),
+        lambda: fetch_crates_recent_popular(30),
         lambda: fetch_enwiki_top(days=min(wiki_days, 2)),
         lambda: fetch_jawiki_top(days=min(wiki_days, 2)),
     ]
