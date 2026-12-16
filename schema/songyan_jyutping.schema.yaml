@@ -105,5 +105,6 @@ songyan_grammar:
 songyan_lm:
   sentence_prior_weight: 0.25
   allowed_packs:
-    - yue
+    - cmn
     - en
+    - yue

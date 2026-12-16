@@ -13,6 +13,7 @@
 
 local DATA = require("songyan_csw_words")
 local PREFIX3 = DATA.prefix3
+local EXACT2 = DATA.exact2 or {}
 local MANDARIN_SYLS = DATA.mandarin_syls
 local JYUTPING_SYLS = DATA.jyutping_syls
 local FLYPY_CODES = DATA.flypy_codes
@@ -20,6 +21,22 @@ local ZRM_CODES = DATA.zrm_codes
 local MSPY_CODES = DATA.mspy_codes
 
 local M = {}
+
+local MAX_CSW_CANDIDATES = 4
+local ZH_SUBCHUNK_TOP_K = 4
+
+-- Syntactic pre-English preferences for Mandarin Chinese chunks immediately preceding
+-- an English token (e.g. `ba`+`PR` -> `把PR`, `woba`+`Java` -> `我把Java`, `liao`+`API` -> `聊API`).
+-- Only reorders candidates already returned by `script_translator`; the original #1 stays in top-K
+-- so SongyanLM (v9/v10) can always pick the contextually best reading.
+local PRE_EN_PREFERRED = {
+  ba = "把",
+  la = "拉",
+  woba = "我把",
+  liao = "聊",
+  ti = "提",
+  gai = "改",
+}
 
 local DP_CODE_TABLES = {
   songyan_flypy = FLYPY_CODES,
@@ -364,12 +381,14 @@ local function trim_apos(s)
   return string.match(s, "^'*(.-)'*$") or ""
 end
 
--- Translate one Chinese sub-span using the schema's own script_translator.
-local function translate_zh(tr, sub)
+-- Translate one Chinese sub-span using the schema's own script_translator, returning
+-- up to `max_k` distinct full-span `{ text, pre }` candidates so CSW emits top-K
+-- same-span alternatives for both user selection and v9/v10 SongyanLM reranking.
+local function translate_zh_top_k(tr, sub, max_k, preferred_text)
   local cleaned = trim_apos(sub)
   local len = #cleaned
   if len == 0 then
-    return "", ""
+    return { { "", "" } }
   end
   local seg = Segment(0, len)
   seg.tags = Set({ "abc" })
@@ -377,17 +396,48 @@ local function translate_zh(tr, sub)
   if not trans then
     return nil
   end
+  local out = {}
+  local seen = {}
+  local scan_limit = preferred_text and 8 or max_k
+  local pref_idx = nil
+  local full_seen = 0
   for cand in trans:iter() do
-    if cand._end == len and cand.text and #cand.text > 0 then
+    if cand._end ~= len then
+      break
+    end
+    local txt = cand.text
+    if txt and #txt > 0 and not seen[txt] then
+      seen[txt] = true
+      full_seen = full_seen + 1
       local pre = cand.preedit
       if not pre or #pre == 0 then
         pre = cleaned
       end
-      return cand.text, pre
+      if #out < max_k then
+        out[#out + 1] = { txt, pre }
+        if preferred_text and txt == preferred_text then
+          pref_idx = #out
+        end
+      elseif preferred_text and not pref_idx and txt == preferred_text then
+        -- Preferred syntactic reading appeared in ranks (max_k+1..scan_limit):
+        -- insert at #1 while keeping the original #1..#(max_k-1) intact.
+        table.insert(out, 1, { txt, pre })
+        out[max_k + 1] = nil
+        pref_idx = 1
+      end
+      if full_seen >= scan_limit or (#out >= max_k and (not preferred_text or pref_idx)) then
+        break
+      end
     end
-    break
   end
-  return nil
+  if #out == 0 then
+    return nil
+  end
+  if pref_idx and pref_idx > 1 then
+    local item = table.remove(out, pref_idx)
+    table.insert(out, 1, item)
+  end
+  return out
 end
 
 -- Return true if `songyan_en` has an exact (non-completion) match for the entire input.
@@ -415,9 +465,10 @@ end
 -- Find the highest-scoring non-overlapping English CSW span sequence such that every
 -- Chinese gap (prefix, between spans, suffix) is a valid syllable sequence and at least
 -- one Chinese character is present.
-local function find_best_partition(input, alpha_len, has_apos, is_dp, syls, en_block_syls, cache, allow_trailing)
+local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syls, en_block_syls, cache, allow_trailing)
   local n = #input
   local pure_zh = can_seg(input, 1, n, is_dp, syls, has_apos, cache, allow_trailing)
+  local pure_zh_trailing = (not is_dp) and (not is_jp) and can_seg(input, 1, n, false, syls, has_apos, cache, true)
 
   local spans = {}
   local sc = 0
@@ -440,6 +491,22 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, syls, en_b
               spans[sc] = { i, j, disp, tonumber(wt_s), is_prio, wlen }
             end
           end
+        end
+      end
+    end
+  end
+  -- Collision-audited 2-letter tech acronyms (UI/PR/UX/QA/OS/OK/...) are only active
+  -- outside Double Pinyin and strictly when the input cannot be segmented as pure Chinese
+  -- (including trailing incomplete pinyin initials, preventing mid-typing flashes).
+  if (not is_dp) and (not pure_zh) and (not pure_zh_trailing) then
+    for i = 1, n - 1 do
+      local p2 = string.sub(input, i, i + 1)
+      local entry2 = EXACT2[p2]
+      if entry2 and (not en_block_syls[p2]) then
+        local disp2, wt2_s, prio2_s = string.match(entry2, "^([^\t\n]+)\t(%d+)\t([01])$")
+        if disp2 and 2 < alpha_len then
+          sc = sc + 1
+          spans[sc] = { i, i + 1, disp2, tonumber(wt2_s), prio2_s == "1", 2 }
         end
       end
     end
@@ -555,11 +622,11 @@ function M.func(input, seg, env)
 
   local cache = {}
   local spans, pure_zh = find_best_partition(
-    input, alpha_len, has_apos, env.is_dp, env.syls, env.en_block_syls, cache, false
+    input, alpha_len, has_apos, env.is_dp, env.is_jp, env.syls, env.en_block_syls, cache, false
   )
   if (not spans) and (not env.is_dp) and (not env.is_jp) then
     spans, pure_zh = find_best_partition(
-      input, alpha_len, has_apos, false, env.syls, env.en_block_syls, cache, true
+      input, alpha_len, has_apos, false, false, env.syls, env.en_block_syls, cache, true
     )
   end
   if not spans then
@@ -569,8 +636,13 @@ function M.func(input, seg, env)
     return
   end
 
-  local text_parts = {}
-  local pre_parts = {}
+  local max_cands = pure_zh and 2 or MAX_CSW_CANDIDATES
+  local zh_k = pure_zh and 2 or ZH_SUBCHUNK_TOP_K
+
+  -- Build token slots: each slot is either fixed (`{ is_zh = false, text = ..., pre = ... }`)
+  -- or a Chinese sub-chunk with up to `zh_k` ranked alternatives (`choices = { {text, pre}, ... }`).
+  local slots = {}
+  local zh_slot_indices = {}
   local pos = 1
   local prev_was_en = false
 
@@ -580,22 +652,22 @@ function M.func(input, seg, env)
     if s > pos then
       local zh_sub = trim_apos(string.sub(input, pos, s - 1))
       if #zh_sub > 0 then
-        local zh_text, zh_pre = translate_zh(env.script_tr, zh_sub)
-        if not zh_text then
+        local pref = (not env.is_jp) and (not env.is_dp) and PRE_EN_PREFERRED[zh_sub] or nil
+        local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, pref)
+        if not choices then
           return
         end
-        text_parts[#text_parts + 1] = zh_text
-        pre_parts[#pre_parts + 1] = zh_pre
+        slots[#slots + 1] = { is_zh = true, choices = choices }
+        zh_slot_indices[#zh_slot_indices + 1] = #slots
         prev_was_en = false
       elseif prev_was_en then
-        text_parts[#text_parts + 1] = " "
+        slots[#slots + 1] = { is_zh = false, text = " ", pre = nil }
       end
     elseif prev_was_en then
       -- Separate adjacent English words cleanly (e.g. `yonggitpull` -> `用Git pull`).
-      text_parts[#text_parts + 1] = " "
+      slots[#slots + 1] = { is_zh = false, text = " ", pre = nil }
     end
-    text_parts[#text_parts + 1] = display
-    pre_parts[#pre_parts + 1] = string.sub(input, s, e)
+    slots[#slots + 1] = { is_zh = false, text = display, pre = string.sub(input, s, e) }
     pos = e + 1
     prev_was_en = true
   end
@@ -603,25 +675,69 @@ function M.func(input, seg, env)
   if pos <= n then
     local zh_sub = trim_apos(string.sub(input, pos, n))
     if #zh_sub > 0 then
-      local zh_text, zh_pre = translate_zh(env.script_tr, zh_sub)
-      if not zh_text then
+      local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, nil)
+      if not choices then
         return
       end
-      text_parts[#text_parts + 1] = zh_text
-      pre_parts[#pre_parts + 1] = zh_pre
+      slots[#slots + 1] = { is_zh = true, choices = choices }
+      zh_slot_indices[#zh_slot_indices + 1] = #slots
     end
   end
 
-  local full_text = table.concat(text_parts)
-  local full_preedit = table.concat(pre_parts, " ")
-  local cand = Candidate("songyan_csw", seg.start, seg._end, full_text, "")
-  cand.preedit = full_preedit
   -- On non-pure-Chinese inputs (`woyonggithub`, `yongmlx`, `yigebug`), rank above
   -- accidental abbreviated Chinese phrases (`1.2 + (n-1)/n <= 2.14`) and broken sentences
   -- (`0.0`) while staying strictly below exact full-syllable Chinese phrases (`2.2`).
   -- On pure-Chinese syllable sequences (`pure_zh`), keep 1.35 so real Chinese phrases win.
-  cand.quality = pure_zh and 1.35 or 2.15
-  yield(cand)
+  local base_q = pure_zh and 1.35 or 2.15
+  local emitted = 0
+  local emitted_texts = {}
+
+  local function emit_combo(override_slot, override_rank)
+    local text_parts = {}
+    local pre_parts = {}
+    for idx = 1, #slots do
+      local sl = slots[idx]
+      if sl.is_zh then
+        local r = (idx == override_slot) and override_rank or 1
+        local ch = sl.choices[r] or sl.choices[1]
+        text_parts[#text_parts + 1] = ch[1]
+        pre_parts[#pre_parts + 1] = ch[2]
+      else
+        text_parts[#text_parts + 1] = sl.text
+        if sl.pre then
+          pre_parts[#pre_parts + 1] = sl.pre
+        end
+      end
+    end
+    local full_text = table.concat(text_parts)
+    if emitted_texts[full_text] then
+      return
+    end
+    emitted_texts[full_text] = true
+    local cand = Candidate("songyan_csw", seg.start, seg._end, full_text, "")
+    cand.preedit = table.concat(pre_parts, " ")
+    cand.quality = base_q - 0.001 * emitted
+    emitted = emitted + 1
+    yield(cand)
+  end
+
+  emit_combo(nil, nil)
+
+  if max_cands > 1 then
+    -- Emit single-chunk rank-2..zh_k alternatives in breadth-first rank order so every
+    -- ambiguous Chinese sub-chunk surfaces into the same-span pool for v9/v10 LM reranking.
+    for alt_rank = 2, zh_k do
+      for ci = 1, #zh_slot_indices do
+        if emitted >= max_cands then
+          return
+        end
+        local slot_idx = zh_slot_indices[ci]
+        if #slots[slot_idx].choices >= alt_rank then
+          emit_combo(slot_idx, alt_rank)
+        end
+      end
+    end
+  end
 end
 
 return M

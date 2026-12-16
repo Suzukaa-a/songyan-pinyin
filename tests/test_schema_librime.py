@@ -1172,6 +1172,34 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     jp_fold_spellings = sum(1 << len(set(t.lower()) & foldable) for t in jp_tokens)
     assert jp_fold_spellings <= 500_000, f"songyan_jyutping exceeds foldSpellingLimit(500k): {jp_fold_spellings}"
 
+    # Verify Jyutping dictionary weights stay <= 65000 (preventing any uint16 wrap regression)
+    # and all bundled dict weights are strictly positive integers.
+    jp_max_wt = 0
+    for rel_dict in (
+        "dicts/songyan_jyutping_chars.dict.yaml",
+        "dicts/songyan_yue.dict.yaml",
+        "dicts/songyan_hotwords.dict.yaml",
+        "dicts/songyan_en_hotwords.dict.yaml",
+    ):
+        dp = pkg_dir / rel_dict
+        if not dp.is_file():
+            continue
+        in_body = False
+        for line in dp.read_text(encoding="utf-8").splitlines():
+            if not in_body:
+                if line.strip() == "...":
+                    in_body = True
+                continue
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            parts = s.split("\t")
+            if len(parts) >= 3 and parts[2].strip():
+                wt = int(parts[2].strip())
+                assert 1 <= wt <= 65000, f"{rel_dict} weight out of uint16-safe [1, 65000]: {parts}"
+                if rel_dict.endswith("songyan_jyutping_chars.dict.yaml") and wt > jp_max_wt:
+                    jp_max_wt = wt
+
     return {
         "schemas": len(expected_schemas),
         "sandbox_ok": True,
@@ -1179,6 +1207,7 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
         "py_fold_spellings": py_fold_spellings,
         "jp_tokens": len(jp_tokens),
         "jp_fold_spellings": jp_fold_spellings,
+        "jp_max_weight": jp_max_wt,
     }
 
 
@@ -1313,7 +1342,7 @@ def worker_allowed_packs_contract(payload: dict) -> dict:
     en_packs = _extract_allowed_packs((u1 / "build/songyan_en.schema.yaml").read_text(encoding="utf-8"))
     assert en_packs == ["en"], f"songyan_en allowed_packs expected ['en'], got {en_packs}"
     jp_packs = _extract_allowed_packs((u1 / "build/songyan_jyutping.schema.yaml").read_text(encoding="utf-8"))
-    assert jp_packs == ["yue", "en"], f"songyan_jyutping allowed_packs expected ['yue', 'en'], got {jp_packs}"
+    assert jp_packs == ["cmn", "en", "yue"], f"songyan_jyutping allowed_packs expected ['cmn', 'en', 'yue'], got {jp_packs}"
 
     # 2. Legacy app_settings WITHOUT allowed_packs or songyan_lm_patch preserves ['cmn', 'en']
     legacy_settings = re.sub(
@@ -1442,9 +1471,21 @@ def worker_native_jyutping(payload: dict) -> dict:
     assert (u / "build/songyan_jyutping.prism.bin").is_file(), "Missing songyan_jyutping.prism.bin"
     assert (u / "build/songyan_jyutping.table.bin").is_file(), "Missing songyan_jyutping.table.bin"
     packs = _extract_allowed_packs((u / "build/songyan_jyutping.schema.yaml").read_text(encoding="utf-8"))
-    assert packs == ["yue", "en"], f"songyan_jyutping allowed_packs mismatch: {packs}"
+    assert packs == ["cmn", "en", "yue"], f"songyan_jyutping allowed_packs mismatch: {packs}"
 
     sid = r.create_session("songyan_jyutping")
+    # Colloquial HK single-char top-1 ranking audit (regression for 您>你/拒>佢/許>去/飾>食)
+    jp_single_top1 = [
+        ("nei", "你"), ("keoi", "佢"), ("heoi", "去"), ("sik", "食"), ("m", "唔"),
+        ("zo", "咗"), ("hai", "係"), ("ge", "嘅"), ("mou", "冇"), ("di", "啲"),
+        ("je", "嘢"), ("lai", "嚟"), ("tai", "睇"), ("gong", "講"), ("bei", "畀"),
+        ("faan", "返"), ("wan", "搵"), ("dim", "點"), ("ngaam", "啱"), ("zung", "仲"),
+        ("go", "個"), ("mei", "未"), ("bin", "邊"), ("jat", "一"), ("ngo", "我"), ("jan", "人"),
+    ]
+    for seq, expected in jp_single_top1:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0] == expected, f"Jyutping single '{seq}': expected {expected!r} #1, got {cands[:5]}"
+
     jp_top1 = [
         ("hoenggong", "香港"),
         ("mgoi", "唔該"),
@@ -1458,13 +1499,28 @@ def worker_native_jyutping(payload: dict) -> dict:
         ("mhai", "唔係"),
         ("haidou", "喺度"),
         ("matje", "乜嘢"),
+        ("bindou", "邊度"),
         ("gwongdungwaa", "廣東話"),
         ("jyutjyu", "粵語"),
         ("yutjyu", "粵語"),
         ("sikfaan", "食飯"),
+        ("jamcaa", "飲茶"),
         ("faangung", "返工"),
         ("jigaa", "而家"),
         ("tingjat", "聽日"),
+        # Everyday colloquial HK full sentences
+        ("neisikzofaanmei", "你食咗飯未"),
+        ("ngodeiheoijamcaa", "我哋去飲茶"),
+        ("keoihaihoenggongjan", "佢係香港人"),
+        ("gammaansikmatje", "今晚食乜嘢"),
+        ("ngosoengheoihaanggaai", "我想去行街"),
+        ("ngohaiukkei", "我喺屋企"),
+        ("keoihaihoenggong", "佢喺香港"),
+        ("dimgaaikeoimheoi", "點解佢唔去"),
+        ("mgoibeingo", "唔該畀我"),
+        ("neizungmeisikfaan", "你仲未食飯"),
+        ("gaaudim", "搞掂"),
+        ("ngaamngaam", "啱啱"),
     ]
     for seq, expected in jp_top1:
         cands, _, _ = r.candidates_for_keys(sid, seq)
@@ -1995,6 +2051,42 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
             ["水", "shui", 50363, "char"],
             ["谁", "shei", 37367, "char"],
             ["谁", "shui", 19949, "char"],
+            ["万", "wan", 55155, "char"],
+            ["万", "mo", 554, "char"],
+            ["没", "mei", 250000, "char"],
+            ["没", "mo", 50000, "char"],
+            ["莫", "mo", 18000, "char"],
+            ["摸", "mo", 12000, "char"],
+            ["了", "le", 1584902, "char"],
+            ["了", "liao", 62015, "char"],
+            ["料", "liao", 18000, "char"],
+            ["聊", "liao", 15000, "char"],
+            ["都", "dou", 220000, "char"],
+            ["都", "du", 32000, "char"],
+            ["度", "du", 18000, "char"],
+            ["读", "du", 15000, "char"],
+            ["着", "zhe", 120000, "char"],
+            ["着", "zhuo", 15000, "char"],
+            ["卓", "zhuo", 9000, "char"],
+            ["桌", "zhuo", 8000, "char"],
+            ["卡", "ka", 40000, "char"],
+            ["卡", "qia", 12000, "char"],
+            ["恰", "qia", 8000, "char"],
+            ["呢", "ne", 250000, "char"],
+            ["呢", "ni", 15000, "char"],
+            ["你", "ni", 600000, "char"],
+            ["拟", "ni", 9000, "char"],
+            ["数", "shu", 60000, "char"],
+            ["数", "shuo", 4000, "char"],
+            ["硕", "shuo", 3000, "char"],
+            ["阿", "a", 50000, "char"],
+            ["阿", "e", 6000, "char"],
+            ["额", "e", 25000, "char"],
+            ["俄", "e", 10000, "char"],
+            ["区", "qu", 40000, "char"],
+            ["区", "ou", 5000, "char"],
+            ["偶", "ou", 15000, "char"],
+            ["欧", "ou", 12000, "char"],
             ["个", "ge", 150000, "char"],
             ["这", "zhe", 387228, "char"],
             ["这", "zhei", 39, "char"],
@@ -2013,6 +2105,13 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
                 ("说服", "shui fu", 1500),
                 ("关卡", "guan ka", 1500),
                 ("落枕", "lao zhen", 600),
+                ("了解", "liao jie", 25000),
+                ("没收", "mo shou", 1500),
+                ("都市", "du shi", 3500),
+                ("着装", "zhuo zhuang", 1200),
+                ("卡壳", "qia ke", 800),
+                ("阿谀", "e yu", 600),
+                ("万俟", "mo qi", 200),
             )],
         ]
     }
@@ -2020,14 +2119,22 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
     compiler.write_rime_files(lex, pkg, schema_dir=SCHEMA_DIR)
 
     # Verify compiled base dict demoted all synthetic 1%-floor / literary secondary heteronyms to <= 5
+    # and moderately capped EM-overinflated readings (了/liao, 没/mo, 都/du, 着/zhuo, 卡/qia).
     weights: dict[tuple[str, str], int] = {}
     for line in (pkg / "dicts/songyan_base.dict.yaml").read_text(encoding="utf-8").splitlines():
         p = line.split("\t")
         if len(p) >= 3 and p[2].isdigit():
             weights[(p[0], p[1])] = int(p[2])
-    for key in (("那", "nei"), ("那", "ne"), ("那", "nai"), ("的", "di"), ("和", "hu"), ("和", "huo"), ("说", "yue"), ("说", "shui")):
+    for key in (
+        ("那", "nei"), ("那", "ne"), ("那", "nai"), ("的", "di"), ("和", "hu"), ("和", "huo"),
+        ("说", "yue"), ("说", "shui"), ("万", "mo"), ("数", "shuo"), ("阿", "e"), ("区", "ou"), ("呢", "ni"),
+    ):
         assert weights.get(key, 999) <= compiler.SECONDARY_HETERONYM_MAX_WEIGHT, (
             f"Secondary heteronym {key} was not demoted: W={weights.get(key)}"
+        )
+    for key, cap in compiler.MODERATE_SECONDARY_HETERONYM_CAPS.items():
+        assert weights.get(key, 999999) <= cap, (
+            f"Moderate heteronym {key} exceeded cap {cap}: W={weights.get(key)}"
         )
     # Primary readings must remain untouched
     assert weights[("那", "na")] > 100_000, f"Primary 那/na unexpectedly demoted: {weights[('那', 'na')]}"
@@ -2060,7 +2167,19 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
     c_shui, _, _ = r.candidates_for_keys(sid, "shui")
     assert c_shui and c_shui[0] == "水", f"'shui' hijacked by 说: {c_shui[:5]}"
 
-    for seq, expected in [("shuifu", "说服"), ("guanka", "关卡"), ("laozhen", "落枕")]:
+    for seq, banned_top1 in [("liao", "了"), ("mo", "没"), ("mo", "万"), ("du", "都"), ("zhuo", "着"), ("qia", "卡")]:
+        c_h, _, _ = r.candidates_for_keys(sid, seq)
+        assert c_h and c_h[0] != banned_top1, f"'{seq}' still hijacked by {banned_top1}: {c_h[:5]}"
+    c_ni, _, _ = r.candidates_for_keys(sid, "ni")
+    assert c_ni and c_ni[0] == "你" and "呢" not in c_ni[:2], f"'ni' polluted by 呢: {c_ni[:5]}"
+    c_ou, _, _ = r.candidates_for_keys(sid, "ou")
+    assert c_ou and c_ou[0] == "偶" and "区" not in c_ou[:2], f"'ou' polluted by 区: {c_ou[:5]}"
+
+    for seq, expected in [
+        ("shuifu", "说服"), ("guanka", "关卡"), ("laozhen", "落枕"),
+        ("liaojie", "了解"), ("moshou", "没收"), ("dushi", "都市"),
+        ("zhuozhuang", "着装"), ("qiake", "卡壳"), ("eyu", "阿谀"), ("moqi", "万俟"),
+    ]:
         c_sp, _, _ = r.candidates_for_keys(sid, seq)
         assert c_sp and c_sp[0] == expected, f"Spoken heteronym '{seq}' expected {expected!r} #1, got {c_sp[:5]}"
     r.destroy_session(sid)
@@ -2073,6 +2192,145 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
     r.finalize()
 
     return {"neibianju_top1": c_nbj[0], "flypy_top1": c_fly_nbj[0], "demoted_verified": 8}
+
+
+def worker_v10_csw_suite(payload: dict) -> dict:
+    """Comprehensive v10 one-breath CSW suite (16 realistic dev/daily sentences, 2-letter tech
+    acronyms PR/UI/UX/OK, syntactic pre-English preference + top-K emission for v10 LM reranking,
+    strict pure-Mandarin anti-collision guards, and Double Pinyin 2-letter safety)."""
+    base = Path(payload["work_dir"])
+
+    lex = _build_fixture_lexicon()
+    lex["entries"].extend([
+        ["我", "wo", 150000, "char"], ["们", "men", 90000, "char"], ["用", "yong", 80000, "char"],
+        ["写", "xie", 60000, "char"], ["个", "ge", 120000, "char"], ["打", "da", 70000, "char"],
+        ["开", "kai", 70000, "char"], ["看", "kan", 80000, "char"], ["保", "bao", 50000, "char"],
+        ["存", "cun", 50000, "char"], ["文", "wen", 60000, "char"], ["件", "jian", 60000, "char"],
+        ["前", "qian", 70000, "char"], ["端", "duan", 40000, "char"], ["部", "bu", 80000, "char"],
+        ["署", "shu", 30000, "char"], ["服", "fu", 60000, "char"], ["务", "wu", 60000, "char"],
+        ["今", "jin", 70000, "char"], ["天", "tian", 90000, "char"], ["吧", "ba", 160000, "char"],
+        ["把", "ba", 90000, "char"], ["爸", "ba", 20000, "char"], ["代", "dai", 60000, "char"],
+        ["码", "ma", 50000, "char"], ["到", "dao", 120000, "char"], ["了", "le", 300000, "char"],
+        ["了", "liao", 62015, "char"], ["料", "liao", 18000, "char"], ["聊", "liao", 15000, "char"],
+        ["这", "zhe", 120000, "char"], ["怎", "zen", 60000, "char"], ["么", "me", 60000, "char"],
+        ["帮", "bang", 60000, "char"], ["一", "yi", 150000, "char"], ["下", "xia", 90000, "char"],
+        ["合", "he", 60000, "char"], ["并", "bing", 60000, "char"], ["改", "gai", 50000, "char"],
+        ["该", "gai", 70000, "char"], ["修", "xiu", 40000, "char"], ["局", "ju", 40000, "char"],
+        ["提", "ti", 50000, "char"], ["题", "ti", 60000, "char"], ["交", "jiao", 50000, "char"],
+        ["可", "ke", 90000, "char"], ["以", "yi", 90000, "char"], ["设", "she", 50000, "char"],
+        ["置", "zhi", 50000, "char"], ["央", "yang", 40000, "char"], ["视", "shi", 40000, "char"],
+        ["样", "yang", 70000, "char"], ["式", "shi", 50000, "char"], ["河", "he", 50000, "char"],
+        ["北", "bei", 60000, "char"], ["喝", "he", 40000, "char"], ["杯", "bei", 35000, "char"],
+        ["好", "hao", 120000, "char"], ["色", "se", 40000, "char"], ["丢", "diu", 30000, "char"],
+        ["百", "bai", 50000, "char"], ["度", "du", 50000, "char"], ["水", "shui", 60000, "char"],
+        ["谁", "shei", 50000, "char"], ["是", "shi", 200000, "char"], ["的", "de", 300000, "char"],
+        ["地", "di", 100000, "char"], ["拉", "la", 40000, "char"], ["啦", "la", 70000, "char"],
+        ["吗", "ma", 100000, "char"], ["那", "na", 120000, "char"], ["你", "ni", 200000, "char"],
+        ["他", "ta", 150000, "char"], ["呀", "ya", 50000, "char"], ["也", "ye", 120000, "char"],
+        ["于", "yu", 70000, "char"], ["字", "zi", 60000, "char"], ["次", "ci", 60000, "char"],
+        ["四", "si", 60000, "char"], ["爱", "ai", 80000, "char"], ["安", "an", 60000, "char"],
+        ["和", "he", 150000, "char"], ["成", "cheng", 80000, "char"], ["功", "gong", 60000, "char"],
+        ["会", "hui", 100000, "char"], ["议", "yi", 50000, "char"], ["追", "zhui", 40000, "char"],
+        ["求", "qiu", 50000, "char"],
+        ["打开", "da kai", 80000, "word"], ["保存", "bao cun", 60000, "word"],
+        ["文件", "wen jian", 70000, "word"], ["我们", "wo men", 120000, "word"],
+        ["前端", "qian duan", 40000, "word"], ["部署", "bu shu", 40000, "word"],
+        ["服务", "fu wu", 60000, "word"], ["今天", "jin tian", 100000, "word"],
+        ["开个", "kai ge", 30000, "word"], ["写个", "xie ge", 30000, "word"],
+        ["我爸", "wo ba", 50000, "word"], ["我把", "wo ba", 40000, "word"],
+        ["代码", "dai ma", 60000, "word"], ["这个", "zhe ge", 100000, "word"],
+        ["怎么", "zen me", 90000, "word"], ["帮我", "bang wo", 60000, "word"],
+        ["一下", "yi xia", 90000, "word"], ["合并", "he bing", 50000, "word"],
+        ["改一下", "gai yi xia", 40000, "word"], ["修改", "xiu gai", 60000, "word"],
+        ["布局", "bu ju", 40000, "word"], ["提交", "ti jiao", 50000, "word"],
+        ["一个", "yi ge", 120000, "word"], ["可以", "ke yi", 120000, "word"],
+        ["看一下", "kan yi xia", 60000, "word"], ["设置", "she zhi", 60000, "word"],
+        ["央视", "yang shi", 50000, "word"], ["样式", "yang shi", 35000, "word"],
+        ["河北", "he bei", 60000, "word"], ["喝杯", "he bei", 25000, "word"],
+        ["好看", "hao kan", 60000, "word"], ["好色", "hao se", 20000, "word"],
+        ["丢下", "diu xia", 25000, "word"], ["百度", "bai du", 60000, "word"],
+        ["成功", "cheng gong", 80000, "word"], ["会议", "hui yi", 60000, "word"],
+        ["追求", "zhui qiu", 50000, "word"],
+    ])
+    pkg = base / "pkg_v10_csw"
+    compiler.write_rime_files(lex, pkg, schema_dir=SCHEMA_DIR)
+
+    all_schemas = (
+        "patch:\n"
+        "  schema_list:\n"
+        "    - schema: songyan_pinyin\n"
+        "    - schema: songyan_flypy\n"
+    )
+    s, u, l = _prep_dirs(base, pkg, "v10_csw", custom_files={"default.custom.yaml": all_schemas})
+    r = RealRime(s, u, l)
+    r.deploy()
+
+    sid = r.create_session("songyan_pinyin")
+    # 1. 16 realistic one-breath CSW sentences (case-insensitive exact Top-1)
+    csw_16 = [
+        ("yongpythonxiegeapi", "用Python写个API"),
+        ("dakaivscodekanlog", "打开VSCode看log"),
+        ("baocunjsonwenjian", "保存JSON文件"),
+        ("womenyongreactxieqianduan", "我们用react写前端"),
+        ("yongdockerbushufuwu", "用Docker部署服务"),
+        ("jintiankaigemeeting", "今天开个meeting"),
+        ("wobajavadaimapushdaogithub", "我把Java代码push到GitHub"),
+        ("kaigemeetingliaoapi", "开个meeting聊API"),
+        ("zhegebugzenmefix", "这个bug怎么fix"),
+        ("bangworeviewyixiapr", "帮我review一下PR"),
+        ("baprhebingdaomain", "把PR合并到main"),
+        ("mergezhegepr", "merge这个PR"),
+        ("gaiyixiaui", "改一下UI"),
+        ("xiugaiuibuju", "修改UI布局"),
+        ("tijiaoyigepr", "提交一个PR"),
+        ("zhegeprkeyimergele", "这个PR可以merge了"),
+        ("wobabugfixle", "我把bug fix了"),
+        ("kanyixiazhegeui", "看一下这个UI"),
+    ]
+    for seq, expected in csw_16:
+        cands, _, _ = r.candidates_for_keys(sid, seq)
+        assert cands and cands[0].lower() == expected.lower(), (
+            f"v10 CSW '{seq}': expected {expected!r} #1, got {cands[:5]}"
+        )
+
+    # 2. Top-K multi-candidate emission for v9/v10 LM reranking (same-span alternatives present)
+    c_wb, _, _ = r.candidates_for_keys(sid, "wobajavadaimapushdaogithub")
+    assert "我把Java代码push到GitHub" == c_wb[0] and "我爸Java代码push到GitHub" in c_wb[:4], (
+        f"Expected both 我把/我爸 CSW alternatives in top-4: {c_wb[:5]}"
+    )
+    c_css, _, _ = r.candidates_for_keys(sid, "shezhicssyangshi")
+    assert "设置CSS样式" in c_css[:4] and "设置CSS央视" in c_css[:4], (
+        f"Expected both 样式/央视 CSW alternatives in top-4 for LM rerank: {c_css[:5]}"
+    )
+    c_latte, _, _ = r.candidates_for_keys(sid, "hebeilatte")
+    assert "喝杯latte" in c_latte[:4] and "河北latte" in c_latte[:4], (
+        f"Expected both 喝杯/河北 CSW alternatives in top-4 for LM rerank: {c_latte[:5]}"
+    )
+
+    # 3. Pure-Mandarin anti-collision & mid-typing 2-letter flash guards (ZERO ASCII hijack)
+    anti_collision = [
+        "he", "me", "an", "ai", "de", "di", "ge", "la", "ma", "na", "ni", "ta", "wo",
+        "ya", "ye", "yu", "zi", "ci", "si",
+        "haok", "haokan", "haos", "haose", "diux", "diuxia", "baid", "baidu",
+        "chenggong", "huiyi", "shui", "zhuiqiu",
+    ]
+    for seq in anti_collision:
+        c_zh, _, _ = r.candidates_for_keys(sid, seq)
+        assert c_zh and not any(ch.isascii() and ch.isalpha() for ch in c_zh[0]), (
+            f"Pure-Mandarin anti-collision failed on '{seq}': got {c_zh[:5]}"
+        )
+    r.destroy_session(sid)
+
+    # 4. Double Pinyin 2-letter safety (`ui` = `shi` in Flypy must never be hijacked by UI)
+    sid_fly = r.create_session("songyan_flypy")
+    c_fly_shi, _, _ = r.candidates_for_keys(sid_fly, "woui")
+    assert c_fly_shi and not any(ch.isascii() and ch.isalpha() for ch in c_fly_shi[0]), (
+        f"Flypy 'woui' (我是) hijacked by 2-letter UI: {c_fly_shi[:5]}"
+    )
+    r.destroy_session(sid_fly)
+    r.finalize()
+
+    return {"csw_suite_verified": len(csw_16), "anti_collision_verified": len(anti_collision)}
 
 
 def worker_verify_unzipped_release(payload: dict) -> dict:
@@ -2269,6 +2527,7 @@ def main() -> None:
             "one_breath_csw": worker_one_breath_csw,
             "csw_r2_adversarial": worker_csw_adversarial_regressions,
             "neibianju_heteronym": worker_neibianju_heteronym_regression,
+            "v10_csw_suite": worker_v10_csw_suite,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -2326,6 +2585,7 @@ def main() -> None:
         ("15. One-Breath CSW Composition, Collision Safety & Toggle Gate", "one_breath_csw"),
         ("16. neibianju (内边距) & Secondary Heteronym Demotion Regression", "neibianju_heteronym"),
         ("17. Round 2 CSW Adversarial Regressions (Partial/Apos/MSPY/Fuzzy/Stress/Jyutping)", "csw_r2_adversarial"),
+        ("18. v10 One-Breath CSW 18-Sentence Suite, Top-K Emission & Anti-Collision", "v10_csw_suite"),
     ]
 
     passed = 0

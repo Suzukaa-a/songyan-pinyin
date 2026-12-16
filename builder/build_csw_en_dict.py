@@ -103,13 +103,37 @@ STATIC_COLLISION_BLOCKLIST: frozenset[str] = frozenset({
     "made", "pole", "puts", "ride", "rule", "side", "sunk", "wool",
 })
 
+# Bare nasal interjections excluded from 2-syllable Mandarin collision checks and
+# CSW boundary segmentation so words like `main` (`mai+n`) or `npu` (`n+pu`) are not
+# misclassified as 2-syllable Mandarin words.
+NASAL_INTERJECTIONS: frozenset[str] = frozenset({"m", "n", "ng", "hm", "hng"})
+
+# Mathematically collision-audited 2-letter CSW tech/daily acronyms:
+# None are valid Mandarin syllables or Mandarin syllable prefixes, and `songyan_csw.lua`
+# restricts 2-letter matching to non-Double-Pinyin inputs that cannot be segmented as
+# pure Chinese (or pure Chinese + trailing initial) and are not active language syllables.
+TWO_LETTER_CSW_WORDS: list[tuple[str, str, int]] = [
+    ("UI", "ui", 250),
+    ("OK", "ok", 250),
+    ("PR", "pr", 240),
+    ("UX", "ux", 240),
+    ("OS", "os", 240),
+    ("QA", "qa", 235),
+    ("VR", "vr", 235),
+    ("VS", "vs", 235),
+    ("TV", "tv", 235),
+    ("IO", "io", 230),
+    ("VM", "vm", 230),
+    ("UV", "uv", 230),
+]
+
 # Minimal allowlist of ultra-high-value CSW acronyms/terms whose 2-syllable Mandarin split
 # (`a+pi`, `ce+o`, `de+mo`, `pu+a`, `si+ri`) is not a real everyday Chinese word.
 TWO_SYLLABLE_ALLOWLIST: frozenset[str] = frozenset({"api", "ceo", "demo", "pua", "siri"})
 
-# Explicit allowlist for 3-letter CSW essentials (`bug`, `log`, `git`), while generic
+# Explicit allowlist for 3-letter CSW essentials (`bug`, `fix`, `log`, `git`), while generic
 # English 3-letter words like `key`/`buy`/`did`/`red`/`and` stay excluded.
-THREE_LETTER_ABBREV_ALLOWLIST: frozenset[str] = frozenset({"bug", "log", "git"})
+THREE_LETTER_ABBREV_ALLOWLIST: frozenset[str] = frozenset({"bug", "fix", "log", "git"})
 
 # High-value dev terms that happen to match a Jyutping syllable (`git` = 結/吉);
 # `songyan_csw.lua` dynamically skips `syls[code]` on Jyutping so Mandarin gets `git`
@@ -125,7 +149,7 @@ PRIORITY_CSW_CODES: frozenset[str] = frozenset({
     "vscode", "xcode", "claude", "gemini", "openai", "chatgpt", "deepseek", "qwen", "llama",
     "gpt", "llm", "api", "sdk", "json", "yaml", "toml", "xml", "csv", "sql", "http", "https",
     "url", "pdf", "ppt", "excel", "word", "zoom", "slack", "figma", "notion", "obsidian",
-    "bug", "git", "pull", "push", "diff", "commit", "branch", "merge", "rebase", "deploy", "server", "client", "debug",
+    "bug", "fix", "git", "pull", "push", "diff", "commit", "branch", "merge", "rebase", "deploy", "server", "client", "debug",
     "script", "code", "app", "apk", "blog", "vlog", "podcast", "schedule", "homework",
     "deadline", "feedback", "review", "interview", "offer", "intern", "bonus", "kpi", "okr",
     "ceo", "cto", "cfo", "coo", "ops", "sre", "gpu", "cpu", "npu", "tpu", "ram", "rom",
@@ -166,6 +190,18 @@ PRIORITY_CSW_CODES: frozenset[str] = frozenset({
     "playwright", "pnpm", "npm", "conda", "ffmpeg", "nvim", "zsh", "trae", "windsurf",
     "manus", "notebooklm", "coze", "sglang", "unsloth", "mlflow", "perplexity",
     "gguf", "mlx", "nextjs", "tailwind", "steam", "dock", "pua", "open",
+    # Core developer / systems / ML terms guaranteed to survive truncation
+    "main", "css", "html", "dev", "prod", "spec", "lint", "mock", "stub", "hook",
+    "pipe", "pool", "lock", "fork", "join", "kill", "curl", "grep", "pack", "helm",
+    "yarn", "vite", "next", "bash", "sudo", "eval", "loss", "norm", "beam", "embed",
+    "vocab", "patch", "query", "route", "stack", "stage", "state", "store", "style",
+    "trace", "track", "train", "watch", "write", "retry", "timeout", "fallback",
+    "rollback", "cluster", "worker", "queue", "stream", "batch", "chunk", "frame",
+    "layer", "model", "weight", "tensor", "matrix", "vector", "metal", "vulkan",
+    "flash", "quant", "prune", "decode", "metric", "score", "logit", "softmax",
+    "adb", "ndk", "jni", "abi", "fps", "qps", "svg", "png", "jpg", "gif", "ipa",
+    "zip", "tar", "exe", "iso", "img", "env", "src", "lib", "pkg", "tmp", "vim",
+    "bun", "rpc", "sla", "eta", "faq", "tbd",
 })
 
 
@@ -334,6 +370,7 @@ def build_csw_entries(
         "dropped_low_freq": 0,
     }
 
+    mandarin_no_nasal = mandarin_syls - NASAL_INTERJECTIONS
     safe: list[tuple[str, str, int, int, bool]] = []
     for code, (display, wt, is_hw) in candidates.items():
         if code in mandarin_syls:
@@ -348,7 +385,7 @@ def build_csw_entries(
         if code in zh_word_codes:
             stats["dropped_zh_word"] += 1
             continue
-        if code not in TWO_SYLLABLE_ALLOWLIST and _is_two_mandarin_syllables(code, mandarin_syls):
+        if code not in TWO_SYLLABLE_ALLOWLIST and _is_two_mandarin_syllables(code, mandarin_no_nasal):
             stats["dropped_zh_2syl"] += 1
             continue
         if (
@@ -390,15 +427,14 @@ def _collect_syllable_tables(
     # Exclude bare nasal interjections (`m`, `n`, `ng`, `hm`, `hng`) from CSW boundary
     # segmentation so words like `team` (`te+a+m`), `note` (`n+o+te`), `camera` (`ca+m+er+a`)
     # are never misclassified as pure Mandarin syllable chains.
-    nasal_interjections = {"m", "n", "ng", "hm", "hng"}
-    mandarin_set = (CANONICAL_MANDARIN_SYLLABLES - nasal_interjections) | {
+    mandarin_set = (CANONICAL_MANDARIN_SYLLABLES - NASAL_INTERJECTIONS) | {
         "lue", "nue", "jv", "qv", "xv", "yv"
     }
     mandarin = sorted(mandarin_set)
 
     # Exact 2-character Double Pinyin code sets matching `songyan_algebra.yaml` so CSW
     # validates Double Pinyin Chinese gaps accurately instead of relying on `len % 2 == 0`.
-    dp_base_syls = CANONICAL_MANDARIN_SYLLABLES - nasal_interjections
+    dp_base_syls = CANONICAL_MANDARIN_SYLLABLES - NASAL_INTERJECTIONS
     flypy: set[str] = set()
     zrm: set[str] = set()
     mspy: set[str] = set()
@@ -444,6 +480,10 @@ def write_csw_lua_module(
         f"{code}\t{display}\t{weight}\t{1 if is_prio else 0}"
         for display, code, weight, is_prio in rows
     ]
+    exact2_lines = [
+        f'  {code} = "{display}\\t{weight}\\t1",'
+        for display, code, weight in TWO_LETTER_CSW_WORDS
+    ]
     lua_src = "\n".join([
         "-- Songyan One-Breath CSW Vocabulary & Syllable Tables (Apache-2.0 / GPL-3.0-only).",
         "-- Auto-generated from dicts/songyan_en + dicts/songyan_en_hotwords + dicts/songyan_jyutping_chars.",
@@ -455,6 +495,9 @@ def write_csw_lua_module(
         "local RAW_WORDS = [[",
         *word_lines,
         "]]",
+        "local EXACT2 = {",
+        *exact2_lines,
+        "}",
         f'local RAW_MANDARIN = "{" ".join(mandarin_syls)}"',
         f'local RAW_JYUTPING = "{" ".join(jyutping_syls)}"',
         f'local RAW_FLYPY = "{" ".join(flypy_codes)}"',
@@ -482,6 +525,7 @@ def write_csw_lua_module(
         "",
         "return {",
         "  prefix3 = prefix3,",
+        "  exact2 = EXACT2,",
         "  mandarin_syls = parse_set(RAW_MANDARIN, '%a+'),",
         "  jyutping_syls = parse_set(RAW_JYUTPING, '%a+'),",
         "  flypy_codes = parse_set(RAW_FLYPY, '%a+'),",

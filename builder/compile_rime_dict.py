@@ -72,6 +72,14 @@ ESSENTIAL_SPOKEN_COMPOUNDS: list[tuple[str, str, int]] = [
     ("单于", "chan yu", 400),
     ("行高", "hang gao", 1500),
     ("命令行", "ming ling hang", 1200),
+    ("没收", "mo shou", 1500),
+    ("出没", "chu mo", 1200),
+    ("没落", "mo luo", 1000),
+    ("了却", "liao que", 800),
+    ("卡壳", "qia ke", 800),
+    ("哨卡", "shao qia", 600),
+    ("呢子", "ni zi", 600),
+    ("阿谀", "e yu", 600),
 ]
 
 # Modern UI, mobile, keyboard, and software-engineering multi-char terms that are
@@ -170,7 +178,28 @@ EXPLICIT_SECONDARY_HETERONYM_CAPS: frozenset[tuple[str, str]] = frozenset({
     ("会", "kuai"),
     ("将", "qiang"),
     ("哦", "e"),
+    ("万", "mo"),
+    ("数", "shuo"),
+    ("阿", "e"),
+    ("区", "ou"),
+    ("呢", "ni"),
+    ("度", "duo"),
+    ("转", "zhuai"),
+    ("呗", "bai"),
 })
+
+# Legitimate but EM-overinflated secondary single-character readings whose primary char
+# frequency (`了/le`, `没/mei`, `都/dou`, `着/zhe`, `卡/ka`) leaks enough mass to hijack
+# top-1 on bare syllables (`liao`, `mo`, `du`, `zhuo`, `qia`). Cap moderately so they stay
+# reachable on page 1/2 while multi-char idioms/compounds (`了解`, `没收`, `都市`, `着装`,
+# `关卡`) remain unaffected.
+MODERATE_SECONDARY_HETERONYM_CAPS: dict[tuple[str, str], int] = {
+    ("了", "liao"): 400,
+    ("没", "mo"): 400,
+    ("都", "du"): 400,
+    ("着", "zhuo"): 300,
+    ("卡", "qia"): 300,
+}
 
 # Low-frequency scraped sentence fragments and phonetic noise entries whose exact
 # pinyin matches everyday English words (e.g. `个迷你` hijacking `Gemini`, `噶么`
@@ -269,16 +298,22 @@ def apply_secondary_heteronym_demotion(
 
     demoted = 0
     for (w, py), W in list(best.items()):
-        if len(w) != 1 or W <= SECONDARY_HETERONYM_MAX_WEIGHT:
+        if len(w) != 1:
             continue
         prim = primary_raw.get(w)
         if prim is None or prim[0] == py:
             continue
         rf = raw_freqs.get((w, py), 0.0)
         ratio = (rf / prim[1]) if prim[1] > 0 else 0.0
-        if ratio <= SECONDARY_HETERONYM_RATIO_THRESHOLD or (w, py) in EXPLICIT_SECONDARY_HETERONYM_CAPS:
-            best[(w, py)] = SECONDARY_HETERONYM_MAX_WEIGHT
-            demoted += 1
+        if (ratio <= SECONDARY_HETERONYM_RATIO_THRESHOLD or (w, py) in EXPLICIT_SECONDARY_HETERONYM_CAPS):
+            if W > SECONDARY_HETERONYM_MAX_WEIGHT:
+                best[(w, py)] = SECONDARY_HETERONYM_MAX_WEIGHT
+                demoted += 1
+        elif (w, py) in MODERATE_SECONDARY_HETERONYM_CAPS:
+            cap = MODERATE_SECONDARY_HETERONYM_CAPS[(w, py)]
+            if W > cap:
+                best[(w, py)] = cap
+                demoted += 1
     return demoted
 
 
