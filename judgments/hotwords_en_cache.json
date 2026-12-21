@@ -199,6 +199,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "blueprince": {
+      "pinyin": "BluePrince",
+      "tier": "trend",
+      "reason": "gray_ok:game",
+      "p_useful": 0.72,
+      "p_valid": 0.88,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-21"
+    },
     "boynextdoor": {
       "pinyin": "BOYNEXTDOOR",
       "tier": "trend",
@@ -1277,6 +1288,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "oneui": {
+      "pinyin": "OneUI",
+      "tier": "trend",
+      "reason": "brand",
+      "p_useful": 0.812,
+      "p_valid": 0.908,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-21"
+    },
     "onimusha": {
       "pinyin": "Onimusha",
       "tier": "trend",
@@ -1464,6 +1486,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "pubg": {
+      "pinyin": "PUBG",
+      "tier": "core",
+      "reason": "game",
+      "p_useful": 0.95,
+      "p_valid": 0.98,
+      "p_ad": 0.02,
+      "p_risk": 0.01,
+      "zone": "green",
+      "decided_at": "2026-12-21"
+    },
     "pura": {
       "pinyin": "Pura",
       "tier": "trend",
@@ -1474,6 +1507,17 @@
       "p_risk": 0.0,
       "zone": "gray_approved",
       "decided_at": "2026-12-11"
+    },
+    "qodo": {
+      "pinyin": "Qodo",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.66,
+      "p_valid": 0.95,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-21"
     },
     "radeon": {
       "pinyin": "Radeon",
@@ -1838,6 +1882,17 @@
       "zone": "green",
       "decided_at": "2026-12-19"
     },
+    "tabbit": {
+      "pinyin": "Tabbit",
+      "tier": "niche",
+      "reason": "gray_ok:app",
+      "p_useful": 0.5,
+      "p_valid": 0.9,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-21"
+    },
     "tailscale": {
       "pinyin": "Tailscale",
       "tier": "trend",
@@ -1893,6 +1948,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-19"
     },
+    "tfboys": {
+      "pinyin": "TFBOYS",
+      "tier": "core",
+      "reason": "ip",
+      "p_useful": 0.892,
+      "p_valid": 0.962,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-21"
+    },
     "tga": {
       "pinyin": "TGA",
       "tier": "trend",
@@ -1914,6 +1980,17 @@
       "p_risk": 0.0,
       "zone": "gray_approved",
       "decided_at": "2026-12-19"
+    },
+    "tokenizers": {
+      "pinyin": "Tokenizers",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.718,
+      "p_valid": 0.938,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-21"
     },
     "tokio": {
       "pinyin": "Tokio",
@@ -2246,6 +2323,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-11"
     },
+    "argus": {
+      "reason": "red:niche",
+      "p_useful": 0.288,
+      "p_valid": 0.906,
+      "p_ad": 0.05,
+      "p_risk": 0.01,
+      "zone": "red",
+      "decided_at": "2026-12-21"
+    },
     "arkheron": {
       "reason": "red:niche",
       "p_useful": 0.26,
@@ -2290,6 +2376,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "bigwalk": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.4,
+      "p_valid": 0.86,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-21"
     },
     "bitsummit": {
       "reason": "gray_rej:niche",
@@ -2543,6 +2638,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "hanbi": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.85,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-21"
+    },
     "happywan": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -2678,6 +2782,15 @@
       "zone": "red",
       "decided_at": "2026-12-16"
     },
+    "leehan": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.85,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-21"
+    },
     "libtv": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -2713,6 +2826,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "lokey": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.8,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-21"
     },
     "lol": {
       "reason": "red:niche",
@@ -2831,6 +2953,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "navi": {
+      "reason": "red:niche",
+      "p_useful": 0.328,
+      "p_valid": 0.9,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2026-12-21"
+    },
     "netomi": {
       "reason": "red:niche",
       "p_useful": 0.282,
@@ -2875,6 +3006,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "omdia": {
+      "reason": "red:niche",
+      "p_useful": 0.438,
+      "p_valid": 0.95,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-21"
     },
     "optioaudiojev": {
       "reason": "r1_red:niche",
@@ -3200,6 +3340,15 @@
       "zone": "red",
       "decided_at": "2026-12-16"
     },
+    "taesan": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.85,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-21"
+    },
     "tapnow": {
       "reason": "red:niche",
       "p_useful": 0.428,
@@ -3352,6 +3501,24 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "wonwoo": {
+      "reason": "gray_rej:ip",
+      "p_useful": 0.46,
+      "p_valid": 0.9,
+      "p_ad": 0.02,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-21"
+    },
+    "woonhak": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.85,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2026-12-21"
     },
     "wtt": {
       "reason": "red:niche",
