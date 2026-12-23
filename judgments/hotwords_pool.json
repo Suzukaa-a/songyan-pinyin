@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T11:29:05Z",
+  "updated_at": "2026-12-23T11:08:49Z",
   "terms": {
     "一加": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 5,
+      "last_seen": "2026-12-23",
+      "days_seen": 6,
       "sources": [
         "bilibili_rank_tech",
         "rss_ithome"
@@ -55,10 +55,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "一塔双捕": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ifanr"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "一年一度喜剧大赛": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -461,13 +474,15 @@
     },
     "两京十五日": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "baidu_finance",
         "baidu_livelihood",
+        "baidu_realtime",
         "douban_tv",
         "douban_tv_cn",
+        "github_recent_stars",
         "github_trending_zh",
         "hf_daily_papers",
         "hn_top",
@@ -475,9 +490,11 @@
         "qq_news_hot",
         "rss_arstechnica",
         "rss_cnbeta",
+        "rss_deepmind",
         "rss_dgtle",
         "rss_gcores",
         "rss_geekpark",
+        "rss_hf_blog",
         "rss_ifanr",
         "rss_ithome",
         "rss_lobsters",
@@ -514,12 +531,12 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "中东呼吸综合征": {
-      "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
+    "中国古都": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "days_seen": 1,
       "sources": [
-        "rss_solidot"
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -533,6 +550,19 @@
       "days_seen": 1,
       "sources": [
         "qq_news_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "中国游": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -776,6 +806,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "二手存储芯片": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "zhihu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "二手电商": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -843,8 +886,8 @@
     },
     "五十公里桃花坞": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -856,12 +899,13 @@
     },
     "五哈": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 5,
+      "last_seen": "2026-12-23",
+      "days_seen": 6,
       "sources": [
         "baidu_finance",
         "baidu_livelihood",
         "douyin_hot",
+        "github_recent_stars",
         "github_trending_zh",
         "hf_daily_papers",
         "hn_top",
@@ -869,9 +913,11 @@
         "qq_news_hot",
         "rss_arstechnica",
         "rss_cnbeta",
+        "rss_deepmind",
         "rss_dgtle",
         "rss_gcores",
         "rss_geekpark",
+        "rss_hf_blog",
         "rss_ifanr",
         "rss_ithome",
         "rss_lobsters",
@@ -986,8 +1032,8 @@
     },
     "人类一败涂地": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-21",
-      "days_seen": 2,
+      "last_seen": "2026-12-23",
+      "days_seen": 3,
       "sources": [
         "steam_cn"
       ],
@@ -1025,8 +1071,8 @@
     },
     "今日水印相机": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "apple_cn_apps"
       ],
@@ -1124,6 +1170,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_tech"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "企微": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
       ],
       "category": "realtime",
       "mainland": true,
@@ -1236,10 +1295,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "估值分层": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "低智商犯罪": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_tv",
         "douban_tv_cn"
@@ -1278,8 +1350,8 @@
     },
     "使命召唤战争地带": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -1291,8 +1363,8 @@
     },
     "使命召唤现代战争": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 5,
+      "last_seen": "2026-12-23",
+      "days_seen": 6,
       "sources": [
         "steam_cn"
       ],
@@ -1419,6 +1491,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "元灵黄帝": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "元瑶妍丽": {
       "first_seen": "2026-12-19",
       "last_seen": "2026-12-19",
@@ -1451,19 +1536,6 @@
       "days_seen": 1,
       "sources": [
         "rss_ithome"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "克苏鲁异闻录": {
-      "first_seen": "2026-12-16",
-      "last_seen": "2026-12-16",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -1536,12 +1608,38 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "全民制作人": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_all"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "全球创作者": {
       "first_seen": "2026-12-13",
       "last_seen": "2026-12-13",
       "days_seen": 1,
       "sources": [
         "qq_news_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "全球最全": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_tech"
       ],
       "category": "realtime",
       "mainland": true,
@@ -1784,6 +1882,19 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "冷崩": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_pop_p2"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "冷门绝学": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -1838,8 +1949,8 @@
     },
     "凸变英雄": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_guochuang"
       ],
@@ -1864,8 +1975,8 @@
     },
     "凹凸世界": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_guochuang"
       ],
@@ -1994,8 +2105,8 @@
     },
     "刺客信条英灵殿": {
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "steam_cn"
       ],
@@ -2050,6 +2161,19 @@
       "days_seen": 1,
       "sources": [
         "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "动若雷霆": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -2200,6 +2324,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "半导体管制": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "hupu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "单刀看手": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -2271,6 +2408,19 @@
       "days_seen": 1,
       "sources": [
         "zhihu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "厚灰美学": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "douyin_hot"
       ],
       "category": "realtime",
       "mainland": true,
@@ -2384,8 +2534,8 @@
     },
     "双点博物馆": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-21",
-      "days_seen": 2,
+      "last_seen": "2026-12-23",
+      "days_seen": 3,
       "sources": [
         "rss_gcores",
         "steam_cn"
@@ -2448,6 +2598,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "变盘窗口": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "toutiao_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "变身小英雄": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -2467,6 +2630,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "古籍排版": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
       ],
       "category": "realtime",
       "mainland": true,
@@ -2552,19 +2728,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "合金骨架": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_anime"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
     "吉伊卡哇": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-21",
@@ -2579,10 +2742,23 @@
       "max_score": 504103.0,
       "admitted": true
     },
+    "吉融": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "名侦探的假期": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -2636,8 +2812,8 @@
     },
     "后量子密码": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "baidu_finance",
         "baidu_livelihood",
@@ -2784,8 +2960,8 @@
     },
     "咩咩启示录": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-21",
-      "days_seen": 2,
+      "last_seen": "2026-12-23",
+      "days_seen": 3,
       "sources": [
         "steam_cn"
       ],
@@ -2808,12 +2984,25 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "哈弗智驾": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
+    "哈撒给": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "days_seen": 1,
       "sources": [
-        "bilibili_rank_car"
+        "bilibili_rank_all"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "哈银消金": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
       ],
       "category": "realtime",
       "mainland": true,
@@ -2904,8 +3093,8 @@
     },
     "喜人奇妙夜": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "baidu_realtime",
         "douban_variety",
@@ -2921,8 +3110,8 @@
     },
     "喜剧之王单口季": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -2934,8 +3123,8 @@
     },
     "喜剧大会": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -2951,6 +3140,19 @@
       "days_seen": 1,
       "sources": [
         "baidu_realtime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "喜羊羊与灰太狼": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "douyin_hot"
       ],
       "category": "realtime",
       "mainland": true,
@@ -3077,8 +3279,8 @@
     },
     "国家网络身份认证": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "apple_cn_apps"
       ],
@@ -3107,6 +3309,19 @@
       "days_seen": 1,
       "sources": [
         "toutiao_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "国民神机": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_dgtle"
       ],
       "category": "realtime",
       "mainland": true,
@@ -3168,8 +3383,8 @@
     },
     "土豆兄弟": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -3232,10 +3447,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "地量行情": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "toutiao_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "地铁逃生": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-17",
-      "days_seen": 4,
+      "last_seen": "2026-12-23",
+      "days_seen": 5,
       "sources": [
         "bilibili_rank_game"
       ],
@@ -3284,6 +3512,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "塔攻测试": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "增速创历史新高": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -3310,10 +3551,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "墨墨尊瞳": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "壁纸引擎": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -3494,12 +3748,12 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "大睡理论": {
-      "first_seen": "2026-12-19",
-      "last_seen": "2026-12-19",
+    "大通透时代": {
+      "first_seen": "2026-12-17",
+      "last_seen": "2026-12-17",
       "days_seen": 1,
       "sources": [
-        "weibo_hot"
+        "bilibili_pop_p2"
       ],
       "category": "realtime",
       "mainland": true,
@@ -3507,12 +3761,12 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "大通透时代": {
-      "first_seen": "2026-12-17",
-      "last_seen": "2026-12-17",
+    "大霸王": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "days_seen": 1,
       "sources": [
-        "bilibili_pop_p2"
+        "rss_ithome"
       ],
       "category": "realtime",
       "mainland": true,
@@ -3611,6 +3865,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "太空巴士": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "太空快递": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -3676,6 +3943,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "央企资产": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "qq_news_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "夯拉榜": {
       "first_seen": "2026-12-13",
       "last_seen": "2026-12-13",
@@ -3717,8 +3997,8 @@
     },
     "奕境": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "rss_dgtle",
         "rss_ithome"
@@ -3757,9 +4037,10 @@
     },
     "女子推理社": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
+        "douban_tv_cn",
         "douban_variety"
       ],
       "category": "tv",
@@ -3912,19 +4193,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "孤儿车": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "zhihu_hot"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
     "宅舞翻跳": {
       "first_seen": "2026-12-19",
       "last_seen": "2026-12-19",
@@ -3938,23 +4206,10 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "宇智波泉奈": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_game"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
     "守护解放西": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_pop_p1",
         "douban_variety"
@@ -4036,6 +4291,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_pop_p1"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "宝塔肉": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_all"
       ],
       "category": "realtime",
       "mainland": true,
@@ -4213,6 +4481,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "寻蛇": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "将军制服": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -4245,6 +4526,19 @@
       "days_seen": 1,
       "sources": [
         "baidu_finance"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "小丑阿巴": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -4473,6 +4767,32 @@
       "days_seen": 1,
       "sources": [
         "bilibili_weekly"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "年度弹幕": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "hupu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "年度汉字": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_solidot"
       ],
       "category": "realtime",
       "mainland": true,
@@ -4746,6 +5066,32 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "张昊玥": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "weibo_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "强势阵容": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "强爽": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-19",
@@ -4774,8 +5120,8 @@
     },
     "彩虹六号围攻": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -4791,19 +5137,6 @@
       "days_seen": 1,
       "sources": [
         "tieba_hot"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "影像测评": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "rss_dgtle"
       ],
       "category": "realtime",
       "mainland": true,
@@ -4828,8 +5161,8 @@
     },
     "得物": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "apple_cn_apps"
       ],
@@ -4864,6 +5197,19 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "微博时尚盛典": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "weibo_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "微阔屏": {
       "first_seen": "2026-12-19",
@@ -4946,8 +5292,8 @@
     },
     "快乐老友记": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
@@ -4985,8 +5331,8 @@
     },
     "怪物猎人荒野": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_game",
         "rss_solidot",
@@ -5001,8 +5347,8 @@
     },
     "恐鬼症": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "steam_cn"
       ],
@@ -5025,6 +5371,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "恒小融": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "恒星之旅": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -5040,8 +5399,8 @@
     },
     "恶意不息": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -5053,8 +5412,8 @@
     },
     "恶魔轮盘": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -5234,6 +5593,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "抓抓地牢": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_gcores"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "抗炎三件套": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -5272,6 +5644,19 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "折叠方向盘": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "抽象行为": {
       "first_seen": "2026-12-21",
@@ -5357,6 +5742,19 @@
       "days_seen": 1,
       "sources": [
         "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "换装迷宫": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
       ],
       "category": "realtime",
       "mainland": true,
@@ -5473,6 +5871,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "摸鱼小游戏": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "收徒水很深": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -5557,6 +5968,19 @@
       "days_seen": 1,
       "sources": [
         "github_trending_global"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "数字边境系统": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
       ],
       "category": "realtime",
       "mainland": true,
@@ -5723,8 +6147,8 @@
     },
     "方舟生存飞升": {
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "steam_cn"
       ],
@@ -5801,8 +6225,8 @@
     },
     "无畏契约源能行动": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "itunes_cn_free_games",
         "itunes_cn_gross_apps",
@@ -5840,10 +6264,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "无限宇航": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "无限超越班": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -5906,6 +6343,32 @@
       "max_score": 1196395.0,
       "admitted": true
     },
+    "时空独舞篇": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "时间晶体": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "时间证人": {
       "first_seen": "2026-12-13",
       "last_seen": "2026-12-13",
@@ -5961,6 +6424,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "星塔旅人": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_gcores"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "星夜铠": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -5980,6 +6456,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "星钻绽放": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
       ],
       "category": "realtime",
       "mainland": true,
@@ -6540,6 +7029,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "极限吃鸡": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "极限竞速地平线": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -6583,8 +7085,8 @@
     },
     "柳舟记": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-19",
-      "days_seen": 1,
+      "last_seen": "2026-12-23",
+      "days_seen": 2,
       "sources": [
         "douban_tv_cn"
       ],
@@ -6659,12 +7161,38 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "森空岛": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_pop_p1"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "植食恐龙": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
       "days_seen": 1,
       "sources": [
         "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "椰仔": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ifanr"
       ],
       "category": "realtime",
       "mainland": true,
@@ -6883,6 +7411,19 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "氪穿保底": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "水上较量": {
       "first_seen": "2026-12-19",
       "last_seen": "2026-12-19",
@@ -6937,9 +7478,10 @@
     },
     "沉浸式翻译": {
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
-      "days_seen": 1,
+      "last_seen": "2026-12-23",
+      "days_seen": 2,
       "sources": [
+        "github_recent_stars",
         "github_trending_zh",
         "hupu_hot"
       ],
@@ -6990,8 +7532,8 @@
     },
     "波奇酱": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 5,
+      "last_seen": "2026-12-23",
+      "days_seen": 6,
       "sources": [
         "bilibili_rank_anime"
       ],
@@ -7135,23 +7677,26 @@
     },
     "涩谷事变": {
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
-      "days_seen": 1,
+      "last_seen": "2026-12-23",
+      "days_seen": 2,
       "sources": [
-        "bilibili_pop_p1"
+        "bilibili_pop_p1",
+        "bilibili_rank_all"
       ],
       "category": "realtime",
       "mainland": true,
       "structured": false,
       "max_score": 60.0,
-      "admitted": false
+      "admitted": true
     },
     "液态玻璃": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
-        "rss_dgtle"
+        "rss_arstechnica",
+        "rss_dgtle",
+        "rss_ign"
       ],
       "category": "realtime",
       "mainland": true,
@@ -7290,6 +7835,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "游戏开发者大会": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_tech"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "游戏性能天梯图": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -7331,8 +7889,8 @@
     },
     "湮灭之潮": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -7435,8 +7993,8 @@
     },
     "潜水员戴夫": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-21",
-      "days_seen": 2,
+      "last_seen": "2026-12-23",
+      "days_seen": 3,
       "sources": [
         "rss_gcores",
         "steam_cn"
@@ -7453,6 +8011,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_ent"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "激光阵列": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
       ],
       "category": "realtime",
       "mainland": true,
@@ -7479,6 +8050,19 @@
       "days_seen": 1,
       "sources": [
         "douyin_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "火柴人大乱斗": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
       ],
       "category": "realtime",
       "mainland": true,
@@ -7551,19 +8135,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "烈空坐": {
-      "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_pop_p1"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
     "热带南美洲": {
       "first_seen": "2026-12-17",
       "last_seen": "2026-12-17",
@@ -7603,10 +8174,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "熄灯战神": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_pop_p1"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "熊出没之神奇宝物": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "bgm_calendar"
       ],
@@ -7615,6 +8199,19 @@
       "structured": true,
       "max_score": 55.0,
       "admitted": true
+    },
+    "爆鳞龙": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "爱出发": {
       "first_seen": "2026-12-21",
@@ -7756,8 +8353,8 @@
     },
     "猛兽派对": {
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 4,
+      "last_seen": "2026-12-23",
+      "days_seen": 5,
       "sources": [
         "rss_yystv",
         "steam_cn"
@@ -8046,8 +8643,8 @@
     },
     "登陆少年": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_pop_p1",
         "bilibili_pop_p2",
@@ -8058,6 +8655,19 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "白猫贷": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "百万对比度": {
       "first_seen": "2026-12-11",
@@ -8087,8 +8697,8 @@
     },
     "百花杀": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "baidu_teleplay",
         "zhwiki_monthly"
@@ -8098,19 +8708,6 @@
       "structured": true,
       "max_score": 473763.0,
       "admitted": true
-    },
-    "皮蛋节": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_game"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
     },
     "盈利验证期": {
       "first_seen": "2026-12-11",
@@ -8131,6 +8728,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_tech"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "盛世天下": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_chuapp"
       ],
       "category": "realtime",
       "mainland": true,
@@ -8177,10 +8787,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "省际贸易": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "qq_news_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "真我": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "rss_dgtle"
       ],
@@ -8209,6 +8832,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_all"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "短报": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -8281,18 +8917,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "祈锦钥": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "zhwiki_top"
-      ],
-      "category": "wiki",
-      "mainland": false,
-      "structured": true,
-      "max_score": 18657.0
-    },
     "神力有限公司": {
       "first_seen": "2026-12-21",
       "last_seen": "2026-12-21",
@@ -8305,6 +8929,20 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": false
+    },
+    "神舟二十三号": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome",
+        "toutiao_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": true
     },
     "禁肉": {
       "first_seen": "2026-12-13",
@@ -8321,8 +8959,8 @@
     },
     "禁闭求生": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 3,
+      "last_seen": "2026-12-23",
+      "days_seen": 4,
       "sources": [
         "steam_cn"
       ],
@@ -8351,6 +8989,32 @@
       "days_seen": 1,
       "sources": [
         "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "种田经营游戏": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "zhihu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "科创半导": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "hupu_hot"
       ],
       "category": "realtime",
       "mainland": true,
@@ -8436,6 +9100,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "稀土出口管制": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "稀疏注意力": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-13",
@@ -8481,6 +9158,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "窝炬": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -8655,8 +9345,8 @@
     },
     "红果漫剧": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "apple_cn_apps"
       ],
@@ -8692,6 +9382,32 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "红绿灯鱼": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "红色战神": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "红队测试": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -8719,6 +9435,19 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "纯核显": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "纯血豆包": {
       "first_seen": "2026-12-21",
@@ -8942,6 +9671,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "美国邮政署": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "美职篮全明星": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -9076,6 +9818,32 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "职场健康": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_tmtpost"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "联动全网": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_tech"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "肝吸虫病": {
       "first_seen": "2026-12-11",
@@ -9263,9 +10031,35 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "芯片战": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "芯片租赁": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "芯片管制": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "days_seen": 1,
       "sources": [
         "rss_cnbeta"
@@ -9289,6 +10083,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "芳名三九": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "douyin_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "苍生无言侠为其声": {
       "first_seen": "2026-12-19",
       "last_seen": "2026-12-19",
@@ -9304,8 +10111,8 @@
     },
     "苏新皓": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -9343,8 +10150,8 @@
     },
     "苦尽柑来遇见你": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_ent",
         "zhwiki_monthly"
@@ -9396,19 +10203,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "荆州大连面": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_ent"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
     "荒野筑屋": {
       "first_seen": "2026-12-16",
       "last_seen": "2026-12-16",
@@ -9424,8 +10218,8 @@
     },
     "药屋少女的呢喃": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "bgm_calendar",
         "enwiki_top",
@@ -9582,6 +10376,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "虚拟货币挖矿": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "baidu_finance"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "蚂蚁阿福": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -9597,8 +10404,8 @@
     },
     "蜘蛛侠崭新之日": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "baidu_movie",
         "douban_movie",
@@ -9676,18 +10483,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "袒裎相见": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "zhwiki_top"
-      ],
-      "category": "wiki",
-      "mainland": false,
-      "structured": true,
-      "max_score": 17084.0
-    },
     "装甲核心": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-13",
@@ -9724,19 +10519,6 @@
       "days_seen": 1,
       "sources": [
         "rss_ithome"
-      ],
-      "category": "realtime",
-      "mainland": true,
-      "structured": false,
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "西特菈莉": {
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-11",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_rank_game"
       ],
       "category": "realtime",
       "mainland": true,
@@ -9866,18 +10648,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "詹子萱": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "zhwiki_top"
-      ],
-      "category": "wiki",
-      "mainland": false,
-      "structured": true,
-      "max_score": 17608.0
-    },
     "订阅应用": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -9982,10 +10752,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "豆包上车": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ifanr"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "豆包座舱": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-16",
-      "days_seen": 3,
+      "last_seen": "2026-12-23",
+      "days_seen": 4,
       "sources": [
         "rss_dgtle"
       ],
@@ -9994,6 +10777,32 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "豆包输入法": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "赛博算命": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ifanr"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "赛博飞升": {
       "first_seen": "2026-12-08",
@@ -10157,6 +10966,19 @@
       "days_seen": 1,
       "sources": [
         "qq_news_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "超时空战士": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_gcores"
       ],
       "category": "realtime",
       "mainland": true,
@@ -10426,6 +11248,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "迅如疾风": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_game"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "进水急救": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -10471,6 +11306,19 @@
       "days_seen": 1,
       "sources": [
         "bilibili_rank_guochuang"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "速冻地图": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "toutiao_hot"
       ],
       "category": "realtime",
       "mainland": true,
@@ -10545,8 +11393,8 @@
     },
     "逸剑风云决": {
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 4,
+      "last_seen": "2026-12-23",
+      "days_seen": 5,
       "sources": [
         "rss_ithome",
         "steam_cn"
@@ -10637,8 +11485,8 @@
     },
     "醒图": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "apple_cn_apps",
         "itunes_cn_gross_apps"
@@ -10740,17 +11588,18 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "钟雅伦": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
+    "钢铁杀手": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "days_seen": 1,
       "sources": [
-        "zhwiki_top"
+        "rss_ithome"
       ],
-      "category": "wiki",
-      "mainland": false,
-      "structured": true,
-      "max_score": 19560.0
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "铜梁龙": {
       "first_seen": "2026-12-16",
@@ -10830,6 +11679,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "锋坦": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "锦月如歌": {
       "first_seen": "2026-12-08",
       "last_seen": "2026-12-08",
@@ -10897,6 +11759,19 @@
       "structured": true,
       "max_score": 511956.0,
       "admitted": true
+    },
+    "长期支持版": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "长焦上限": {
       "first_seen": "2026-12-11",
@@ -11067,18 +11942,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "陈明义": {
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
-      "sources": [
-        "zhwiki_top"
-      ],
-      "category": "wiki",
-      "mainland": false,
-      "structured": true,
-      "max_score": 18728.0
-    },
     "降噪神器": {
       "first_seen": "2026-12-11",
       "last_seen": "2026-12-11",
@@ -11131,6 +11994,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "隐形知识": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "zhihu_hot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
     "隐形肥肉": {
       "first_seen": "2026-12-16",
       "last_seen": "2026-12-16",
@@ -11172,8 +12048,8 @@
     },
     "隔空充电": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "bilibili_rank_car"
       ],
@@ -11185,8 +12061,8 @@
     },
     "雀魂麻将": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -11315,8 +12191,8 @@
     },
     "青之箱": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "bgm_calendar"
       ],
@@ -11381,8 +12257,8 @@
     },
     "面壁智能": {
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
-      "days_seen": 1,
+      "last_seen": "2026-12-23",
+      "days_seen": 2,
       "sources": [
         "rss_ifanr",
         "rss_ithome"
@@ -11434,8 +12310,8 @@
     },
     "风暴之城": {
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-21",
-      "days_seen": 2,
+      "last_seen": "2026-12-23",
+      "days_seen": 3,
       "sources": [
         "steam_cn"
       ],
@@ -11512,8 +12388,8 @@
     },
     "饥困荒野": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "itunes_cn_free_games",
         "itunes_cn_gross_apps",
@@ -11528,8 +12404,8 @@
     },
     "饥荒联机版": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-21",
-      "days_seen": 7,
+      "last_seen": "2026-12-23",
+      "days_seen": 8,
       "sources": [
         "steam_cn"
       ],
@@ -11558,6 +12434,32 @@
       "days_seen": 1,
       "sources": [
         "rss_solidot"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "驭意堂": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_anime"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "驰为": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
       ],
       "category": "realtime",
       "mainland": true,
@@ -11619,6 +12521,19 @@
       "structured": false,
       "max_score": 60.0,
       "admitted": true
+    },
+    "高清重置": {
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_tech"
+      ],
+      "category": "realtime",
+      "mainland": true,
+      "structured": false,
+      "max_score": 60.0,
+      "admitted": false
     },
     "高能网站": {
       "first_seen": "2026-12-11",
@@ -11739,8 +12654,8 @@
     },
     "黑白厨师": {
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-19",
-      "days_seen": 6,
+      "last_seen": "2026-12-23",
+      "days_seen": 7,
       "sources": [
         "douban_variety"
       ],
