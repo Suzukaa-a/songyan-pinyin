@@ -6,7 +6,7 @@
 # Regenerate via: python3 builder/build_en_dict.py
 ---
 name: dicts/songyan_en
-version: "2026-12-14"
+version: "2026-12-27"
 sort: by_weight
 use_preset_vocabulary: false
 ...
@@ -2424,6 +2424,10 @@ wood	wood	1884
 ABI	abi	1778
 accompanied	accompanied	1778
 achieve	achieve	1778
+AIGC	aigc	1778
+AirPrint	airprint	1778
+AirTag	airtag	1778
+AMOLED	amoled	1778
 amongst	amongst	1778
 Ansible	ansible	1778
 Anthropic	anthropic	1778
@@ -2431,6 +2435,7 @@ anything	anything	1778
 appearing	appearing	1778
 ArgoCD	argocd	1778
 arm	arm	1778
+AVIF	avif	1778
 bad	bad	1778
 banks	banks	1778
 behavior	behavior	1778
@@ -2438,6 +2443,7 @@ body	body	1778
 brain	brain	1778
 cable	cable	1778
 calling	calling	1778
+Canva	canva	1778
 category	category	1778
 celebrated	celebrated	1778
 charts	charts	1778
@@ -2471,12 +2477,16 @@ description	description	1778
 divisions	divisions	1778
 docstring	docstring	1778
 documents	documents	1778
+DOCX	docx	1778
 driven	driven	1778
+Dropbox	dropbox	1778
 effectively	effectively	1778
 email	email	1778
 ensure	ensure	1778
 enum	enum	1778
+EPUB	epub	1778
 equipped	equipped	1778
+eSIM	esim	1778
 etc	etc	1778
 etcd	etcd	1778
 evening	evening	1778
@@ -2485,6 +2495,7 @@ exception	exception	1778
 existed	existed	1778
 exists	exists	1778
 experienced	experienced	1778
+FaceTime	facetime	1778
 faculty	faculty	1778
 falls	falls	1778
 fashion	fashion	1778
@@ -2493,6 +2504,7 @@ finals	finals	1778
 finishing	finishing	1778
 Firebase	firebase	1778
 fishing	fishing	1778
+FLAC	flac	1778
 FlashAttention	flashattention	1778
 forests	forests	1778
 forming	forming	1778
@@ -2504,15 +2516,21 @@ Greek	greek	1778
 grow	grow	1778
 gRPC	grpc	1778
 hair	hair	1778
+HEIC	heic	1778
+HEIF	heif	1778
 hill	hill	1778
+HomePod	homepod	1778
 hosts	hosts	1778
+iCloud	icloud	1778
 ICLR	iclr	1778
 ICML	icml	1778
+iMessage	imessage	1778
 influential	influential	1778
 injured	injured	1778
 institution	institution	1778
 interested	interested	1778
 interior	interior	1778
+iPadOS	ipados	1778
 Irish	irish	1778
 Istio	istio	1778
 JNI	jni	1778
@@ -2522,12 +2540,14 @@ KMP	kmp	1778
 landing	landing	1778
 latte	latte	1778
 lesson	lesson	1778
+Lightroom	lightroom	1778
 limit	limit	1778
 links	links	1778
 Llama	llama	1778
 LlamaIndex	llamaindex	1778
 Lord	lord	1778
 loved	loved	1778
+MagSafe	magsafe	1778
 mark	mark	1778
 markets	markets	1778
 massive	massive	1778
@@ -2551,18 +2571,23 @@ Nuxt	nuxt	1778
 nvim	nvim	1778
 offering	offering	1778
 OIDC	oidc	1778
+OLED	oled	1778
+OneNote	onenote	1778
 ONNX	onnx	1778
+OpenGL	opengl	1778
 OpenTelemetry	opentelemetry	1778
 output	output	1778
 Pacific	pacific	1778
 parallel	parallel	1778
 Paris	paris	1778
 participate	participate	1778
+PCIe	pcie	1778
 Peter	peter	1778
 Pinecone	pinecone	1778
 plus	plus	1778
 poem	poem	1778
 policies	policies	1778
+PPTX	pptx	1778
 presidential	presidential	1778
 prime	prime	1778
 pro	pro	1778
@@ -2615,6 +2640,7 @@ tank	tank	1778
 task	task	1778
 teachers	teachers	1778
 testing	testing	1778
+ThinkPad	thinkpad	1778
 threat	threat	1778
 threatened	threatened	1778
 TOML	toml	1778
@@ -2623,6 +2649,7 @@ translation	translation	1778
 tries	tries	1778
 trip	trip	1778
 tRPC	trpc	1778
+tvOS	tvos	1778
 understanding	understanding	1778
 unusual	unusual	1778
 URI	uri	1778
@@ -2636,11 +2663,14 @@ web	web	1778
 WebAuthn	webauthn	1778
 webhook	webhook	1778
 WebP	webp	1778
+WebView	webview	1778
 weekly	weekly	1778
 whereas	whereas	1778
 wind	wind	1778
 wip	wip	1778
+WLAN	wlan	1778
 wounded	wounded	1778
+XLSX	xlsx	1778
 Zhihu	zhihu	1778
 zone	zone	1778
 accept	accept	1679
@@ -7943,7 +7973,7 @@ warehouse	warehouse	562
 warrant	warrant	562
 warships	warships	562
 watches	watches	562
-WatchOS	watchos	562
+watchOS	watchos	562
 weakness	weakness	562
 whites	whites	562
 wise	wise	562
@@ -12538,6 +12568,7 @@ proxy	proxy	316
 pumped	pumped	316
 punches	punches	316
 purse	purse	316
+QQ	qq	316
 query	query	316
 RAAF	raaf	316
 radicals	radicals	316

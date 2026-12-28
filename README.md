@@ -2,7 +2,7 @@
 
 # songyan-pinyin
 
-**Modern Simplified Chinese Pinyin & Double Pinyin RIME schema, lexicon, Cantonese table, and community hotwords.**
+**RIME input methods for Pinyin, Double Pinyin and Jyutping, with built-in dictionaries and community hotwords.**
 
 [![CI](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml/badge.svg)](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Suzukaa-a/songyan-pinyin)](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
@@ -23,11 +23,12 @@ Built for [Songyan for Android](https://github.com/Suzukaa-a/songyan-android), [
 
 ## Features
 
-- **4 built-in input methods** out of the box, sharing one lexicon and user dictionary (`user_dict: songyan_pinyin`):
+- **Five built-in input methods**. Full Pinyin and the three Double Pinyin layouts share a dictionary and learned entries. Jyutping keeps its own.
   - `songyan_pinyin` — Full Pinyin
   - `songyan_flypy` — Xiaohe Double Pinyin (小鹤双拼)
   - `songyan_double_pinyin` — Ziranma Double Pinyin (自然码双拼)
   - `songyan_mspy` — Microsoft Double Pinyin (微软双拼)
+  - `songyan_jyutping` — Cantonese Jyutping (松烟粤拼). Type `jamcaa` for 飲茶 without tone numbers.
 - **Open-source two-tier lexicon** (`songyan-pinyin.zip`, ~2.29M entries total, ~24 MB ZIP), compiled from Unicode Unihan, THUOCL, and public corpora (see [DATA_SOURCES.lock](DATA_SOURCES.lock) and [NOTICE](NOTICE)):
   - `dicts/songyan_base.dict.yaml` — core lexicon (~1.36M entries)
   - `dicts/songyan_extend.dict.yaml` — extended lexicon (~931K entries); comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml` on low-RAM devices to reduce memory usage
@@ -54,7 +55,7 @@ Built for [Songyan for Android](https://github.com/Suzukaa-a/songyan-android), [
 1. Download `songyan-pinyin.zip` from [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest).
 2. Extract its contents into your RIME user data directory.
 3. Optional: to reduce memory on low-RAM devices, comment out `- dicts/songyan_extend` in `songyan_pinyin.dict.yaml`.
-4. Optional: to enable double-pinyin schemas alongside full pinyin, add them to `default.custom.yaml`:
+4. If you maintain a custom list of input methods in `default.custom.yaml`, keep your existing entries and add the ones you want from this list.
    ```yaml
    patch:
      schema_list:
@@ -62,6 +63,7 @@ Built for [Songyan for Android](https://github.com/Suzukaa-a/songyan-android), [
        - schema: songyan_flypy
        - schema: songyan_double_pinyin
        - schema: songyan_mspy
+       - schema: songyan_jyutping
    ```
 5. Redeploy RIME.
 
@@ -97,8 +99,8 @@ python3 builder/package_songyan_scheme.py \
 | **songyan-pinyin** (this repo) | Modern Simplified Chinese Pinyin & Double Pinyin RIME scheme, lexicon, Cantonese table & hotwords |
 | [songyan-android](https://github.com/Suzukaa-a/songyan-android) | Customizable RIME keyboard for Android |
 | [songyan-ios](https://github.com/Suzukaa-a/songyan-ios) | Customizable RIME keyboard for iPhone and iPad |
-| [songyan-lm](https://github.com/Suzukaa-a/songyan-lm) | On-device `.sylm` language models, `.sygr` grammar models, C++ `mmap` runtimes & `librime` plugin |
-| [songyan-asr](https://github.com/Suzukaa-a/songyan-asr) | On-device streaming Mandarin / Cantonese / English ASR (`.syasr`) & standalone Android addon |
+| [songyan-lm](https://github.com/Suzukaa-a/songyan-lm) | Typing, grammar and speech recognition models, on-device inference and the `librime` plugin |
+| [songyan-asr](https://github.com/Suzukaa-a/songyan-asr) | On-device cleanup, punctuation and number formatting for Songyan dictation |
 | [songyan-themes](https://github.com/Suzukaa-a/songyan-themes) | Static web appearance editor ([open online](https://suzukaa-a.github.io/songyan-themes/)) shared by Android & iOS |
 
 ## License

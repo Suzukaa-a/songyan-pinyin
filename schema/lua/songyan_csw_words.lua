@@ -2271,6 +2271,10 @@ gpui	GPUI	187	1
 spiderverse	SpiderVerse	186	1
 accompanied	accompanied	186	0
 achieve	achieve	186	0
+aigc	AIGC	186	0
+airprint	AirPrint	186	0
+airtag	AirTag	186	0
+amoled	AMOLED	186	0
 amongst	amongst	186	0
 ansible	Ansible	186	0
 anthropic	Anthropic	186	0
@@ -2278,12 +2282,14 @@ anything	anything	186	0
 appearing	appearing	186	0
 argocd	ArgoCD	186	0
 arm	arm	186	0
+avif	AVIF	186	0
 banks	banks	186	0
 behavior	behavior	186	0
 body	body	186	0
 brain	brain	186	0
 cable	cable	186	0
 calling	calling	186	0
+canva	Canva	186	0
 category	category	186	0
 celebrated	celebrated	186	0
 charts	charts	186	0
@@ -2314,12 +2320,16 @@ description	description	186	0
 divisions	divisions	186	0
 docstring	docstring	186	0
 documents	documents	186	0
+docx	DOCX	186	0
 driven	driven	186	0
+dropbox	Dropbox	186	0
 effectively	effectively	186	0
 email	email	186	1
 ensure	ensure	186	0
 enum	enum	186	0
+epub	EPUB	186	0
 equipped	equipped	186	0
+esim	eSIM	186	0
 etc	etc	186	0
 etcd	etcd	186	0
 evening	evening	186	0
@@ -2327,6 +2337,7 @@ exception	exception	186	0
 existed	existed	186	0
 exists	exists	186	0
 experienced	experienced	186	0
+facetime	FaceTime	186	0
 faculty	faculty	186	0
 falls	falls	186	0
 fashion	fashion	186	0
@@ -2335,6 +2346,7 @@ finals	finals	186	0
 finishing	finishing	186	0
 firebase	Firebase	186	1
 fishing	fishing	186	0
+flac	FLAC	186	0
 flashattention	FlashAttention	186	0
 forests	forests	186	0
 forming	forming	186	0
@@ -2346,15 +2358,21 @@ greek	Greek	186	0
 grow	grow	186	0
 grpc	gRPC	186	1
 hair	hair	186	0
+heic	HEIC	186	0
+heif	HEIF	186	0
 hill	hill	186	0
+homepod	HomePod	186	0
 hosts	hosts	186	0
+icloud	iCloud	186	0
 iclr	ICLR	186	0
 icml	ICML	186	0
+imessage	iMessage	186	0
 influential	influential	186	0
 injured	injured	186	0
 institution	institution	186	0
 interested	interested	186	0
 interior	interior	186	0
+ipados	iPadOS	186	0
 irish	Irish	186	0
 istio	Istio	186	0
 jni	JNI	186	1
@@ -2363,12 +2381,14 @@ junior	junior	186	0
 kmp	KMP	186	0
 latte	latte	186	1
 lesson	lesson	186	0
+lightroom	Lightroom	186	0
 limit	limit	186	0
 links	links	186	0
 llama	Llama	186	1
 llamaindex	LlamaIndex	186	0
 lord	Lord	186	0
 loved	loved	186	0
+magsafe	MagSafe	186	0
 mark	mark	186	0
 markets	markets	186	0
 massive	massive	186	0
@@ -2391,7 +2411,10 @@ nuxt	Nuxt	186	0
 nvim	nvim	186	1
 offering	offering	186	0
 oidc	OIDC	186	0
+oled	OLED	186	0
+onenote	OneNote	186	0
 onnx	ONNX	186	1
+opengl	OpenGL	186	0
 opentelemetry	OpenTelemetry	186	0
 output	output	186	0
 pacific	Pacific	186	0
@@ -2403,6 +2426,7 @@ pinecone	Pinecone	186	0
 plus	plus	186	0
 poem	poem	186	0
 policies	policies	186	0
+pptx	PPTX	186	0
 presidential	presidential	186	0
 prime	prime	186	0
 pro	pro	186	0
@@ -2453,6 +2477,7 @@ tank	tank	186	0
 task	task	186	1
 teachers	teachers	186	0
 testing	testing	186	0
+thinkpad	ThinkPad	186	0
 threat	threat	186	0
 threatened	threatened	186	0
 toml	TOML	186	1
@@ -2461,6 +2486,7 @@ translation	translation	186	0
 tries	tries	186	0
 trip	trip	186	1
 trpc	tRPC	186	0
+tvos	tvOS	186	0
 understanding	understanding	186	0
 unusual	unusual	186	0
 uri	URI	186	0
@@ -2474,11 +2500,14 @@ web	web	186	1
 webauthn	WebAuthn	186	0
 webhook	webhook	186	0
 webp	WebP	186	0
+webview	WebView	186	0
 weekly	weekly	186	0
 whereas	whereas	186	0
 wind	wind	186	0
 wip	wip	186	1
+wlan	WLAN	186	0
 wounded	wounded	186	0
+xlsx	XLSX	186	0
 zone	zone	186	0
 solidigm	Solidigm	186	1
 libreoffice	LibreOffice	185	1
@@ -5912,6 +5941,9 @@ ballet	ballet	167	0
 baron	Baron	167	0
 battalions	battalions	167	0
 belgium	Belgium	167	0
+blamed	blamed	167	0
+borrowed	borrowed	167	0
+bottle	bottle	167	0
 cloud	cloud	167	1
 feedback	feedback	166	1
 patch	patch	166	1
@@ -6027,15 +6059,20 @@ local RAW_FLYPY = "aa ah ai an ao ba bb bc bd bf bg bh bi bj bk bm bn bo bp bu b
 local RAW_ZRM = "aa ah ai an ao ba bc bf bg bh bi bj bk bl bm bn bo bu bx by bz ca cb ce cf cg ch ci cj ck cl co cp cr cs cu cv da db dc de df dg dh di dj dk dl dm do dp dq dr ds du dv dw dx dy dz ee eg ei en er fa fb fc ff fg fh fj fo fu fz ga gb gd ge gf gg gh gj gk gl go gp gr gs gu gv gw gy gz ha hb hd he hf hg hh hj hk hl ho hp hr hs hu hv hw hy hz ia ib id ie if ig ih ii ij ik il io ip ir is iu iv iw iy jc jd ji jm jn jp jq jr js jt ju jv jw jx jy ka kb kd ke kf kg kh kj kk kl ko kp kr ks ku kv kw ky kz la lb lc ld le lg lh li lj lk ll lm ln lo lp lq lr ls lt lu lv lw lx ly lz ma mb mc me mf mg mh mi mj mk ml mm mn mo mq mu mx my mz na nb nc nd ne nf ng nh ni nj nk nl nm nn no np nq nr ns nt nu nv nx ny nz oo ou pa pb pc pf pg ph pi pj pk pl pm pn po pu px py pz qc qd qi qm qn qp qq qr qs qt qu qv qw qx qy rb re rf rg rh ri rj rk ro rp rr rs ru rv rw sa sb se sf sg sh si sj sk sl so sp sr ss su sv sz ta tb tc te tg th ti tj tk tl tm to tp tr ts tu tv tx ty tz ua ub ud ue uf ug uh ui uj uk ul uo up ur uu uv uw uy uz va vb vd ve vf vg vh vi vj vk vl vo vp vr vs vu vv vw vy vz wa wf wg wh wj wl wo wu wz xc xd xi xm xn xp xq xr xs xt xu xv xw xx xy ya yb ye yh yi yj yk yn yo yp yr ys yt yu yv yy za zb ze zf zg zh zi zj zk zl zo zp zr zs zu zv zz"
 local RAW_MSPY = "b; ba bc bf bg bh bi bj bk bl bm bn bo bu bx bz ca cb ce cf cg ch ci cj ck cl co cp cr cs cu cv d; da db dc de df dg dh di dj dk dl dm do dp dq dr ds du dv dw dx dz fa fb fc ff fg fh fj fo fu fz ga gb gd ge gf gg gh gj gk gl go gp gr gs gu gv gw gy gz ha hb hd he hf hg hh hj hk hl ho hp hr hs hu hv hw hy hz ia ib id ie if ig ih ii ij ik il io ip ir is iu iv iw iy j; jc jd ji jm jn jp jq jr js jt ju jw jx ka kb kd ke kf kg kh kj kk kl ko kp kr ks ku kv kw ky kz l; la lb lc ld le lg lh li lj lk ll lm ln lo lp lq lr ls lt lu lv lw lx ly lz m; ma mb mc me mf mg mh mi mj mk ml mm mn mo mq mu mx mz n; na nb nc nd ne nf ng nh ni nj nk nl nm nn no np nq nr ns nt nu nv nx ny nz oa ob oe of og oh oj ok ol oo or oz p; pa pb pc pf pg ph pi pj pk pl pm pn po pu px pz q; qc qd qi qm qn qp qq qr qs qt qu qw qx rb re rf rg rh ri rj rk ro rp rr rs ru rv rw sa sb se sf sg sh si sj sk sl so sp sr ss su sv sz t; ta tb tc te tg th ti tj tk tl tm to tp tr ts tu tv tx tz ua ub ud ue uf ug uh ui uj uk ul uo up ur uu uv uw uy uz va vb vd ve vf vg vh vi vj vk vl vo vp vr vs vu vv vw vy vz wa wf wg wh wj wl wo wu wz x; xc xd xi xm xn xp xq xr xs xt xu xw xx y; ya yb ye yh yi yj yk yn yo yp yr ys yt yu za zb ze zf zg zh zi zj zk zl zo zp zr zs zu zv zz"
 
-local prefix3 = {}
-for line in string.gmatch(RAW_WORDS, '[^\n]+') do
-  local p3 = string.sub(line, 1, 3)
-  local prev = prefix3[p3]
-  if prev then
-    prefix3[p3] = prev .. '\n' .. line
-  else
-    prefix3[p3] = line
+local prefix3
+local function get_prefix3()
+  if prefix3 then return prefix3 end
+  prefix3 = {}
+  for line in string.gmatch(RAW_WORDS, '[^\n]+') do
+    local p3 = string.sub(line, 1, 3)
+    local prev = prefix3[p3]
+    if prev then
+      prefix3[p3] = prev .. '\n' .. line
+    else
+      prefix3[p3] = line
+    end
   end
+  return prefix3
 end
 
 local function parse_set(raw, pat)
@@ -6047,7 +6084,8 @@ local function parse_set(raw, pat)
 end
 
 return {
-  prefix3 = prefix3,
+  get_prefix3 = get_prefix3,
+  compact_words = "hello:228 please:228 thanks:228 album:224 state:224 group:222 music:222 sorry:222 local:221 member:220 Android:216 ChatGPT:216 GitHub:216 Google:216 iPhone:216 Python:216 WiFi:216 version:215 American:214 party:211 States:211 HTTP:210 HTTPS:210 JavaScript:210 JSON:210 Linux:210 macOS:210 release:210 style:210 TypeScript:210 WeChat:210 Windows:210 YouTube:210 photo:209 video:209 event:208 light:208 track:208 British:206 John:206 model:206 stage:206 September:205 Alipay:204 April:204 August:204 Chrome:204 Claude:204 config:204 DeepSeek:204 Docker:204 Excel:204 Gemini:204 HTML:204 HuggingFace:204 Instagram:204 iPad:204 January:204 Java:204 July:204 Kotlin:204 MacBook:204 March:204 Microsoft:204 NVIDIA:204 October:204 OpenAI:204 TikTok:204 VSCode:204 WhatsApp:204 YAML:204 December:203 English:203 issue:203 movie:203 November:203 access:202 February:202 French:202 ComfyUI:202 Midjourney:201 Ollama:201 Labubu:201 Grok:201 German:200 London:200 Kling:200 Silksong:200 Minecraft:200 DeepMind:200 Typst:200 Ghostty:199 England:199 meeting:199 train:199 Kimi:198 MateBook:198 Palworld:198 MBTI:198 agent:198 border:198 Colab:198 deploy:198 Discord:198 Facebook:198 FastAPI:198 Firefox:198 HDMI:198 Intel:198 JPEG:198 Kubernetes:198 merge:198 MySQL:198 Netflix:198 PyTorch:198 Qwen:198 react:198 Safari:198 Slack:198 Spotify:198 swift:198 SwiftUI:198 Telegram:198 Tesla:198 Twitter:198 Uber:198 Ubuntu:198 WebRTC:198 Xcode:198 Zoom:198 Starlink:198 BLACKPINK:198 OpenRouter:198 OPPO:198 NanoBanana:197 NewJeans:197 AlphaFold:197 Unitree:197 build:197 flight:197 metal:197 score:197 Manim:197 Phigros:197 CarPlay:196 VisionPro:196 account:196 branch:196 California:196 debug:196 European:196 LangChain:196 offer:196 RedNote:196 AveMujica:195 Laravel:195 Ryzen:195 Forza:195 Radeon:194 America:194 Australia:194 Canada:194 forward:194 France:194 George:194 India:194 James:194 owner:194 store:194 theme:194 William:194 Bitcoin:194 SteamOS:194 Postgres:194 ENHYPEN:193 SHINee:193 AppStore:193 arXiv:193 chart:193 concert:193 DevOps:193 Europe:193 Japanese:193 Jupyter:193 LGTM:193 refactor:193 Royal:193 Siri:193 Terraform:193 TestFlight:193 Union:193 WebSocket:193 Mujica:193 Wireshark:193 Raycast:193 Undertale:193 Tailscale:192 Pura:192 AirPods:192 ASCII:192 async:192 Australian:192 await:192 benchmark:192 Bluetooth:192 CMake:192 DuckDB:192 festival:192 Figma:192 flutter:192 Germany:192 Golang:192 Gradle:192 Grafana:192 guest:192 hotfix:192 interview:192 latency:192 LinkedIn:192 LoRA:192 lunch:192 Markdown:192 Nginx:192 notion:192 OAuth:192 online:192 podcast:192 PostgreSQL:192 rebase:192 Reddit:192 Redis:192 SaaS:192 screen:192 search:192 setting:192 SpaceX:192 SQLite:192 Starbucks:192 table:192 TensorFlow:192 Triton:192 UUID:192 vLLM:192 weight:192 write:192 NMIXX:192 HelloGitHub:192 OpenSSH:191 BOYNEXTDOOR:191 ZeroTier:191 Canadian:191 Charles:191 CICD:191 ClickHouse:191 CORS:191 Dify:191 Dockerfile:191 ffmpeg:191 GGUF:191 Hall:191 Indian:191 Japan:191 Jira:191 Kaggle:191 Makefile:191 Manus:191 monorepo:191 Neovim:191 NotebookLM:191 notes:191 Passkey:191 Perplexity:191 playwright:191 Protobuf:191 Pydantic:191 Pytest:191 review:191 Robert:191 Roman:191 SGLang:191 TensorRT:191 TLDR:191 Tmux:191 Vulkan:191 Washington:191 Windsurf:191 Hynix:190 AYANEO:190 LangBot:190 PearlAbyss:190 Tokio:190 STAYC:190 African:190 Chinese:190 Christian:190 deepin:190 Paul:190 Spanish:190 Thomas:190 BlueOrigin:190 SMTOWN:189 JeecgBoot:189 EmbeddingGemma:189 Docling:189 Salesforce:189 americano:188 Catholic:188 CHANGELOG:188 conda:188 CoreML:188 Coze:188 DeepSpeed:188 eBPF:188 ElevenLabs:188 ESLint:188 FineTune:188 GRPO:188 Henry:188 hotel:188 Ireland:188 Italian:188 iTerm:188 LangGraph:188 matcha:188 Michael:188 MLOps:188 NeurIPS:188 NixOS:188 PlayStore:188 Prisma:188 QUIC:188 RBAC:188 RLHF:188 Russian:188 Shadcn:188 Skia:188 Soviet:188 stripe:188 Texas:188 Tokenizer:188 Trae:188 Unsloth:188 WebGPU:188 Webpack:188 Fitbit:188 BlizzCon:188 ANANTA:187 Africa:187 driver:187 AlphaProof:187 OneDrive:187 Cygames:187 Molmo:187 GPUI:187 SpiderVerse:186 AIGC:186 AirPrint:186 AirTag:186 AMOLED:186 Ansible:186 Anthropic:186 ArgoCD:186 AVIF:186 Canva:186 Chicago:186 Cloudflare:186 Copilot:186 cursor:186 CVPR:186 Datadog:186 DOCX:186 Dropbox:186 email:186 EPUB:186 eSIM:186 FaceTime:186 Firebase:186 FLAC:186 FlashAttention:186 GitLab:186 GitOps:186 GraphQL:186 Greek:186 gRPC:186 HEIC:186 HEIF:186 HomePod:186 iCloud:186 ICLR:186 ICML:186 iMessage:186 iPadOS:186 Irish:186 Istio:186 latte:186 Lightroom:186 Llama:186 LlamaIndex:186 Lord:186 MagSafe:186 Milvus:186 MinIO:186 MLflow:186 MongoDB:186 Navy:186 NodeJS:186 Nuxt:186 OIDC:186 OLED:186 OneNote:186 ONNX:186 OpenGL:186 OpenTelemetry:186 Pacific:186 Paris:186 Peter:186 Pinecone:186 PPTX:186 Qdrant:186 Qualcomm:186 Rerank:186 Richard:186 SDXL:186 Snapdragon:186 SwiftPM:186 ThinkPad:186 TOML:186 tRPC:186 tvOS:186 Vitest:186 WandB:186 WebAuthn:186 WebP:186 WebView:186 WLAN:186 XLSX:186 Solidigm:186 LibreOffice:185 LunaTranslator:185 Sonos:185 Meshtastic:185 EVEOnline:185 Angeles:185 audio:185 camera:185 Congress:185 Florida:185 Jewish:185 script:185 Smith:185 Virginia:185 FreeCAD:185 CrusaderKings:184 MementoMori:184 SynthID:184 Trainium:184 Alacritty:184 draft:184 FlatBuffers:184 Hono:184 Italy:184 Louis:184 Mary:184 mobile:184 Parliament:184 Prince:184 steam:184 terminal:184 tests:184 Traefik:184 Turborepo:184 WezTerm:184 Zealand:184 AlphaGenome:183 Britain:182 Joseph:182 Latin:182 Mexico:182 Pennsylvania:182 profile:182 Wales:182 Lyria:182 Creality:182 WePlay:182 TeamViewer:182 KiiiKiii:182 RGBMiniLED:181 Asian:181 Boston:181 Carolina:181 crash:181 Democratic:181 Dutch:181 Edward:181 Francisco:181 Jack:181 layer:181 Martin:181 NCAA:181 Ohio:181 Polish:181 schedule:181 Scotland:181 Spain:181 stream:181 watch:181 CleanShot:181 Antigravity:180 Columbia:180 error:180 Homebrew:180 IntelliJ:180 Jersey:180 JetBrains:180 Jones:180 NextJS:180 obsidian:180 OpenCC:180 PaaS:180 remote:180 Republican:180 Russia:180 Tailwind:180 Vercel:180 WASM:180 WebAssembly:180 weekend:180 Letterboxd:180 SamuraiChamploo:180 OpusClip:179 FIFA:179 HYUKOH:178 Pragmata:178 bonus:178 holiday:178 matrix:178 shell:178 switch:178 ticket:178 vector:178 check:176 coffee:176 warning:176 calendar:175 client:175 margin:175 server:175 Bazel:174 layout:174 Supabase:174 worker:174 AIDS:173 dinner:173 ISBN:173 NATO:173 keyboard:172 PlayStation:172 settings:172 sheet:172 USSR:172 graph:170 trace:170 backup:169 cluster:169 console:169 download:169 ESPN:169 upgrade:169 ArchLinux:168 commit:168 filter:168 flash:168 metric:168 cloud:167 feedback:166 patch:166 slide:166 frame:164 subway:164 update:164 sheets:163 stack:163 metro:162 reply:162 Apple:161 batch:161 install:161 kernel:161 vacation:161 desktop:160 passport:160 compose:157 deadline:157 tensor:156 sprint:155 token:155 freeze:154 attach:152 paste:152 pixel:152 pizza:151 password:150 proxy:150 query:150 slides:150 queue:149 prompt:146 salad:144 intern:143 retina:143 offline:142 router:142 folder:139 cookie:138 pasta:138 steak:138 upload:138 chunk:137 padding:137 Burger:136 homework:134 plugin:134 decode:133 login:130 espresso:127 widget:126 embed:125 timeout:125 donut:116 rollback:116 fallback:110 prune:110 brunch:109 retry:109 inbox:97 quant:93 logout:85",
   exact2 = EXACT2,
   mandarin_syls = parse_set(RAW_MANDARIN, '%a+'),
   jyutping_syls = parse_set(RAW_JYUTPING, '%a+'),

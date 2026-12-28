@@ -4,8 +4,7 @@ Songyan Pinyin Rime Package Compiler (GPL-3.0-only).
 Assembles a complete, self-contained, Android/iOS/Desktop-ready `songyan-pinyin` Rime package
 from calibrated lexicon JSON files and the static schema sources under `schema/`:
 
-  - Copies all 4 core input method schemas (`songyan_pinyin`, `songyan_flypy`,
-    `songyan_double_pinyin`, `songyan_mspy`), plus `songyan_en.schema.yaml` dependency,
+  - Copies full Pinyin, three Double Pinyin layouts, Jyutping and the English dependency,
     `songyan_base.yaml`, `songyan_algebra.yaml`, `songyan_symbols.yaml`,
     `songyan_app_settings.yaml`, `default.yaml`, `manifest.yaml`,
     `songyan_pinyin.dict.yaml`, `songyan_en.dict.yaml`, `dicts/songyan_en.dict.yaml`,
@@ -65,6 +64,11 @@ ESSENTIAL_SPOKEN_COMPOUNDS: list[tuple[str, str, int]] = [
     ("哪些", "nei xie", 150),
     ("哪里", "nei li", 150),
     ("的士", "di shi", 200),
+    ("打的", "da di", 200),
+    ("打的去", "da di qu", 40),
+    ("打的回家", "da di hui jia", 30),
+    ("打的回去", "da di hui qu", 15),
+    ("得换", "dei huan", 20),
     ("说服", "shui fu", 1500),
     ("关卡", "guan ka", 1500),
     ("落枕", "lao zhen", 600),
@@ -81,6 +85,284 @@ ESSENTIAL_SPOKEN_COMPOUNDS: list[tuple[str, str, int]] = [
     ("呢子", "ni zi", 600),
     ("阿谀", "e yu", 600),
 ]
+
+# Only extend attested phrases. Replacing every 那 or 哪 would also introduce
+# unrelated readings for place names and for the sentence-final particle 哪.
+SPOKEN_FIRST_SYLLABLES = (
+    ("na", "nei", (
+        ("那天", "tian"), ("哪天", "tian"), ("那次", "ci"), ("哪次", "ci"),
+        ("那会", "hui"), ("那会儿", "hui er"),
+        ("那几个", "ji ge"), ("哪几个", "ji ge"),
+        ("那几天", "ji tian"), ("哪几天", "ji tian"),
+        ("那个人", "ge ren"), ("哪个人", "ge ren"),
+        ("那个时候", "ge shi hou"), ("哪个时候", "ge shi hou"),
+    )),
+    ("zhe", "zhei", (
+        ("这次", "ci"), ("这会", "hui"), ("这会儿", "hui er"),
+        ("这几个", "ji ge"), ("这几天", "ji tian"),
+        ("这个人", "ge ren"), ("这个时候", "ge shi hou"),
+    )),
+)
+
+# Some corpus rows inherited the most common reading of an isolated character.
+# Match complete phrases and their observed syllables. A character substitution
+# would also change legitimate readings such as 还得, 重新, 行李 and 长安.
+COMPOUND_READING_CORRECTIONS = (
+    ("行家", "xing jia", "hang jia"),
+    ("行情", "xing qing", "hang qing"),
+    ("行长", "xing zhang", "hang zhang"),
+    ("银行行长", "yin hang xing zhang", "yin hang hang zhang"),
+    ("支行", "zhi xing", "zhi hang"),
+    ("行距", "xing ju", "hang ju"),
+    ("行间距", "xing jian ju", "hang jian ju"),
+    ("换行符", "huan xing fu", "huan hang fu"),
+    ("自动换行", "zi dong huan xing", "zi dong huan hang"),
+    ("回车换行", "hui che huan xing", "hui che huan hang"),
+    ("另起一行", "ling qi yi xing", "ling qi yi hang"),
+    ("得到", "dei dao", "de dao"),
+    ("乐坛", "le tan", "yue tan"),
+    ("乐迷", "le mi", "yue mi"),
+    ("乐感", "le gan", "yue gan"),
+    ("乐手", "le shou", "yue shou"),
+    ("乐理", "le li", "yue li"),
+    ("乐谱", "le pu", "yue pu"),
+    ("乐团", "le tuan", "yue tuan"),
+    ("乐评", "le ping", "yue ping"),
+    ("乐评人", "le ping ren", "yue ping ren"),
+    ("重物", "chong wu", "zhong wu"),
+    ("重罚", "chong fa", "zhong fa"),
+    ("重创", "chong chuang", "zhong chuang"),
+    ("重工业", "chong gong ye", "zhong gong ye"),
+    ("重口味", "chong kou wei", "zhong kou wei"),
+    ("重感冒", "chong gan mao", "zhong gan mao"),
+    ("重灾区", "chong zai qu", "zhong zai qu"),
+    ("长高", "chang gao", "zhang gao"),
+    ("长痘", "chang dou", "zhang dou"),
+    ("长肉", "chang rou", "zhang rou"),
+    ("长这样", "chang zhe yang", "zhang zhe yang"),
+    ("长啥样", "chang sha yang", "zhang sha yang"),
+    ("长高了", "chang gao le", "zhang gao le"),
+    ("长痘痘", "chang dou dou", "zhang dou dou"),
+    ("市场行情", "shi chang xing qing", "shi chang hang qing"),
+    ("价格行情", "jia ge xing qing", "jia ge hang qing"),
+    ("抽调", "chou tiao", "chou diao"),
+    ("调岗", "tiao gang", "diao gang"),
+    ("藏区", "cang qu", "zang qu"),
+    ("藏语", "cang yu", "zang yu"),
+    ("奇数", "qi shu", "ji shu"),
+    ("奇偶", "qi ou", "ji ou"),
+    ("奇偶性", "qi ou xing", "ji ou xing"),
+    ("屏息", "ping xi", "bing xi"),
+    ("重音", "chong yin", "zhong yin"),
+    ("重达", "chong da", "zhong da"),
+    ("重则", "chong ze", "zhong ze"),
+    ("重兵", "chong bing", "zhong bing"),
+    ("重击", "chong ji", "zhong ji"),
+    ("重炮手", "chong pao shou", "zhong pao shou"),
+    ("野战重炮", "ye zhan chong pao", "ye zhan zhong pao"),
+    ("重口", "chong kou", "zhong kou"),
+)
+
+# A surname can differ from the isolated character's most frequent reading.
+# Keep familiar spellings available and only extend complete names in the source.
+SURNAME_READINGS = (
+    ("曾志伟", "ceng zhi wei", "zeng zhi wei"),
+    ("曾宝仪", "ceng bao yi", "zeng bao yi"),
+    ("曾之乔", "ceng zhi qiao", "zeng zhi qiao"),
+    ("曾少宗", "ceng shao zong", "zeng shao zong"),
+    ("曾荫权", "ceng yin quan", "zeng yin quan"),
+    ("曾纪泽", "ceng ji ze", "zeng ji ze"),
+    ("曾昭抡", "ceng zhao lun", "zeng zhao lun"),
+    ("曾建徽", "ceng jian hui", "zeng jian hui"),
+    ("曾士峨", "ceng shi e", "zeng shi e"),
+    ("曾泽生", "ceng ze sheng", "zeng ze sheng"),
+    ("曾衍东", "ceng yan dong", "zeng yan dong"),
+    ("单田芳", "dan tian fang", "shan tian fang"),
+    ("单雄信", "dan xiong xin", "shan xiong xin"),
+    ("单之蔷", "dan zhi qiang", "shan zhi qiang"),
+    ("仇兆鳌", "chou zhao ao", "qiu zhao ao"),
+)
+
+# A lone specialist label can hide the common sense. 重炮 means heavy
+# artillery (zhong) or a pair of stacked cannons in Chinese chess (chong).
+SPECIALIST_READINGS = (
+    ("重炮", "zhong pao", "chong pao"),
+)
+
+# The corpus also stores longer phrases as independent entries. Only propagate
+# readings with enough context to survive those boundaries. In particular,
+# 行情, 抽调 and 藏区 can straddle words in 执行情况, 生抽调味 and 冷藏区.
+PHRASE_READING_CUES = {
+    ("差异", "ci yi"): "cha yi",
+    ("偏差", "pian chai"): "pian cha",
+    ("顺差", "shun chai"): "shun cha",
+    ("逆差", "ni chai"): "ni cha",
+    ("时差", "shi chai"): "shi cha",
+    ("差额", "chai e"): "cha e",
+    ("差错", "chai cuo"): "cha cuo",
+    ("参差", "can ci"): "cen ci",
+    ("参差", "shen ci"): "cen ci",
+    ("参差", "can cha"): "cen ci",
+    ("参差", "cen cha"): "cen ci",
+    ("咋办", "ze ban"): "za ban",
+    ("咋样", "ze yang"): "za yang",
+    ("俩人", "liang ren"): "lia ren",
+    ("俩字", "liang zi"): "lia zi",
+    ("俩月", "liang yue"): "lia yue",
+    ("俩小时", "liang xiao shi"): "lia xiao shi",
+    ("涂抹", "tu ma"): "tu mo",
+    ("伺机", "ci ji"): "si ji",
+    ("弄堂", "nong tang"): "long tang",
+    ("藏獒", "cang ao"): "zang ao",
+    ("藏红花", "cang hong hua"): "zang hong hua",
+    ("藏传佛教", "cang chuan fo jiao"): "zang chuan fo jiao",
+    ("东躲西藏", "dong duo xi zang"): "dong duo xi cang",
+    ("重头戏", "chong tou xi"): "zhong tou xi",
+    ("重男轻女", "chong nan qing nv"): "zhong nan qing nv",
+    ("重拳", "chong quan"): "zhong quan",
+    ("重武器", "chong wu qi"): "zhong wu qi",
+    ("曾祖", "ceng zu"): "zeng zu",
+    ("曾孙", "ceng sun"): "zeng sun",
+    ("阿谀", "a yu"): "e yu",
+    ("获得", "huo dei"): "huo de",
+    ("得不到", "dei bu dao"): "de bu dao",
+    ("得到了", "dei dao le"): "de dao le",
+    ("得到的", "dei dao de"): "de dao de",
+    ("能得到", "neng dei dao"): "neng de dao",
+    ("可以得到", "ke yi dei dao"): "ke yi de dao",
+    ("没有得到", "mei you dei dao"): "mei you de dao",
+    ("不得不", "bu dei bu"): "bu de bu",
+    ("不得已", "bu dei yi"): "bu de yi",
+    ("不得而知", "bu dei er zhi"): "bu de er zhi",
+    ("不得其解", "bu dei qi jie"): "bu de qi jie",
+    ("得益于", "dei yi yu"): "de yi yu",
+}
+
+
+def _phrase_reading_corrections(best: dict[tuple[str, str], int]) -> list[tuple[str, str, str]]:
+    cues = re.compile("|".join(dict.fromkeys(word for word, _ in PHRASE_READING_CUES)))
+    updates = []
+    for word, reading in best:
+        if not cues.search(word):
+            continue
+        syllables = reading.split(" ")
+        if len(syllables) != len(word):
+            continue
+        for match in cues.finditer(word):
+            start, end = match.span()
+            key = (match.group(), " ".join(syllables[start:end]))
+            corrected = PHRASE_READING_CUES.get(key)
+            if corrected:
+                syllables[start:end] = corrected.split()
+        result = " ".join(syllables)
+        if result != reading:
+            updates.append((word, reading, result))
+    return updates
+
+
+# Keep ambiguous bare keys behind common collisions (就见, 急停, 大地).
+# Longer entries give the decoder enough context to select a different reading.
+EVERYDAY_MOBILE_PHRASES = [
+    ("九键", "jiu jian", 100),
+    ("九键拼音", "jiu jian pin yin", 40),
+    ("拼音九键", "pin yin jiu jian", 20),
+    ("九键键盘", "jiu jian jian pan", 20),
+    ("九键输入", "jiu jian shu ru", 30),
+    ("九键输入法", "jiu jian shu ru fa", 20),
+    ("错键", "cuo jian", 40),
+    ("候选字", "hou xuan zi", 40),
+    ("中英混输", "zhong ying hun shu", 30),
+    ("拼写纠错", "pin xie jiu cuo", 20),
+    ("输入方案", "shu ru fang an", 20),
+    ("取件码", "qu jian ma", 20),
+    ("取餐码", "qu can ma", 20),
+    ("取餐号", "qu can hao", 20),
+    ("取货码", "qu huo ma", 20),
+    ("取票码", "qu piao ma", 16),
+    ("取件号", "qu jian hao", 20),
+    ("取件地址", "qu jian di zhi", 16),
+    ("取件点", "qu jian dian", 16),
+    ("取件柜", "qu jian gui", 16),
+    ("取件口", "qu jian kou", 16),
+    ("取货点", "qu huo dian", 16),
+    ("取货处", "qu huo chu", 16),
+    ("自提点", "zi ti dian", 16),
+    ("自提码", "zi ti ma", 20),
+    ("提货码", "ti huo ma", 16),
+    ("查询码", "cha xun ma", 16),
+    ("核销码", "he xiao ma", 20),
+    ("核验码", "he yan ma", 16),
+    ("签到码", "qian dao ma", 16),
+    ("动态码", "dong tai ma", 16),
+    ("门禁码", "men jin ma", 16),
+    ("扫一扫", "sao yi sao", 100),
+    ("扫码登录", "sao ma deng lu", 16),
+    ("扫码乘车", "sao ma cheng che", 16),
+    ("扫码取件", "sao ma qu jian", 16),
+    ("扫码开门", "sao ma kai men", 16),
+    ("扫码收款", "sao ma shou kuan", 16),
+    ("加微信", "jia wei xin", 40),
+    ("重连", "chong lian", 40),
+    ("重录", "chong lu", 20),
+    ("重发", "chong fa", 20),
+    ("重说", "chong shuo", 16),
+    ("重输", "chong shu", 16),
+    ("自动重连", "zi dong chong lian", 16),
+    ("长按说话", "chang an shuo hua", 20),
+    ("长按复制", "chang an fu zhi", 20),
+    ("长按识别", "chang an shi bie", 20),
+    ("长按删除", "chang an shan chu", 16),
+    ("退格", "tui ge", 40),
+    ("换行键", "huan hang jian", 40),
+    ("自动换行", "zi dong huan hang", 20),
+    ("回车换行", "hui che huan hang", 16),
+    ("另起一行", "ling qi yi hang", 16),
+    ("上一行", "shang yi hang", 16),
+    ("下一行", "xia yi hang", 16),
+    ("表情键", "biao qing jian", 16),
+    ("候选项", "hou xuan xiang", 20),
+    ("拼音栏", "pin yin lan", 20),
+    ("智能纠错", "zhi neng jiu cuo", 20),
+    ("二十六键", "er shi liu jian", 20),
+    ("键盘设置", "jian pan she zhi", 16),
+    ("九宫格键盘", "jiu gong ge jian pan", 16),
+    ("全拼键盘", "quan pin jian pan", 16),
+    ("双拼键盘", "shuang pin jian pan", 16),
+    # General web counts leave these common keyboard terms below the spelling
+    # index cutoff. Raise the phrase floor without widening every search beam.
+    ("软键盘", "ruan jian pan", 16),
+    ("切换键", "qie huan jian", 16),
+    ("按键音", "an jian yin", 16),
+    ("删除键", "shan chu jian", 16),
+    ("候选框", "hou xuan kuang", 16),
+    ("发送键", "fa song jian", 16),
+    ("换行符", "huan hang fu", 16),
+    ("语音键", "yu yin jian", 16),
+    ("转文字", "zhuan wen zi", 16),
+    ("输入方式", "shu ru fang shi", 16),
+    ("拼写检查", "pin xie jian cha", 16),
+    ("语音消息", "yu yin xiao xi", 16),
+    ("离线语音", "li xian yu yin", 16),
+    ("语音输入法", "yu yin shu ru fa", 16),
+]
+
+# Colloquial venue names are rare in the written corpus. Keep their weights
+# close to attested places such as 桌游吧 and 茶座, below common homophones.
+EVERYDAY_VENUES = (
+    ("机厅", "ji ting", 20),
+    ("街机厅", "jie ji ting", 20),
+    ("去机厅", "qu ji ting", 24),
+    ("游艺厅", "you yi ting", 20),
+    ("电玩厅", "dian wan ting", 16),
+    ("街机店", "jie ji dian", 16),
+    ("电竞馆", "dian jing guan", 16),
+    ("桌游馆", "zhuo you guan", 16),
+    ("桌游店", "zhuo you dian", 16),
+    ("麻将室", "ma jiang shi", 16),
+    ("台球馆", "tai qiu guan", 16),
+    ("滑冰场", "hua bing chang", 16),
+    ("旱冰场", "han bing chang", 16),
+)
 
 # Modern UI, mobile, keyboard, and software-engineering multi-char terms that are
 # severely under-sampled in general web corpora (causing `W=2..20` under alpha=1.35
@@ -297,7 +579,7 @@ def apply_secondary_heteronym_demotion(
             primary_raw[w] = (py, rf)
 
     demoted = 0
-    for (w, py), W in list(best.items()):
+    for (w, py), W in best.items():
         if len(w) != 1:
             continue
         prim = primary_raw.get(w)
@@ -305,15 +587,17 @@ def apply_secondary_heteronym_demotion(
             continue
         rf = raw_freqs.get((w, py), 0.0)
         ratio = (rf / prim[1]) if prim[1] > 0 else 0.0
-        if (ratio <= SECONDARY_HETERONYM_RATIO_THRESHOLD or (w, py) in EXPLICIT_SECONDARY_HETERONYM_CAPS):
-            if W > SECONDARY_HETERONYM_MAX_WEIGHT:
-                best[(w, py)] = SECONDARY_HETERONYM_MAX_WEIGHT
-                demoted += 1
-        elif (w, py) in MODERATE_SECONDARY_HETERONYM_CAPS:
-            cap = MODERATE_SECONDARY_HETERONYM_CAPS[(w, py)]
-            if W > cap:
-                best[(w, py)] = cap
-                demoted += 1
+        # The generic floor must not demote a previously capped reading again
+        # when a release is rebuilt from its own calibrated tables.
+        cap = MODERATE_SECONDARY_HETERONYM_CAPS.get((w, py))
+        if cap is None and (
+            ratio <= SECONDARY_HETERONYM_RATIO_THRESHOLD
+            or (w, py) in EXPLICIT_SECONDARY_HETERONYM_CAPS
+        ):
+            cap = SECONDARY_HETERONYM_MAX_WEIGHT
+        if cap is not None and W > cap:
+            best[(w, py)] = cap
+            demoted += 1
     return demoted
 
 
@@ -348,28 +632,108 @@ def write_rime_files(
         k = (w, py)
         if k not in best or W > best[k]:
             best[k] = W
-        if k not in raw_freqs or raw_f > raw_freqs[k]:
+        if len(w) == 1 and (k not in raw_freqs or raw_f > raw_freqs[k]):
             raw_freqs[k] = float(raw_f)
-
-    # Demote synthetic 1%-floor / archaic single-char secondary heteronyms before writing
-    apply_secondary_heteronym_demotion(best, raw_freqs)
-
-    # Drop verified low-frequency scraped fragments / phonetic noise on full-scale lexicons
-    if len(best) > 10_000:
-        for k in GIBBERISH_FRAGMENT_BLOCKLIST:
-            best.pop(k, None)
 
     base_keys: set[tuple[str, str]] | None = None
     if base_lex is not None:
         base_keys = {(row[0], row[1]) for row in base_lex["entries"]}
+    return _write_tables(best, raw_freqs, base_keys, out_dir, version, alpha)
 
-    # Only inject essential everyday & modern UI/dev phrases for full-scale lexicons (>10k entries)
-    # so compact synthetic test fixtures stay deterministic.
+
+def write_prebuilt_tables(source: Path, out_dir: Path, version: str, alpha: float) -> dict[str, int]:
+    """Refresh Songyan's pre-calibrated tables without applying the power law twice."""
+    best: dict[tuple[str, str], int] = {}
+    base_keys: set[tuple[str, str]] = set()
+    for tier in ("base", "extend"):
+        path = source / f"songyan_{tier}.dict.yaml"
+        with path.open(encoding="utf-8") as table:
+            for line in table:
+                if line.strip() == "...":
+                    break
+            else:
+                raise ValueError(f"Missing dictionary header terminator in {path}")
+            for line in table:
+                if not line.strip() or line.startswith("#"):
+                    continue
+                word, reading, value = line.rstrip("\n").split("\t")
+                key = (word, reading)
+                weight = int(value)
+                if weight <= 0:
+                    raise ValueError(f"Invalid weight for {word} in {path}")
+                best[key] = max(best.get(key, 0), weight)
+                if tier == "base":
+                    base_keys.add(key)
+    # Only relative frequencies within a single character are needed. The
+    # common scale factor cancels when taking the ratio of two readings.
+    raw_freqs = {k: weight ** (1 / alpha) for k, weight in best.items() if len(k[0]) == 1}
+    return _write_tables(best, raw_freqs, base_keys, out_dir, version, alpha)
+
+
+def _secondary_weight(weight: int, alpha: float) -> int:
+    # A tenth of the attested frequency, capped at the spoken 那个 weight.
+    return min(300, max(1, round(weight * 0.1 ** alpha)))
+
+
+def _write_tables(
+    best: dict[tuple[str, str], int],
+    raw_freqs: dict[tuple[str, str], float],
+    base_keys: set[tuple[str, str]] | None,
+    out_dir: Path,
+    version: str,
+    alpha: float,
+) -> dict[str, int]:
+    apply_secondary_heteronym_demotion(best, raw_freqs)
+
+    for word, mistaken, reading in (*COMPOUND_READING_CORRECTIONS, *_phrase_reading_corrections(best)):
+        old, new = (word, mistaken), (word, reading)
+        weight = best.pop(old, None)
+        if weight is None:
+            continue
+        # Aliases come from the same corpus counts. Summing would inflate a
+        # homophone and could change the first suggestion simply by repacking.
+        best[new] = max(best.get(new, 0), weight)
+        if base_keys is not None and old in base_keys:
+            base_keys.remove(old)
+            base_keys.add(new)
+
+    for word, original, reading in SURNAME_READINGS:
+        old, new = (word, original), (word, reading)
+        if old in best and new not in best:
+            best[new] = best[old]
+            if base_keys is not None and old in base_keys:
+                base_keys.add(new)
+
+    for word, common, specialist in SPECIALIST_READINGS:
+        primary, secondary = (word, common), (word, specialist)
+        # Preserve both counts when the source already distinguishes the senses.
+        if primary not in best and secondary in best:
+            best[primary] = best.pop(secondary)
+            if base_keys is not None and secondary in base_keys:
+                base_keys.add(primary)
+        if primary in best and secondary not in best:
+            best[secondary] = _secondary_weight(best[primary], alpha)
+            if base_keys is not None and primary in base_keys:
+                base_keys.add(secondary)
+
     if len(best) > 10_000:
+        for k in GIBBERISH_FRAGMENT_BLOCKLIST:
+            best.pop(k, None)
+
+        variants = []
+        for primary, alternate, words in SPOKEN_FIRST_SYLLABLES:
+            for word, suffix in words:
+                weight = best.get((word, f"{primary} {suffix}"))
+                if weight:
+                    variant = _secondary_weight(weight, alpha)
+                    variants.append((word, f"{alternate} {suffix}", variant))
         for phrase_group in (
             ESSENTIAL_FUNCTION_PHRASES,
             ESSENTIAL_SPOKEN_COMPOUNDS,
             ESSENTIAL_MODERN_UI_DEV_PHRASES,
+            EVERYDAY_MOBILE_PHRASES,
+            EVERYDAY_VENUES,
+            variants,
         ):
             for w, py, wt in phrase_group:
                 k = (w, py)
@@ -399,7 +763,7 @@ def write_rime_files(
     print(
         f"[compile_rime] Wrote {counts['total']:,} entries "
         f"(base={counts['base']:,}, extend={counts['extend']:,}) "
-        f"+ 4 schemas -> {out_dir}",
+        f"+ input methods -> {out_dir}",
         flush=True,
     )
     return counts

@@ -10,11 +10,11 @@ ready for Songyan Android, Songyan iOS, and Desktop Rime, with a two-tier dictio
                                        comment out `- dicts/songyan_extend` on low-RAM devices)
 
 The archive includes:
-  - `default.yaml` (enables ONLY `songyan_pinyin` by default -> single-prism first deploy)
-  - `manifest.yaml` (Contract v1 metadata declaring all 4 schemas: `songyan_pinyin`,
-    `songyan_flypy`, `songyan_double_pinyin`, `songyan_mspy`)
+  - `default.yaml` and `manifest.yaml` list full Pinyin first, three Double Pinyin
+    layouts, and Cantonese Jyutping.
   - Dictionaries (`dicts/songyan_{base,extend,en}.dict.yaml`), `songyan_app_settings.yaml`,
     `lua/songyan_date.lua`, `opencc/songyan_emoji.{json,txt}`, `LICENSE` (GPL-3.0-only), and `NOTICE`.
+  - `dicts/songyan_spelling.syki` for on-device typo correction across keyboard layouts.
   - Exact `SHA256SUMS.txt` and `release_manifest.json` written to `--out-dir`.
 
 Usage:
@@ -53,6 +53,7 @@ DETERMINISTIC_ZIP_TIME = (2026, 12, 3, 0, 0, 0)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import compile_rime_dict as compiler  # noqa: E402
+import build_key_index  # noqa: E402
 
 
 def _trash(path: Path) -> None:
@@ -73,21 +74,6 @@ def _load_lexicon(path: Path) -> dict:
         with gzip.open(path, "rt", encoding="utf-8") as f:
             return json.load(f)
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _count_dict_entries(dict_path: Path) -> int:
-    in_body = False
-    n = 0
-    with dict_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            if not in_body:
-                if line.strip() == "...":
-                    in_body = True
-                continue
-            s = line.strip()
-            if s and not s.startswith("#"):
-                n += 1
-    return n
 
 
 def _sha256_file(path: Path) -> str:
@@ -121,10 +107,10 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
     if total_bytes > MAX_SOURCE_TOTAL_BYTES:
         raise ValueError(f"Package exceeds 256 MiB total limit ({total_bytes} bytes)")
 
-    # Verify default.yaml advertises all 4 canonical schemas
+    # Both mobile importers discover input methods from this list.
     default_txt = (stage_dir / "default.yaml").read_text(encoding="utf-8")
     listed = re.findall(r"(?m)^\s*-\s*schema:\s*(\S+)\s*$", default_txt)
-    expected = ["songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"]
+    expected = ["songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy", "songyan_jyutping"]
     if listed != expected:
         raise ValueError(f"default.yaml schema_list check failed: got={listed}, expected={expected}")
 
@@ -139,6 +125,7 @@ def _validate_stage_tree(stage_dir: Path) -> tuple[list[Path], int]:
         "songyan_pinyin_yue.dict.yaml",
         "dicts/songyan_base.dict.yaml",
         "dicts/songyan_extend.dict.yaml",
+        "dicts/songyan_spelling.syki",
         "dicts/songyan_hotwords.dict.yaml",
         "dicts/songyan_en_hotwords.dict.yaml",
         "dicts/songyan_yue.dict.yaml",
@@ -180,19 +167,7 @@ def build_release_zip(
                 edge_penalty=edge_penalty,
                 no_model_edge_penalty=no_model_edge_penalty,
             )
-            dst_dicts = stage_dir / "dicts"
-            dst_dicts.mkdir(parents=True, exist_ok=True)
-            counts: dict[str, int] = {}
-            for key, fn in (
-                ("base", "songyan_base.dict.yaml"),
-                ("extend", "songyan_extend.dict.yaml"),
-            ):
-                src = prebuilt_dicts_dir / fn
-                if not src.is_file():
-                    raise FileNotFoundError(f"Missing prebuilt dict file: {src}")
-                shutil.copy2(src, dst_dicts / fn)
-                counts[key] = _count_dict_entries(src)
-            counts["total"] = counts["base"] + counts["extend"]
+            counts = compiler.write_prebuilt_tables(prebuilt_dicts_dir, stage_dir, dict_version, alpha)
         else:
             if lex is None:
                 raise ValueError("Either lex or prebuilt_dicts_dir must be provided")
@@ -207,6 +182,8 @@ def build_release_zip(
                 schema_dir=schema_dir,
                 base_lex=base_lex,
             )
+        dicts = stage_dir / "dicts"
+        counts["spelling"] = build_key_index.build(dicts, dicts / "songyan_spelling.syki", alpha, w_max)
         for doc_name in ("LICENSE", "NOTICE"):
             src_doc = ROOT / doc_name
             if not src_doc.is_file():

@@ -2,7 +2,7 @@
 Comprehensive Real-librime Test Suite for `songyan-pinyin` Schema Package (GPL-3.0-only).
 
 Runs against REAL `librime` in completely isolated `.scratch/` workspaces (NEVER touches ~/Library/Rime!):
-  - Verifies Lua triggers, OpenCC s2t/s2tw/s2hk/emoji, all 4 core input methods,
+  - Verifies Lua triggers, OpenCC s2t/s2tw/s2hk/emoji, Pinyin, Double Pinyin and Jyutping,
     CompactSchemaAdapter preconditions, all 11 fuzzy pinyin pairs, punctuation & /fh symbols,
     English mixed input, app-settings vs user `.custom.yaml` coexistence, UserDictionary
     learning, and end-to-end release ZIP verification.
@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = ROOT / "schema"
 SCRATCH = ROOT / ".scratch"
+INPUT_METHODS = ["songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy", "songyan_jyutping"]
 SQUIRREL_LIB = Path("/Library/Input Methods/Squirrel.app/Contents/Frameworks/librime.1.dylib")
 
 
@@ -242,6 +243,7 @@ class RealRime:
         self._free_commit = bind("RimeFreeCommit", C.c_int, C.POINTER(RimeCommit))
         self._select_schema = bind("RimeSelectSchema", C.c_int, C.c_size_t, C.c_char_p)
         self._set_option = bind("RimeSetOption", None, C.c_size_t, C.c_char_p, C.c_int)
+        self._set_property = bind("RimeSetProperty", None, C.c_size_t, C.c_char_p, C.c_char_p)
         self._get_option = bind("RimeGetOption", C.c_int, C.c_size_t, C.c_char_p)
         self._set_input = bind("RimeSetInput", C.c_int, C.c_size_t, C.c_char_p)
 
@@ -277,6 +279,9 @@ class RealRime:
 
     def set_option(self, sid: int, name: str, value: bool) -> None:
         self._set_option(sid, name.encode(), 1 if value else 0)
+
+    def set_property(self, sid: int, name: str, value: str) -> None:
+        self._set_property(sid, name.encode(), value.encode())
 
     def get_option(self, sid: int, name: str) -> bool:
         return bool(self._get_option(sid, name.encode()))
@@ -482,18 +487,18 @@ def _prep_dirs(base: Path, pkg_dir: Path, name: str, app_settings: str | None = 
 # ------------------------------------------------------------------------------
 # Individual Real-librime Worker Tests
 # ------------------------------------------------------------------------------
-def worker_default_single_prism(payload: dict) -> dict:
-    """Default deploy (without default.custom.yaml) compiles all 4 bundled schemas sharing one dict."""
+def worker_default_input_methods(payload: dict) -> dict:
+    """Deploy the same input methods a fresh install discovers."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
-    s0, u0, l0 = _prep_dirs(base, pkg, "default_all4")
+    s0, u0, l0 = _prep_dirs(base, pkg, "default_methods")
     r0 = RealRime(s0, u0, l0)
     r0.deploy()
     r0.finalize()
     build0 = u0 / "build"
-    for sid in ("songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
+    for sid in INPUT_METHODS:
         assert (build0 / f"{sid}.prism.bin").is_file(), f"Default deploy missing {sid}.prism.bin"
-    return {"default_schemas": 4}
+    return {"default_schemas": len(INPUT_METHODS)}
 
 
 def worker_all_4_input_methods(payload: dict) -> dict:
@@ -807,6 +812,11 @@ def worker_punct_symbols_en_lua(payload: dict) -> dict:
         ("json", "JSON"),
         ("macos", "macOS"),
         ("chatgpt", "ChatGPT"),
+        ("icloud", "iCloud"),
+        ("imessage", "iMessage"),
+        ("watchos", "watchOS"),
+        ("ipados", "iPadOS"),
+        ("airtag", "AirTag"),
         ("download", "download"),
         ("settings", "settings"),
         ("keyboard", "keyboard"),
@@ -860,6 +870,15 @@ def worker_punct_symbols_en_lua(payload: dict) -> dict:
     assert any(x.startswith("星期") for x in c_xq[:9]), f"xq missing 星期X: {c_xq[:9]}"
     assert any(re.match(r"^\d{10}$", x) for x in c_ts[:9]), f"timestamp missing 10-digit epoch: {c_ts[:9]}"
     assert c_rmb and c_rmb[0] == "壹仟贰佰叁拾肆元伍角陆分", f"rmb1234.56 failed: {c_rmb[:5]}"
+    for raw, upper in (
+        ("rmb10001", "壹万零壹元整"),
+        ("rmb100010001.05", "壹亿零壹万零壹元零伍分"),
+        ("rmb100000001", "壹亿零壹元整"),
+    ):
+        choices, _, _ = r.candidates_for_keys(sid, raw, use_set_input=True)
+        assert choices and choices[0] == upper, f"{raw}: {choices[:5]}"
+    choices, _, _ = r.candidates_for_keys(sid, "rmb1.234", use_set_input=True)
+    assert "壹元贰角叁分" not in choices, f"Truncated fractional amount: {choices[:5]}"
 
     r.destroy_session(sid)
     r.finalize()
@@ -1032,26 +1051,17 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
     """Verify Android & iOS SchemePackageImport / SchemeSourceDependencies / LuaSandbox contracts."""
     manifest_txt = (pkg_dir / "manifest.yaml").read_text(encoding="utf-8")
     default_txt = (pkg_dir / "default.yaml").read_text(encoding="utf-8")
-    expected_schemas = [
-        "songyan_pinyin",
-        "songyan_flypy",
-        "songyan_double_pinyin",
-        "songyan_mspy",
-    ]
     listed_default = re.findall(r"(?m)^\s*-\s*schema:\s*(\S+)\s*$", default_txt)
-    assert listed_default == expected_schemas, (
-        f"default.yaml schema_list must enable all 4 schemas {expected_schemas}, got {listed_default}"
-    )
-    for sid in expected_schemas:
+    assert listed_default == INPUT_METHODS, f"Unexpected default input methods: {listed_default}"
+    for sid in listed_default:
         assert f"- {sid}" in manifest_txt, f"manifest.yaml missing entrypoint: {sid}"
-    assert "- songyan_jyutping" in manifest_txt, "manifest.yaml missing entrypoint: songyan_jyutping"
 
     # Ensure removed schemas do not linger in package
     for removed in ("songyan_sogou", "songyan_abc", "songyan_ziguang", "songyan_t9"):
         assert not (pkg_dir / f"{removed}.schema.yaml").exists(), f"Removed schema still exists: {removed}"
 
     bundled_opencc = {"s2t.json", "s2tw.json", "s2twp.json", "s2hk.json", "hk2s.json"}
-    for sid in expected_schemas + ["songyan_en", "songyan_jyutping"]:
+    for sid in listed_default + ["songyan_en"]:
         p = pkg_dir / f"{sid}.schema.yaml"
         assert p.is_file(), f"Missing schema file: {p}"
         txt = p.read_text(encoding="utf-8")
@@ -1201,7 +1211,7 @@ def check_package_hygiene(pkg_dir: Path) -> dict:
                     jp_max_wt = wt
 
     return {
-        "schemas": len(expected_schemas),
+        "schemas": len(listed_default),
         "sandbox_ok": True,
         "py_tokens": len(py_tokens),
         "py_fold_spellings": py_fold_spellings,
@@ -1315,7 +1325,7 @@ def _extract_allowed_packs(compiled_schema_text: str) -> list[str]:
 
 
 def worker_allowed_packs_contract(payload: dict) -> dict:
-    """Verify SongyanOmni v10 `songyan_lm/allowed_packs` static router mask across all schemas."""
+    """Verify the `songyan_lm/allowed_packs` input language mask across all schemas."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
     base_settings = (pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8")
@@ -1446,7 +1456,11 @@ def worker_modern_en_lexicon(payload: dict) -> dict:
 
     # Also verify standalone ABC mode (`songyan_en`)
     sid_en = r.create_session("songyan_en")
-    for seq, expected in [("webrt", "WebRTC"), ("fasta", "FastAPI"), ("hugg", "HuggingFace"), ("kube", "k8s")]:
+    for seq, expected in [
+        ("qq", "QQ"),
+        ("webrt", "WebRTC"), ("fasta", "FastAPI"), ("hugg", "HuggingFace"), ("kube", "k8s"),
+        ("esim", "eSIM"), ("pptx", "PPTX"), ("xlsx", "XLSX"), ("heic", "HEIC"),
+    ]:
         c_abc, _, _ = r.candidates_for_keys(sid_en, seq)
         assert expected in c_abc[:5], f"ABC '{seq}' missing {expected}: {c_abc[:5]}"
     r.destroy_session(sid_en)
@@ -1458,13 +1472,8 @@ def worker_native_jyutping(payload: dict) -> dict:
     """Verify native Hong Kong Cantonese Jyutping (`songyan_jyutping`) in real librime."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
-    jp_custom = (
-        "patch:\n"
-        "  schema_list:\n"
-        "    - schema: songyan_pinyin\n"
-        "    - schema: songyan_jyutping\n"
-    )
-    s, u, l = _prep_dirs(base, pkg, "native_jyutping", custom_files={"default.custom.yaml": jp_custom})
+    # Both mobile importers discover input methods through the packaged default.yaml.
+    s, u, l = _prep_dirs(base, pkg, "native_jyutping")
     r = RealRime(s, u, l)
     r.deploy()
 
@@ -1627,6 +1636,8 @@ def worker_one_breath_csw(payload: dict) -> dict:
     csw_full_cases = [
         ("woyonggithubkandocker", "我用GitHub看Docker", "wo yong github kan docker"),
         ("woyonggithub", "我用GitHub", "wo yong github"),
+        ("woyongicloud", "我用iCloud", "wo yong icloud"),
+        ("fageimessage", "发个iMessage", "fa ge imessage"),
         ("hebeilatte", "喝杯latte", "he bei latte"),
         ("zhegebugzenmexiu", "这个bug怎么修", "zhe ge bug zen me xiu"),
         ("xiubug", "修bug", "xiu bug"),
@@ -2194,9 +2205,48 @@ def worker_neibianju_heteronym_regression(payload: dict) -> dict:
     return {"neibianju_top1": c_nbj[0], "flypy_top1": c_fly_nbj[0], "demoted_verified": 8}
 
 
-def worker_v10_csw_suite(payload: dict) -> dict:
-    """Comprehensive v10 one-breath CSW suite (16 realistic dev/daily sentences, 2-letter tech
-    acronyms PR/UI/UX/OK, syntactic pre-English preference + top-K emission for v10 LM reranking,
+def _compact_csw_fixture(pkg: Path) -> str:
+    """Compile a real 14-key prism using the same groups for Chinese and English."""
+    name = "keyboard_0123456789abcdef0123_14"
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    folded = "abcdedggujjlmbooqeatucqztz"
+    rules = "\n".join(f"    - derive/{a}/{b}/" for a, b in zip(alphabet, folded) if a != b)
+    (pkg / f"{name}_songyan_en.schema.yaml").write_text(f"""
+schema: {{schema_id: {name}_songyan_en, name: English, version: "1"}}
+engine: {{processors: [speller], segmentors: [abc_segmentor], translators: [table_translator]}}
+speller:
+  alphabet: {alphabet}
+  algebra: [xlit/{alphabet}/{folded}/]
+translator: {{dictionary: songyan_en, prism: {name}_songyan_en, enable_user_dict: false}}
+""", encoding="utf-8")
+    (pkg / f"{name}.schema.yaml").write_text(f"""
+schema: {{schema_id: {name}, name: Compact, version: "1", dependencies: [{name}_songyan_en]}}
+keyboard_adapter: {{adapter_schema: {name}, source_schema: songyan_pinyin}}
+keyboard_rewrite:
+  adapter_schema: {name}
+  source_schema: songyan_pinyin
+  lock_map: {{da: "90056", fa: "90084"}}
+engine:
+  processors: [speller, selector, express_editor]
+  segmentors: [abc_segmentor]
+  translators: [script_translator, table_translator@songyan_en, "lua_translator@*songyan_csw"]
+speller:
+  alphabet: "0123456789{alphabet}"
+  delimiter: " '"
+  algebra:
+    - derive/^da$/90056/
+    - derive/^fa$/90084/
+    - derive/^yi$/y/
+{rules}
+translator: {{dictionary: songyan_pinyin, prism: {name}, initial_quality: 1.2}}
+songyan_en: {{dictionary: songyan_en, prism: {name}_songyan_en, enable_user_dict: false, enable_sentence: false}}
+""", encoding="utf-8")
+    return name
+
+
+def worker_mixed_csw_suite(payload: dict) -> dict:
+    """Comprehensive one-breath CSW suite (16 realistic dev/daily sentences, 2-letter tech
+    acronyms PR/UI/UX/OK, syntactic pre-English preference + top-K emission for LM reranking,
     strict pure-Mandarin anti-collision guards, and Double Pinyin 2-letter safety)."""
     base = Path(payload["work_dir"])
 
@@ -2252,18 +2302,48 @@ def worker_v10_csw_suite(payload: dict) -> dict:
         ["成功", "cheng gong", 80000, "word"], ["会议", "hui yi", 60000, "word"],
         ["追求", "zhui qiu", 50000, "word"],
     ])
-    pkg = base / "pkg_v10_csw"
+    pkg = base / "pkg_mixed_csw"
+    lex["entries"].extend([
+        ["问", "wen", 70000, "char"], ["候", "hou", 2000, "char"],
+        ["的问候", "de wen hou", 30000, "word"],
+        ["得", "de", 150000, "char"], ["地", "de", 130000, "char"], ["德", "de", 25000, "char"],
+        ["权", "quan", 10000, "char"], ["益", "yi", 12000, "char"],
+        ["权益", "quan yi", 40000, "word"],
+    ])
     compiler.write_rime_files(lex, pkg, schema_dir=SCHEMA_DIR)
+    compact = _compact_csw_fixture(pkg)
 
     all_schemas = (
         "patch:\n"
         "  schema_list:\n"
         "    - schema: songyan_pinyin\n"
         "    - schema: songyan_flypy\n"
+        f"    - schema: {compact}\n"
     )
-    s, u, l = _prep_dirs(base, pkg, "v10_csw", custom_files={"default.custom.yaml": all_schemas})
+    s, u, l = _prep_dirs(base, pkg, "mixed_csw", custom_files={"default.custom.yaml": all_schemas})
     r = RealRime(s, u, l)
     r.deploy()
+
+    # The stock Rime used for this fixture lacks the Songyan filter. A legacy
+    # session must retain its Chinese choices until the client advertises support.
+    sid = r.create_session(compact)
+    assert "打开iCloud" not in r.candidates_for_keys(sid, "dajauucloud")[0]
+    r.destroy_session(sid)
+    sid = r.create_session(compact)
+    r.set_property(sid, "_songyan_compact_csw", "1")
+    for raw in ("dajauucloud", "90056'jauucloud", "90056jauucloud"):
+        choices, _, preedit = r.candidates_for_keys(sid, raw, use_set_input=True)
+        assert choices and choices[0] == "打开iCloud", (raw, choices)
+        assert preedit == "da kai icloud", (raw, preedit)
+    assert "打开iCloud" not in r.candidates_for_keys(sid, "90084'jauucloud", use_set_input=True)[0]
+    choices, _, _ = r.candidates_for_keys(sid, "deqebgou")
+    assert choices[0] == "的问候" and "的WebGPU" not in choices, choices
+    # Missing the final vowel of "de quan yi" also spells "de quant".
+    # With two preceding typo repairs on the keyboard, slot three is the last
+    # available position for the intended phrase in the first five candidates.
+    choices, _, _ = r.candidates_for_keys(sid, "dequabt")
+    assert "的权益" in choices[:3] and "的quant" in choices[:3], choices
+    r.destroy_session(sid)
 
     sid = r.create_session("songyan_pinyin")
     # 1. 16 realistic one-breath CSW sentences (case-insensitive exact Top-1)
@@ -2290,10 +2370,10 @@ def worker_v10_csw_suite(payload: dict) -> dict:
     for seq, expected in csw_16:
         cands, _, _ = r.candidates_for_keys(sid, seq)
         assert cands and cands[0].lower() == expected.lower(), (
-            f"v10 CSW '{seq}': expected {expected!r} #1, got {cands[:5]}"
+            f"CSW '{seq}': expected {expected!r} #1, got {cands[:5]}"
         )
 
-    # 2. Top-K multi-candidate emission for v9/v10 LM reranking (same-span alternatives present)
+    # 2. Top-K multi-candidate emission for LM reranking (same-span alternatives present)
     c_wb, _, _ = r.candidates_for_keys(sid, "wobajavadaimapushdaogithub")
     assert "我把Java代码push到GitHub" == c_wb[0] and "我爸Java代码push到GitHub" in c_wb[:4], (
         f"Expected both 我把/我爸 CSW alternatives in top-4: {c_wb[:5]}"
@@ -2334,7 +2414,7 @@ def worker_v10_csw_suite(payload: dict) -> dict:
 
 
 def worker_verify_unzipped_release(payload: dict) -> dict:
-    """Verify default 4-schema deploy, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
+    """Verify packaged input methods, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
     s_def, u_def, l_def = _prep_dirs(
@@ -2356,7 +2436,51 @@ def worker_verify_unzipped_release(payload: dict) -> dict:
     c_zg, _, _ = r.candidates_for_keys(sid, "zhongguo")
     c_sd, _, _ = r.candidates_for_keys(sid, "shide")
     if len(list((pkg / "dicts/songyan_base.dict.yaml").read_text(encoding="utf-8").splitlines())) > 10_000:
+        from test_key_index import lookup
+
+        # A spelling can be assembled by librime even when the keyboard's
+        # typo search no longer has the complete word in its compact index.
+        index = (pkg / "dicts/songyan_spelling.syki").read_bytes()
+        for spelling, word in (
+            ("ji ting", "机厅"), ("li ting", "力挺"), ("hang jia", "行家"),
+            ("ruan jian pan", "软键盘"), ("an jian yin", "按键音"),
+            ("hou xuan kuang", "候选框"), ("yu yin shu ru fa", "语音输入法"),
+            ("huan hang fu", "换行符"), ("sao ma qu jian", "扫码取件"),
+            ("cha yi", "差异"), ("lia ren", "俩人"), ("ji shu", "奇数"),
+            ("cen ci bu qi", "参差不齐"), ("si ji", "伺机"),
+            ("zhong pao", "重炮"), ("chong pao", "重炮"), ("zhong pao shou", "重炮手"),
+        ):
+            assert word in lookup(index, spelling), f"Missing spelling {spelling} for {word}"
         assert c_sd and c_sd[0] == "是的", f"Unzipped release 'shide' expected '是的' #1, got {c_sd[:5]}"
+        for keys, expected in (
+            ("neihuier", "那会儿"), ("zheibian", "这边"),
+            ("qucanma", "取餐码"), ("jiujianpinyin", "九键拼音"),
+            ("jiujianshurufa", "九键输入法"), ("houxuanzi", "候选字"),
+            ("zhongyinghunshu", "中英混输"), ("gemini", "Gemini"),
+            ("woxiangqujiting", "我想去机厅"), ("liting", "力挺"),
+            ("jiting", "急停"), ("living", "living"), ("dadi", "大地"),
+            ("hangjia", "行家"), ("hangqing", "行情"), ("xingqing", "性情"),
+            ("zhongfa", "重罚"), ("chongfa", "重发"), ("chonglian", "重连"),
+            ("zhongwu", "中午"), ("zhongkouwei", "重口味"), ("yuemi", "乐迷"),
+            ("zhangzheyang", "长这样"), ("changan", "长安"),
+            ("changanshuohua", "长按说话"), ("huanhangjian", "换行键"),
+            ("houxuanxiang", "候选项"), ("saoyisao", "扫一扫"),
+            ("zidonghuanhang", "自动换行"), ("xingju", "刑拘"),
+            ("saomaqujian", "扫码取件"), ("zhuoyouguan", "桌游馆"),
+            ("chayi", "差异"), ("zaban", "咋办"), ("cencibuqi", "参差不齐"),
+            ("jiou", "奇偶"), ("zhongquanchuji", "重拳出击"), ("tumo", "涂抹"),
+            ("siji", "司机"), ("jishu", "技术"), ("zhixingqingkuang", "执行情况"),
+            ("zhongpao", "重炮"), ("chongpao", "冲泡"),
+            ("zhongpaoshou", "重炮手"), ("quguangcenci", "屈光参差"),
+        ):
+            candidates, _, _ = r.candidates_for_keys(sid, keys)
+            assert candidates and candidates[0] == expected, f"{keys} expected {expected}, got {candidates[:5]}"
+        for keys, expected in (
+            ("ji'ting", "机厅"), ("jiujian", "九键"), ("dadi", "打的"),
+            ("chayi", "诧异"), ("ciyi", "词义"), ("chongpao", "重炮"),
+        ):
+            candidates, _, _ = r.candidates_for_keys(sid, keys)
+            assert expected in candidates[:5], f"{keys} missing {expected} in {candidates[:5]}"
     # Mixed-input regression with enable_correction: true (Songyan Android/iOS default)
     for en_seq, en_exp in [
         ("android", "Android"),
@@ -2380,20 +2504,24 @@ def worker_verify_unzipped_release(payload: dict) -> dict:
     sid_fly = r.create_session("songyan_flypy")
     c_fly, _, _ = r.candidates_for_keys(sid_fly, "nihc")
     r.destroy_session(sid_fly)
+    sid_yue = r.create_session("songyan_jyutping")
+    c_yue, _, _ = r.candidates_for_keys(sid_yue, "jamcaa")
+    r.destroy_session(sid_yue)
     r.finalize()
+    assert c_yue and c_yue[0] == "飲茶", f"Unzipped release Jyutping jamcaa failed: {c_yue[:5]}"
     assert c_nh and c_nh[0] == "你好", f"Unzipped release nihao failed: {c_nh[:5]}"
     assert c_zg and c_zg[0] == "中国", f"Unzipped release zhongguo failed: {c_zg[:5]}"
     assert c_fly and c_fly[0] == "你好", f"Unzipped release flypy nihc failed: {c_fly[:5]}"
 
     build_def = u_def / "build"
-    for schema_id in ("songyan_pinyin", "songyan_flypy", "songyan_double_pinyin", "songyan_mspy"):
+    for schema_id in INPUT_METHODS:
         assert (build_def / f"{schema_id}.prism.bin").is_file(), f"Missing {schema_id}.prism.bin"
     compiled_txt = (build_def / "songyan_pinyin.schema.yaml").read_text(encoding="utf-8")
     assert re.search(r'edge_penalty:\s*"?-8\.0"?', compiled_txt), "Compiled schema missing edge_penalty: -8.0"
     assert re.search(r'no_model_edge_penalty:\s*"?-5\.0"?', compiled_txt), "Compiled schema missing no_model_edge_penalty: -5.0"
     assert re.search(r'max_homophones:\s*8\b', compiled_txt), "Compiled schema missing max_homophones: 8"
     return {
-        "default_schemas": 4,
+        "default_schemas": len(INPUT_METHODS),
         "penalties_verified": {"edge_penalty": -8.0, "no_model_edge_penalty": -5.0, "max_homophones": 8},
     }
 
@@ -2452,7 +2580,7 @@ def run_release_zip_e2e_test(
     work_dir: Path,
 ) -> dict:
     """Build release ZIP in .scratch, unzip cleanly, deploy on real librime,
-    verify single-prism default deploy, -8.0/-5.0 settings, and existing + 1-commit OOV UserDict learning."""
+    verify default deployment, -8.0/-5.0 settings, and existing + 1-commit OOV UserDict learning."""
     zip_path = work_dir / "release_e2e" / "songyan-pinyin.zip"
     meta = packager.build_release_zip(
         lex=lex,
@@ -2477,8 +2605,7 @@ def run_release_zip_e2e_test(
             assert req in names, f"Release zip missing {req}"
         zf.extractall(unzipped)
 
-    # 1. Verify single-prism default deploy on real librime
-    _run_case_in_subproc(
+    deployed = _run_case_in_subproc(
         "verify_unzipped",
         {"work_dir": str(work_dir / "release_e2e_def_rime"), "pkg_dir": str(unzipped)},
     )
@@ -2486,7 +2613,7 @@ def run_release_zip_e2e_test(
     out: dict = {
         "zip_bytes": meta["zip_bytes"],
         "sha256": meta["sha256"][:16],
-        "single_prism_only": True,
+        "default_schemas": deployed["default_schemas"],
         "penalties_verified": {"edge_penalty": -8.0, "no_model_edge_penalty": -5.0, "max_homophones": 8},
     }
 
@@ -2509,7 +2636,7 @@ def main() -> None:
     if args._worker:
         payload = json.loads(sys.stdin.read())
         workers = {
-            "single_prism": worker_default_single_prism,
+            "default_methods": worker_default_input_methods,
             "all4": worker_all_4_input_methods,
             "fuzzy_off": worker_fuzzy_pinyin,
             "fuzzy_on": worker_fuzzy_pinyin_on,
@@ -2527,7 +2654,7 @@ def main() -> None:
             "one_breath_csw": worker_one_breath_csw,
             "csw_r2_adversarial": worker_csw_adversarial_regressions,
             "neibianju_heteronym": worker_neibianju_heteronym_regression,
-            "v10_csw_suite": worker_v10_csw_suite,
+            "mixed_csw_suite": worker_mixed_csw_suite,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -2544,7 +2671,7 @@ def main() -> None:
             res = verify_existing_release_zip(zp, work_dir)
             print(
                 f"  [PASS] Verified release ZIP {res['zip']} ({res['zip_bytes']/1e6:.2f} MB): "
-                f"Option B single-prism + -8.0/-5.0/mh=8 + decode ({time.time()-t0:.2f}s)",
+                f"default input methods + -8.0/-5.0/mh=8 + decode ({time.time()-t0:.2f}s)",
                 flush=True,
             )
         _trash(work_dir)
@@ -2568,7 +2695,7 @@ def main() -> None:
     )
 
     suite = [
-        ("1. Default Single-Prism Deploy", "single_prism"),
+        ("1. Default input methods", "default_methods"),
         ("2. All 4 Core Input Methods + CompactSchemaAdapter Preconditions", "all4"),
         ("3. Fuzzy Pinyin Default OFF (strict)", "fuzzy_off"),
         ("4. Fuzzy Pinyin ON (10 pairs + no ian leak + Flypy)", "fuzzy_on"),
@@ -2579,13 +2706,13 @@ def main() -> None:
         ("9. UserDictionary (Existing + OOV + Cross-Schema Sharing)", "userdict"),
         ("10. Disable Optional dicts/songyan_extend Cleanly", "disable_extend"),
         ("11. Optional Cantonese Lexicon Toggle (Full/Flypy/HK-Trad/Legacy)", "cantonese_toggle"),
-        ("12. SongyanOmni v10 allowed_packs Static Router Mask Contract", "allowed_packs"),
+        ("12. Input Languages by Schema", "allowed_packs"),
         ("13. Modern 2024-2026 Tech/AI/CSW English Lexicon Refresh", "modern_en"),
         ("14. Native HK Cantonese Jyutping Schema & Dictionary", "native_jyutping"),
         ("15. One-Breath CSW Composition, Collision Safety & Toggle Gate", "one_breath_csw"),
         ("16. neibianju (内边距) & Secondary Heteronym Demotion Regression", "neibianju_heteronym"),
         ("17. Round 2 CSW Adversarial Regressions (Partial/Apos/MSPY/Fuzzy/Stress/Jyutping)", "csw_r2_adversarial"),
-        ("18. v10 One-Breath CSW 18-Sentence Suite, Top-K Emission & Anti-Collision", "v10_csw_suite"),
+        ("18. One-Breath CSW 18-Sentence Suite, Top-K Emission & Anti-Collision", "mixed_csw_suite"),
     ]
 
     passed = 0
@@ -2609,7 +2736,7 @@ def main() -> None:
     results["release_zip_fast"] = res_zip
     print(
         f"  [PASS] 11. Release ZIP E2E (compact fixture): "
-        f"single-prism + -8.0/-5.0 + UserDict ({time.time()-t0:.2f}s)",
+        f"default input methods + -8.0/-5.0 + UserDict ({time.time()-t0:.2f}s)",
         flush=True,
     )
 

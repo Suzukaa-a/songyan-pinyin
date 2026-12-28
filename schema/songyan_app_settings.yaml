@@ -74,7 +74,6 @@ songyan_lm:
 # 8. Optional Cantonese lexicon (`dicts/songyan_yue.dict.yaml`):
 #    translator_patch: {}                                (default off — zero RAM/compile cost)
 #    translator_patch: { dictionary: songyan_pinyin_yue } (on — enables Cantonese words & phrases)
-#    When enabled, also set `songyan_lm_patch: { allowed_packs: [cmn, en, yue] }` (or override
-#    `songyan_lm/allowed_packs`) so SongyanOmni v10's static router unlocks Cantonese pack decoding.
+#    The decoder reads songyan_lm/allowed_packs as input languages for the schema.
 translator_patch: {}
 songyan_lm_patch: {}

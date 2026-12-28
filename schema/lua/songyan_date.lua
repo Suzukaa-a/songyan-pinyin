@@ -56,7 +56,8 @@ local function int_to_rmb_upper(int_str)
       local d = tonumber(grp:sub(i, i))
       local unit_idx = glen - i + 1
       if d == 0 then
-        if grp_has_nonzero then
+        -- A missing thousands digit also separates this group from an earlier one.
+        if grp_has_nonzero or #out > 0 then
           need_zero = true
         end
       else
@@ -82,7 +83,7 @@ end
 
 local function format_rmb(num_str)
   local int_part, dec_part = num_str:match("^(%d+)%.?(%d*)$")
-  if not int_part then
+  if not int_part or #dec_part > 2 then
     return nil
   end
   local int_zh = int_to_rmb_upper(int_part)

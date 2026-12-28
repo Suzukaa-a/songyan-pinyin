@@ -11,15 +11,7 @@
 -- and `keyboard_rewrite` lock_map generation) and avoids prism bloat or pure-Chinese
 -- word hijacking across Full Pinyin, Flypy, Ziranma, MSPY, and Jyutping.
 
-local DATA = require("songyan_csw_words")
-local PREFIX3 = DATA.prefix3
-local EXACT2 = DATA.exact2 or {}
-local MANDARIN_SYLS = DATA.mandarin_syls
-local JYUTPING_SYLS = DATA.jyutping_syls
-local FLYPY_CODES = DATA.flypy_codes
-local ZRM_CODES = DATA.zrm_codes
-local MSPY_CODES = DATA.mspy_codes
-
+local PREFIX3, EXACT2
 local M = {}
 
 local MAX_CSW_CANDIDATES = 4
@@ -28,7 +20,7 @@ local ZH_SUBCHUNK_TOP_K = 4
 -- Syntactic pre-English preferences for Mandarin Chinese chunks immediately preceding
 -- an English token (e.g. `ba`+`PR` -> `把PR`, `woba`+`Java` -> `我把Java`, `liao`+`API` -> `聊API`).
 -- Only reorders candidates already returned by `script_translator`; the original #1 stays in top-K
--- so SongyanLM (v9/v10) can always pick the contextually best reading.
+-- so SongyanLM can always pick the contextually best reading.
 local PRE_EN_PREFERRED = {
   ba = "把",
   la = "拉",
@@ -36,12 +28,6 @@ local PRE_EN_PREFERRED = {
   liao = "聊",
   ti = "提",
   gai = "改",
-}
-
-local DP_CODE_TABLES = {
-  songyan_flypy = FLYPY_CODES,
-  songyan_double_pinyin = ZRM_CODES,
-  songyan_mspy = MSPY_CODES,
 }
 
 -- Valid Mandarin pinyin initials for trailing incomplete syllable stability
@@ -237,36 +223,131 @@ local function expand_fuzzy_dp(base_codes, schema_id, flags)
   return codes
 end
 
-function M.init(env)
-  local schema_id = env.engine.schema.schema_id or ""
+-- Generated companions append their physical key groups to the source algebra.
+-- Use that projection for both languages. Full-pinyin nine-key uses native CSW.
+local function compact_layout(cfg, schema_id)
+  local layout = string.match(schema_id, "^keyboard_%x+_(%d+)$")
+  if layout ~= "14" and layout ~= "18" and layout ~= "9" then return nil end
+  local source = cfg:get_string("keyboard_adapter/source_schema")
+  if not (source == "songyan_flypy" or source == "songyan_mspy" or
+          source == "songyan_double_pinyin" or (source == "songyan_pinyin" and layout ~= "9")) then
+    return nil
+  end
+  if cfg:get_string("keyboard_adapter/adapter_schema") ~= schema_id or
+     cfg:get_string("keyboard_rewrite/adapter_schema") ~= schema_id or
+     cfg:get_string("keyboard_rewrite/source_schema") ~= source or
+     cfg:get_string("translator/dictionary") ~= "songyan_pinyin" or
+     cfg:get_string("songyan_en/prism") ~= schema_id .. "_songyan_en" then return nil end
+
+  local rules = cfg:get_list("speller/algebra")
+  local groups = layout == "14" and 12 or 8
+  if not rules or rules.size < groups then return nil end
+  local pattern = layout == "9" and "^derive/%[([a-z]+)%]/([2-9])/$" or "^derive/([a-z])/([a-z])/$"
+  local fold, count = {}, 0
+  for i = rules.size - groups, rules.size - 1 do
+    local rule = rules:get_value_at(i)
+    if not rule then return nil end
+    local letters, key = string.match(rule:get_string(), pattern)
+    if not letters then return nil end
+    for ch in string.gmatch(letters, ".") do
+      if fold[ch] then return nil end
+      fold[ch], count = key, count + 1
+    end
+  end
+  if layout == "9" and count ~= 26 then return nil end
+  return { source = source, layout = layout, fold = fold }
+end
+
+local function fold_spelling(env, data)
+  local compact = env.compact
+  local syls, index = {}, {}
+  for syll in pairs(env.syls) do
+    syls[(string.gsub(syll, "[a-z]", compact.fold))] = true
+  end
+  env.syls = syls
+  env.en_block_syls = syls
+  for disp, wt in string.gmatch(data.compact_words, "([A-Za-z]+):(%d+)") do
+    local mapped = string.gsub(string.lower(disp), "[a-z]", compact.fold)
+    local key = string.sub(mapped, 1, 3)
+    local line = mapped .. "\t" .. disp .. "\t" .. wt .. "\t1"
+    index[key] = index[key] and (index[key] .. "\n" .. line) or line
+  end
+  compact.index = index
+end
+
+-- A reading locked at the end has no trailing delimiter when typing resumes.
+-- Keep each verified alias indivisible, and pass it unchanged to script_translator.
+local function compact_input(env, input)
+  local compact = env.compact
+  local bad = compact.layout == "9" and "[^2-9;']" or "[^a-z;']"
+  if not string.find(input, bad) then return input end
+  if not string.find(input, "90%d%d%d") then return nil end
+  if not compact.aliases then
+    local map = env.engine.schema.config:get_map("keyboard_rewrite/lock_map")
+    if not map then return nil end
+    local aliases = {}
+    for _, syll in ipairs(map:keys()) do
+      local code = map:get_value(syll)
+      if not code then return nil end
+      aliases[code:get_string()] = true
+    end
+    compact.aliases = aliases
+  end
+  input = string.gsub(input, "90%d%d%d", "'%0'")
+  input = string.gsub(input, "'+", "'")
+  for chunk in string.gmatch(input, "[^']+") do
+    if string.find(chunk, bad) and not compact.aliases[chunk] then return nil end
+  end
+  return input
+end
+
+-- The native decoder has its own index. Only load the Lua vocabulary when
+-- a Rime translator actually receives an eligible spelling.
+local function prepare_spelling(env)
+  local data = require("songyan_csw_words")
+  if not env.compact then PREFIX3 = data.get_prefix3() end
+  EXACT2 = data.exact2 or {}
+  local schema_id = env.source_schema
   local cfg = env.engine.schema.config
-  local tag = cfg:get_string("songyan_en/tag")
-  local en_enabled = (tag == nil or tag == "" or tag == "abc")
-  -- Disable on generated compact (9/14/18-key) companions whose input is folded digits/groups.
-  local is_compact = (string.sub(schema_id, 1, 9) == "keyboard_")
-  env.enabled = en_enabled and (not is_compact)
-  local dp_base = DP_CODE_TABLES[schema_id]
+  local dp_base = ({
+    songyan_flypy = data.flypy_codes,
+    songyan_double_pinyin = data.zrm_codes,
+    songyan_mspy = data.mspy_codes,
+  })[schema_id]
   env.is_dp = (dp_base ~= nil)
-  env.is_mspy = (schema_id == "songyan_mspy")
   env.is_jp = (schema_id == "songyan_jyutping")
 
   if env.is_jp then
-    env.syls = JYUTPING_SYLS
-    env.en_block_syls = JYUTPING_SYLS
+    env.syls = data.jyutping_syls
+    env.en_block_syls = data.jyutping_syls
   elseif env.is_dp then
     local flags, has_fuzzy = detect_fuzzy_flags(cfg)
     env.syls = has_fuzzy and expand_fuzzy_dp(dp_base, schema_id, flags) or dp_base
-    env.en_block_syls = MANDARIN_SYLS
+    env.en_block_syls = data.mandarin_syls
   else
     local flags, has_fuzzy = detect_fuzzy_flags(cfg)
-    env.syls = has_fuzzy and expand_fuzzy_mandarin(MANDARIN_SYLS, flags) or MANDARIN_SYLS
+    env.syls = has_fuzzy and expand_fuzzy_mandarin(data.mandarin_syls, flags) or data.mandarin_syls
     env.en_block_syls = env.syls
   end
+  if env.compact then fold_spelling(env, data) end
+end
 
+local function prepare_translators(env)
   env.script_tr = nil
   env.en_tr = nil
   if env.enabled and Component and Component.ScriptTranslator then
-    local ok, tr = pcall(Component.ScriptTranslator, env.engine, "translator", "script_translator")
+    local namespace = "translator"
+    if env.compact then
+      -- Only the primary translator should learn from a selection. Use a
+      -- separate in-memory section with the same prism and no user database.
+      namespace = "_songyan_csw_zh"
+      local cfg = env.engine.schema.config
+      local source, copy = cfg:get_map("translator"), ConfigMap()
+      for _, key in ipairs(source:keys()) do copy:set(key, source:get(key)) end
+      cfg:set_map(namespace, copy)
+      cfg:set_bool(namespace .. "/enable_user_dict", false)
+    end
+    local ok, tr = pcall(Component.ScriptTranslator, env.engine, namespace, "script_translator")
     if ok and tr then
       env.script_tr = tr
     else
@@ -281,6 +362,19 @@ function M.init(env)
       env.en_tr = en_tr
     end
   end
+end
+
+function M.init(env)
+  local schema_id = env.engine.schema.schema_id or ""
+  local cfg = env.engine.schema.config
+  local tag = cfg:get_string("songyan_en/tag")
+  env.enabled = tag == nil or tag == "" or tag == "abc"
+  env.source_schema = schema_id
+  env.is_mspy = schema_id == "songyan_mspy"
+  env.compact_pending = string.sub(schema_id, 1, 9) == "keyboard_"
+  env.min_keys = env.compact_pending and 6 or 4
+  env.syls = nil
+  if env.enabled and not env.compact_pending then prepare_translators(env) end
 end
 
 function M.fini(env)
@@ -300,6 +394,9 @@ local function can_seg_chunk(input, a, b, is_dp, syls, allow_trailing_init)
     return true
   end
   local len = b - a + 1
+  if len == 5 and syls.aliases and syls.aliases[string.sub(input, a, b)] then
+    return true
+  end
   if is_dp then
     if (len % 2) ~= 0 then
       return false
@@ -383,8 +480,8 @@ end
 
 -- Translate one Chinese sub-span using the schema's own script_translator, returning
 -- up to `max_k` distinct full-span `{ text, pre }` candidates so CSW emits top-K
--- same-span alternatives for both user selection and v9/v10 SongyanLM reranking.
-local function translate_zh_top_k(tr, sub, max_k, preferred_text)
+-- same-span alternatives for both user selection and SongyanLM reranking.
+local function translate_zh_top_k(tr, sub, max_k, preferred_text, compact)
   local cleaned = trim_apos(sub)
   local len = #cleaned
   if len == 0 then
@@ -410,7 +507,13 @@ local function translate_zh_top_k(tr, sub, max_k, preferred_text)
       seen[txt] = true
       full_seen = full_seen + 1
       local pre = cand.preedit
-      if not pre or #pre == 0 then
+      if compact then
+        local phrase = cand:get_genuine():to_phrase()
+        if not phrase then return nil end
+        local readings = tr.dict:decode(phrase.code)
+        if #readings == 0 then return nil end
+        pre = table.concat(readings, " ")
+      elseif not pre or #pre == 0 then
         pre = cleaned
       end
       if #out < max_k then
@@ -465,7 +568,7 @@ end
 -- Find the highest-scoring non-overlapping English CSW span sequence such that every
 -- Chinese gap (prefix, between spans, suffix) is a valid syllable sequence and at least
 -- one Chinese character is present.
-local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syls, en_block_syls, cache, allow_trailing)
+local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syls, en_block_syls, cache, allow_trailing, compact)
   local n = #input
   local pure_zh = can_seg(input, 1, n, is_dp, syls, has_apos, cache, allow_trailing)
   local pure_zh_trailing = (not is_dp) and (not is_jp) and can_seg(input, 1, n, false, syls, has_apos, cache, true)
@@ -474,9 +577,9 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
   local sc = 0
   for i = 1, n - 2 do
     local p3 = string.sub(input, i, i + 2)
-    local bucket = PREFIX3[p3]
+    local bucket = (compact and compact.index or PREFIX3)[p3]
     if bucket then
-      for code, disp, wt_s, prio_s in string.gmatch(bucket, "([a-z]+)\t([^\t\n]+)\t(%d+)\t([01])") do
+      for code, disp, wt_s, prio_s in string.gmatch(bucket, "([a-z2-9]+)\t([^\t\n]+)\t(%d+)\t([01])") do
         local wlen = #code
         local j = i + wlen - 1
         if j <= n and string.sub(input, i, j) == code then
@@ -498,7 +601,7 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
   -- Collision-audited 2-letter tech acronyms (UI/PR/UX/QA/OS/OK/...) are only active
   -- outside Double Pinyin and strictly when the input cannot be segmented as pure Chinese
   -- (including trailing incomplete pinyin initials, preventing mid-typing flashes).
-  if (not is_dp) and (not pure_zh) and (not pure_zh_trailing) then
+  if not compact and (not is_dp) and (not pure_zh) and (not pure_zh_trailing) then
     for i = 1, n - 1 do
       local p2 = string.sub(input, i, i + 1)
       local entry2 = EXACT2[p2]
@@ -592,15 +695,46 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
   return out, pure_zh
 end
 
+local function matches_zh_word(script_tr, input)
+  local len = #input
+  local seg = Segment(0, len)
+  seg.tags = Set({ "abc" })
+  local tr = script_tr:query(input, seg)
+  if not tr then return false end
+  for cand in tr:iter() do
+    return cand._end == len and cand.type ~= "sentence"
+  end
+  return false
+end
+
 function M.func(input, seg, env)
   if not env.enabled or not seg:has_tag("abc") then
     return
   end
   local n = #input
-  if n < 4 or n > MAX_INPUT_LEN then
+  if n < env.min_keys or n > MAX_INPUT_LEN then
     return
   end
-  if env.is_mspy then
+  if env.compact_pending then
+    -- Filters are initialized after translators. Only clients that preserve Chinese
+    -- typo repairs alongside a mixed candidate set this per-schema property.
+    env.compact_pending = false
+    if env.engine.context:get_property("_songyan_compact_csw") == "1" then
+      env.compact = compact_layout(env.engine.schema.config, env.source_schema)
+    end
+    if not env.compact then
+      env.enabled = false
+      return
+    end
+    env.source_schema = env.compact.source
+    prepare_translators(env)
+    if not env.enabled then return end
+  end
+  if env.compact then
+    input = compact_input(env, input)
+    if not input or #input > MAX_INPUT_LEN then return end
+    n = #input
+  elseif env.is_mspy then
     if string.find(input, "[^a-z;']") then
       return
     end
@@ -620,17 +754,26 @@ function M.func(input, seg, env)
     end
   end
 
+  if not env.syls then
+    prepare_spelling(env)
+  end
+  if env.compact then env.syls.aliases = env.compact.aliases end
   local cache = {}
   local spans, pure_zh = find_best_partition(
-    input, alpha_len, has_apos, env.is_dp, env.is_jp, env.syls, env.en_block_syls, cache, false
+    input, alpha_len, has_apos, env.is_dp, env.is_jp, env.syls, env.en_block_syls, cache, false, env.compact
   )
-  if (not spans) and (not env.is_dp) and (not env.is_jp) then
+  if (not spans) and (not env.compact) and (not env.is_dp) and (not env.is_jp) then
     spans, pure_zh = find_best_partition(
       input, alpha_len, has_apos, false, false, env.syls, env.en_block_syls, cache, true
     )
   end
   if not spans then
     return
+  end
+  if env.compact then
+    -- A whole Chinese word or a learned phrase wins over an accidental
+    -- English substring, even if its key sequence happens to spell a brand.
+    if pure_zh and matches_zh_word(env.script_tr, input) then return end
   end
   if has_exact_en(env.en_tr, input) then
     return
@@ -652,8 +795,8 @@ function M.func(input, seg, env)
     if s > pos then
       local zh_sub = trim_apos(string.sub(input, pos, s - 1))
       if #zh_sub > 0 then
-        local pref = (not env.is_jp) and (not env.is_dp) and PRE_EN_PREFERRED[zh_sub] or nil
-        local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, pref)
+        local pref = (not env.is_jp) and (not env.is_dp) and (not env.compact) and PRE_EN_PREFERRED[zh_sub] or nil
+        local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, pref, env.compact)
         if not choices then
           return
         end
@@ -667,7 +810,7 @@ function M.func(input, seg, env)
       -- Separate adjacent English words cleanly (e.g. `yonggitpull` -> `用Git pull`).
       slots[#slots + 1] = { is_zh = false, text = " ", pre = nil }
     end
-    slots[#slots + 1] = { is_zh = false, text = display, pre = string.sub(input, s, e) }
+    slots[#slots + 1] = { is_zh = false, text = display, pre = env.compact and string.lower(display) or string.sub(input, s, e) }
     pos = e + 1
     prev_was_en = true
   end
@@ -675,7 +818,7 @@ function M.func(input, seg, env)
   if pos <= n then
     local zh_sub = trim_apos(string.sub(input, pos, n))
     if #zh_sub > 0 then
-      local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, nil)
+      local choices = translate_zh_top_k(env.script_tr, zh_sub, zh_k, nil, env.compact)
       if not choices then
         return
       end
@@ -684,11 +827,20 @@ function M.func(input, seg, env)
     end
   end
 
+  -- A short folded English word beside a single syllable can be a typo.
+  -- Leave room for a Chinese phrase instead of filling the row with homophones.
+  if env.compact and #spans == 1 and spans[1][6] < 6 and #zh_slot_indices == 1 then
+    local reading = slots[zh_slot_indices[1]].choices[1][2]
+    if not string.find(reading, " ", 1, true) then max_cands = 2 end
+  end
+
   -- On non-pure-Chinese inputs (`woyonggithub`, `yongmlx`, `yigebug`), rank above
   -- accidental abbreviated Chinese phrases (`1.2 + (n-1)/n <= 2.14`) and broken sentences
   -- (`0.0`) while staying strictly below exact full-syllable Chinese phrases (`2.2`).
   -- On pure-Chinese syllable sequences (`pure_zh`), keep 1.35 so real Chinese phrases win.
   local base_q = pure_zh and 1.35 or 2.15
+  -- Short folded words often coincide with a pair of Chinese syllables.
+  if env.compact and pure_zh and spans[1][6] < 6 then base_q = 0.3 end
   local emitted = 0
   local emitted_texts = {}
 
@@ -725,7 +877,7 @@ function M.func(input, seg, env)
 
   if max_cands > 1 then
     -- Emit single-chunk rank-2..zh_k alternatives in breadth-first rank order so every
-    -- ambiguous Chinese sub-chunk surfaces into the same-span pool for v9/v10 LM reranking.
+    -- ambiguous Chinese sub-chunk surfaces into the same-span pool for LM reranking.
     for alt_rank = 2, zh_k do
       for ci = 1, #zh_slot_indices do
         if emitted >= max_cands then

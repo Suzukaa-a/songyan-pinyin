@@ -2,7 +2,7 @@
 
 # 松烟拼音（songyan-pinyin）
 
-**现代简体中文全拼 / 双拼 RIME 输入方案、词库、粤语词表与社区热词库。**
+**支持全拼、双拼和粤拼的 RIME 输入方案，内置词库和社区热词。**
 
 [![CI](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml/badge.svg)](https://github.com/Suzukaa-a/songyan-pinyin/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Suzukaa-a/songyan-pinyin)](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest)
@@ -23,11 +23,12 @@
 
 ## 特性
 
-- **内置 4 种输入方式**，开箱即用，共享同一套词库与用户自学习词典（`user_dict: songyan_pinyin`）：
+- **内置 5 种输入方式**。全拼和三种双拼共享词库和学习记录，粤拼单独保存。
   - `songyan_pinyin` — 松烟拼音（全拼）
   - `songyan_flypy` — 松烟双拼·小鹤
   - `songyan_double_pinyin` — 松烟双拼·自然码
   - `songyan_mspy` — 松烟双拼·微软
+  - `songyan_jyutping` — 松烟粤拼，输入 `jamcaa` 可以打出「飲茶」，无需输入声调数字。
 - **开源两层词库**（`songyan-pinyin.zip`，共约 229 万词条，压缩包约 24 MB），基于 Unicode Unihan、THUOCL 及公开语料构建（详见 [DATA_SOURCES.lock](DATA_SOURCES.lock) 与 [NOTICE](NOTICE)）：
   - `dicts/songyan_base.dict.yaml` — 基础词库（约 136 万高频核心词条）
   - `dicts/songyan_extend.dict.yaml` — 扩展词库（约 93 万扩展词条）；内存紧张的设备可在 `songyan_pinyin.dict.yaml` 中注释掉 `- dicts/songyan_extend` 并重新部署以降低内存占用
@@ -54,7 +55,7 @@
 1. 从 [GitHub Releases](https://github.com/Suzukaa-a/songyan-pinyin/releases/latest) 下载 `songyan-pinyin.zip`。
 2. 将压缩包内容解压到你的 RIME 用户数据目录。
 3. 可选：如果设备内存紧张，可在 `songyan_pinyin.dict.yaml` 中注释掉 `- dicts/songyan_extend` 仅保留基础词库。
-4. 如需同时启用双拼，可在 `default.custom.yaml` 中加入：
+4. 如果你在 `default.custom.yaml` 里自定义了输入方式列表，保留正在用的输入方式，按需加入下面的条目。
    ```yaml
    patch:
      schema_list:
@@ -62,6 +63,7 @@
        - schema: songyan_flypy
        - schema: songyan_double_pinyin
        - schema: songyan_mspy
+       - schema: songyan_jyutping
    ```
 5. 重新部署 RIME 即可使用。
 
@@ -97,8 +99,8 @@ python3 builder/package_songyan_scheme.py \
 | **songyan-pinyin**（本仓库） | 松烟拼音与双拼 RIME 输入方案、词库、粤语词表与热词库 |
 | [songyan-android](https://github.com/Suzukaa-a/songyan-android) | 松烟输入法 Android 版 |
 | [songyan-ios](https://github.com/Suzukaa-a/songyan-ios) | 松烟输入法 iPhone / iPad 版 |
-| [songyan-lm](https://github.com/Suzukaa-a/songyan-lm) | 端侧 `.sylm` 语言模型、`.sygr` 语法模型、C++ `mmap` 运行时与 `librime` 插件 |
-| [songyan-asr](https://github.com/Suzukaa-a/songyan-asr) | 端侧流式普通话 / 方言 / 粤语 / 英文语音识别模型（`.syasr`）与独立 Android 扩展 |
+| [songyan-lm](https://github.com/Suzukaa-a/songyan-lm) | 打字、语法和语音识别模型，端侧推理引擎与 `librime` 插件 |
+| [songyan-asr](https://github.com/Suzukaa-a/songyan-asr) | 松烟键盘的离线语音润色、标点和数字格式处理 |
 | [songyan-themes](https://github.com/Suzukaa-a/songyan-themes) | 网页外观编辑器（[在线打开](https://suzukaa-a.github.io/songyan-themes/)），Android 与 iOS 通用 |
 
 ## 许可

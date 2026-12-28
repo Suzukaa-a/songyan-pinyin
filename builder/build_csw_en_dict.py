@@ -43,6 +43,8 @@ DEFAULT_EN_HOTWORDS = ROOT / "schema/dicts/songyan_en_hotwords.dict.yaml"
 DEFAULT_JP_DICT = ROOT / "schema/dicts/songyan_jyutping_chars.dict.yaml"
 DEFAULT_ZH_LEXICON = ROOT / ".local/v4_lexicon_standard.json"
 DEFAULT_OUT = ROOT / "schema/lua/songyan_csw_words.lua"
+# Leave room for mobile and file-format names without displacing everyday words.
+DEFAULT_MAX_ENTRIES = 6_032
 
 PURE_LOWER_ALPHA_RE = re.compile(r"^[a-z]{3,24}$")
 
@@ -338,7 +340,7 @@ def build_csw_entries(
     en_hotwords_path: Path = DEFAULT_EN_HOTWORDS,
     jp_dict_path: Path | None = DEFAULT_JP_DICT,
     zh_lexicon_path: Path | None = DEFAULT_ZH_LEXICON,
-    max_entries: int = 6000,
+    max_entries: int = DEFAULT_MAX_ENTRIES,
     min_en_weight: int = 250,
 ) -> tuple[list[tuple[str, str, int]], dict[str, int]]:
     mandarin_syls, zh_word_codes, dp_collisions, jp_collisions = _load_collision_tables(
@@ -480,6 +482,18 @@ def write_csw_lua_module(
         f"{code}\t{display}\t{weight}\t{1 if is_prio else 0}"
         for display, code, weight, is_prio in rows
     ]
+    # Folding multiplies collisions. Keep established terms and distinctive brand
+    # spellings, and never split off two- or three-letter words on a compact pad.
+    # Generate this list once so the first mixed query needn't scan every word.
+    compact_words = [
+        f"{display}:{weight}"
+        for display, code, weight, is_prio in rows
+        if len(code) >= 4 and code == display.lower() and (
+            (is_prio and len(code) >= 5)
+            or (weight >= 180 and not display.islower())
+            or sum(ch.isupper() for ch in display) >= 2
+        )
+    ]
     exact2_lines = [
         f'  {code} = "{display}\\t{weight}\\t1",'
         for display, code, weight in TWO_LETTER_CSW_WORDS
@@ -504,15 +518,20 @@ def write_csw_lua_module(
         f'local RAW_ZRM = "{" ".join(zrm_codes)}"',
         f'local RAW_MSPY = "{" ".join(mspy_codes)}"',
         "",
-        "local prefix3 = {}",
-        "for line in string.gmatch(RAW_WORDS, '[^\\n]+') do",
-        "  local p3 = string.sub(line, 1, 3)",
-        "  local prev = prefix3[p3]",
-        "  if prev then",
-        "    prefix3[p3] = prev .. '\\n' .. line",
-        "  else",
-        "    prefix3[p3] = line",
+        "local prefix3",
+        "local function get_prefix3()",
+        "  if prefix3 then return prefix3 end",
+        "  prefix3 = {}",
+        "  for line in string.gmatch(RAW_WORDS, '[^\\n]+') do",
+        "    local p3 = string.sub(line, 1, 3)",
+        "    local prev = prefix3[p3]",
+        "    if prev then",
+        "      prefix3[p3] = prev .. '\\n' .. line",
+        "    else",
+        "      prefix3[p3] = line",
+        "    end",
         "  end",
+        "  return prefix3",
         "end",
         "",
         "local function parse_set(raw, pat)",
@@ -524,7 +543,8 @@ def write_csw_lua_module(
         "end",
         "",
         "return {",
-        "  prefix3 = prefix3,",
+        "  get_prefix3 = get_prefix3,",
+        f'  compact_words = "{" ".join(compact_words)}",',
         "  exact2 = EXACT2,",
         "  mandarin_syls = parse_set(RAW_MANDARIN, '%a+'),",
         "  jyutping_syls = parse_set(RAW_JYUTPING, '%a+'),",
@@ -545,7 +565,7 @@ def main() -> None:
     p.add_argument("--jp-dict", type=Path, default=DEFAULT_JP_DICT)
     p.add_argument("--zh-lexicon", type=Path, default=DEFAULT_ZH_LEXICON)
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--max-entries", type=int, default=6000)
+    p.add_argument("--max-entries", type=int, default=DEFAULT_MAX_ENTRIES)
     p.add_argument("--min-en-weight", type=int, default=250)
     args = p.parse_args()
 

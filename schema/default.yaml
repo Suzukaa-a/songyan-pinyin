@@ -3,12 +3,13 @@
 
 config_version: "1.0"
 
-# All 4 bundled input methods share one dictionary and user dictionary.
+# Mandarin layouts share one dictionary. Jyutping uses its own readings and user dictionary.
 schema_list:
   - schema: songyan_pinyin
   - schema: songyan_flypy
   - schema: songyan_double_pinyin
   - schema: songyan_mspy
+  - schema: songyan_jyutping
 
 switcher:
   caption: "〔方案选单〕"
