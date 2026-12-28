@@ -114,14 +114,12 @@ jobs:
             echo "mode=prebuilt_dicts" >> "$GITHUB_OUTPUT"
             echo "dicts_dir=dicts" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::No lexicon inputs configured for release packaging."
-            echo "Configure repository variables LEXICON_URL and BASE_LEXICON_URL"
-            echo "(with optional LEXICON_SHA256 and BASE_LEXICON_SHA256), or pass"
-            echo "lexicon_url / base_lexicon_url via workflow_dispatch."
-            exit 1
+            echo "::notice::No remote lexicon inputs configured; skipping CI release build (local release upload expected)."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build deterministic release ZIP
+        if: steps.lex.outputs.mode != 'skip'
         run: |
           if [ "${{ steps.lex.outputs.mode }}" = "prebuilt_dicts" ]; then
             python3 builder/package_songyan_scheme.py \
@@ -141,11 +139,13 @@ jobs:
           cat dist/SHA256SUMS.txt
 
       - name: Verify built release ZIP with real librime
+        if: steps.lex.outputs.mode != 'skip'
         run: |
           python3 tests/test_schema_librime.py --fast
           python3 tests/test_schema_librime.py --verify-zip dist/songyan-pinyin.zip
 
       - name: Upload build artifacts
+        if: steps.lex.outputs.mode != 'skip'
         uses: actions/upload-artifact@v4
         with:
           name: songyan-pinyin-${{ steps.meta.outputs.tag }}
@@ -155,7 +155,7 @@ jobs:
             dist/release_manifest.json
 
       - name: Publish GitHub Release
-        if: steps.meta.outputs.publish == 'true'
+        if: steps.lex.outputs.mode != 'skip' && steps.meta.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.meta.outputs.tag }}

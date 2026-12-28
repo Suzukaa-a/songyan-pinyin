@@ -35,7 +35,9 @@ def build(dictionaries: Path, destination: Path, alpha: float = 1.35, maximum: f
                     math.log(max(1.0, float(weight)) / maximum) / alpha
                     - 5.20 + 0.35 * (len(word) - 1)
                 )
-                if len(word) > 2 and probability < -14.5:
+                if 3 <= len(word) <= 4 and probability < -14.5:
+                    continue
+                if len(word) >= 5 and probability < -13.8:
                     continue
                 phones = tuple(map(sys.intern, reading.split()))
                 if not 1 <= len(phones) <= 12 or len(phones) != len(word):
@@ -66,7 +68,7 @@ def build(dictionaries: Path, destination: Path, alpha: float = 1.35, maximum: f
                 _, cost, word = rows[lo]
                 lo += 1
                 # Further homophones remain accessible through regular lookup.
-                if len(taken) == 12 or word in taken:
+                if len(taken) == 8 or word in taken:
                     continue
                 raw = word.encode()
                 payload.extend(struct.pack("<hB", round(-cost * 256), len(raw)))
