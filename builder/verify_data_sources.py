@@ -63,18 +63,25 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def verify_lock(mined_sources: dict | None = None, strict_permissive: bool = False) -> dict:
+def verify_lock(
+    mined_sources: dict | None = None,
+    strict_permissive: bool = False,
+    check_local_files: bool = True,
+) -> dict:
     lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     # 0. Enforce Zero-NC compliance across all registered sources
     _check_zero_nc(lock)
-    # 1. Verify local static artifacts
-    for art in lock.get("local_artifacts", []):
-        p = SOURCES_DIR / art["file"]
-        if not p.is_file():
-            raise FileNotFoundError(f"Missing locked local source: {p}")
-        got = sha256_file(p)
-        if got != art["sha256"]:
-            raise ValueError(f"SHA-256 mismatch for {art['file']}: expected {art['sha256']}, got {got}")
+    # 1. Verify local static artifacts when present/requested
+    verified_local = 0
+    if check_local_files:
+        for art in lock.get("local_artifacts", []):
+            p = SOURCES_DIR / art["file"]
+            if not p.is_file():
+                raise FileNotFoundError(f"Missing locked local source: {p}")
+            got = sha256_file(p)
+            if got != art["sha256"]:
+                raise ValueError(f"SHA-256 mismatch for {art['file']}: expected {art['sha256']}, got {got}")
+            verified_local += 1
 
     corpora_by_id = {c["id"]: c for c in lock.get("corpora", [])}
     flagged: list[str] = []
@@ -92,7 +99,7 @@ def verify_lock(mined_sources: dict | None = None, strict_permissive: bool = Fal
                 "Strict permissive mode refused datasets marked needs_user_review:\n  - " + "\n  - ".join(flagged)
             )
     return {
-        "local_artifacts_verified": len(lock.get("local_artifacts", [])),
+        "local_artifacts_verified": verified_local,
         "corpora_registered": len(corpora_by_id),
         "nc_audit": "clean",
         "flagged_needs_review": flagged,

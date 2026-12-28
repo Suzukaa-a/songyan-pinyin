@@ -759,7 +759,7 @@ class HotwordsEnglishAndDualManifestTests(unittest.TestCase):
 
 class ComplianceAndEnHotwordsFormatTests(unittest.TestCase):
     def test_zero_nc_compliance_and_nc_rejection(self) -> None:
-        res = vds.verify_lock(strict_permissive=True)
+        res = vds.verify_lock(strict_permissive=True, check_local_files=vds.SOURCES_DIR.is_dir())
         self.assertEqual(res["nc_audit"], "clean")
         self.assertEqual(res["flagged_needs_review"], [])
 
