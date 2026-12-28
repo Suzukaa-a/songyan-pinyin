@@ -40,11 +40,12 @@ jobs:
 
           root = pathlib.Path(".")
 
-          # 1. Verify LICENSE is full GNU GPLv3 (GPL-3.0-only)
+          # 1. Verify LICENSE is verbatim GNU GPLv3 and README declares GPL-3.0-only
           lic = (root / "LICENSE").read_text(encoding="utf-8")
+          readme = (root / "README.md").read_text(encoding="utf-8")
           assert "GNU GENERAL PUBLIC LICENSE" in lic, "LICENSE missing GPLv3 header"
           assert "Version 3, 29 June 2007" in lic, "LICENSE missing GPLv3 version line"
-          assert "GPL-3.0-only" in lic, "LICENSE missing GPL-3.0-only declaration"
+          assert "GPL-3.0-only" in readme, "README.md missing GPL-3.0-only declaration"
 
           # 2. Verify DATA_SOURCES.lock is valid JSON and free of .local/ paths
           lock_txt = (root / "DATA_SOURCES.lock").read_text(encoding="utf-8")
