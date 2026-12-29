@@ -712,6 +712,134 @@ class HotwordsEnglishAndDualManifestTests(unittest.TestCase):
         # Canonical mismatch (Mismatch != badcase) must fail closed
         self.assertFalse(decisions["badcase"].keep)
 
+    def test_en_single_model_fallback_preserves_zone_tier_and_reason(self) -> None:
+        class FakeEnClient:
+            cfg = llm.LLMConfig(name="fake_en", base_url="https://example.invalid", api_key="k", model="m", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                responses = {
+                    "comfyui": {"p_useful": 0.90, "p_valid": 0.96, "p_ad": 0.02, "p_risk": 0.00, "canonical": "ComfyUI", "tag": "tech"},
+                    "risky": {"p_useful": 0.85, "p_valid": 0.90, "p_ad": 0.01, "p_risk": 0.60, "canonical": "Risky", "tag": "safety_pol"},
+                    "badcase": {"p_useful": 0.88, "p_valid": 0.95, "p_ad": 0.01, "p_risk": 0.00, "canonical": "WrongWord", "tag": "tech"},
+                    # "omitted" intentionally absent to verify shared _fill_omitted_scores fail-closed behavior
+                }
+                return {
+                    "results": [
+                        {"code": c["code"], **responses[c["code"]]}
+                        for c in payload["candidates"]
+                        if c["code"] in responses
+                    ]
+                }
+
+        self.assertEqual(llm.audit_en_candidates_multi_round([], FakeEnClient(), reviewer=None), [])
+
+        cands = [
+            llm.EnCandidateMeta(code="comfyui", display="ComfyUI", sources=["github_trending"], category="realtime_en"),
+            llm.EnCandidateMeta(code="risky", display="Risky", sources=["hn_top"], category="realtime_en"),
+            llm.EnCandidateMeta(code="badcase", display="badcase", sources=["hn_top"], category="realtime_en"),
+            llm.EnCandidateMeta(code="omitted", display="Omitted", sources=["hn_top"], category="realtime_en"),
+        ]
+        decisions = {d.word: d for d in llm.audit_en_candidates_multi_round(cands, FakeEnClient(), reviewer=None)}
+
+        self.assertTrue(decisions["comfyui"].keep)
+        self.assertEqual(decisions["comfyui"].pinyin, "ComfyUI")
+        self.assertEqual(decisions["comfyui"].tier, "core")
+        self.assertEqual(decisions["comfyui"].zone, "single")
+        self.assertEqual(decisions["comfyui"].reason, "tech")
+        self.assertFalse(decisions["comfyui"].safety_flag)
+
+        # English single-model fallback preserves zone="single", tier="niche" on reject, raw s1.note as reason
+        self.assertFalse(decisions["risky"].keep)
+        self.assertEqual(decisions["risky"].zone, "single")
+        self.assertEqual(decisions["risky"].tier, "niche")
+        self.assertEqual(decisions["risky"].reason, "safety_pol")
+        self.assertTrue(decisions["risky"].safety_flag)
+
+        self.assertFalse(decisions["badcase"].keep)
+        self.assertEqual(decisions["badcase"].zone, "single")
+        self.assertEqual(decisions["badcase"].tier, "niche")
+        self.assertEqual(decisions["badcase"].reason, "tech")
+
+        self.assertFalse(decisions["omitted"].keep)
+        self.assertEqual(decisions["omitted"].zone, "single")
+        self.assertEqual(decisions["omitted"].reason, "omitted_by_model")
+
+    def test_en_truncated_response_splits_batch(self) -> None:
+        class TruncatingEnClient:
+            cfg = llm.LLMConfig(name="t_en", base_url="https://example.invalid", api_key="k", model="m", reasoning_effort="low")
+            batch_sizes: list[int] = []
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                cands = payload["candidates"]
+                self.batch_sizes.append(len(cands))
+                if len(cands) > 1:
+                    raise llm.TruncatedResponseError("finish_reason=length")
+                c = cands[0]
+                return {
+                    "results": [
+                        {
+                            "code": c["code"],
+                            "canonical": c["display"],
+                            "p_useful": 0.88,
+                            "p_valid": 0.95,
+                            "p_ad": 0.01,
+                            "p_risk": 0.00,
+                            "tag": "tech",
+                        }
+                    ]
+                }
+
+        cli = TruncatingEnClient()
+        cands = [
+            llm.EnCandidateMeta(code="comfyui", display="ComfyUI", sources=["github_trending"], category="realtime_en"),
+            llm.EnCandidateMeta(code="ghostty", display="Ghostty", sources=["hn_top"], category="realtime_en"),
+        ]
+        decs = {d.word: d for d in llm.audit_en_candidates_multi_round(cands, cli, reviewer=None, arbiter=None)}
+        self.assertEqual(len(decs), 2)
+        self.assertTrue(decs["comfyui"].keep)
+        self.assertTrue(decs["ghostty"].keep)
+        self.assertIn(2, cli.batch_sizes)
+        self.assertEqual(cli.batch_sizes.count(1), 2)
+
+    def test_en_content_refusal_quarantines_single_word(self) -> None:
+        class RefusingEnClient:
+            cfg = llm.LLMConfig(name="ref_en", base_url="https://example.invalid", api_key="k", model="m", reasoning_effort="none")
+
+            def chat_json(self, _prompt: str, payload: dict) -> dict:
+                cands = payload["candidates"]
+                if any(c["code"] == "blockedword" for c in cands):
+                    raise llm.ContentRefusalError("content_filter")
+                return {
+                    "results": [
+                        {
+                            "code": c["code"],
+                            "canonical": c["display"],
+                            "p_useful": 0.88,
+                            "p_valid": 0.95,
+                            "p_ad": 0.01,
+                            "p_risk": 0.00,
+                            "tag": "tech",
+                        }
+                        for c in cands
+                    ]
+                }
+
+        cands = [
+            llm.EnCandidateMeta(code="comfyui", display="ComfyUI", sources=["github_trending"], category="realtime_en"),
+            llm.EnCandidateMeta(code="blockedword", display="BlockedWord", sources=["hn_top"], category="realtime_en"),
+            llm.EnCandidateMeta(code="vllm", display="vLLM", sources=["github_trending"], category="realtime_en"),
+        ]
+        decisions = {d.word: d for d in llm.audit_en_candidates_multi_round(cands, RefusingEnClient(), reviewer=None)}
+        self.assertTrue(decisions["comfyui"].keep)
+        self.assertEqual(decisions["comfyui"].pinyin, "ComfyUI")
+        self.assertFalse(decisions["blockedword"].keep)
+        self.assertEqual(decisions["blockedword"].p_risk, 1.0)
+        self.assertTrue(decisions["blockedword"].safety_flag)
+        self.assertEqual(decisions["blockedword"].reason, "provider_safety_refusal")
+        self.assertEqual(decisions["blockedword"].zone, "single")
+        self.assertTrue(decisions["vllm"].keep)
+        self.assertEqual(decisions["vllm"].pinyin, "vLLM")
+
     def test_dual_payload_hybrid_manifest_sign_verify_and_en_tamper(self) -> None:
         pqc_seed, pqc_pub = bh._generate_mldsa65_keypair()
         ed_priv, ed_pub = bh._generate_ed25519_keypair()

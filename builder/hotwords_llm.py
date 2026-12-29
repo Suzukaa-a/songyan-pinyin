@@ -32,6 +32,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -658,6 +659,27 @@ def _normalize_tag(raw: Any) -> str:
     return t[:20] if t else "other"
 
 
+def _fill_omitted_scores(
+    out: dict[str, RoundScore],
+    keys: Iterable[str],
+) -> dict[str, RoundScore]:
+    """Fail-closed placeholder scores for any candidate omitted from model output."""
+    for key in keys:
+        if key not in out:
+            out[key] = RoundScore(
+                word=key,
+                p_useful=0.0,
+                p_valid=0.0,
+                p_ad=0.0,
+                p_risk=0.0,
+                pinyin="",
+                note="omitted_by_model",
+                pinyin_valid=False,
+                pinyin_error="omitted",
+            )
+    return out
+
+
 def _parse_score_batch(
     resp: dict[str, Any],
     batch: list[CandidateMeta],
@@ -694,21 +716,7 @@ def _parse_score_batch(
             pinyin_valid=ok,
             pinyin_error="" if ok else err,
         )
-    # Fail-closed for any candidate omitted by the model
-    for c in batch:
-        if c.word not in out:
-            out[c.word] = RoundScore(
-                word=c.word,
-                p_useful=0.0,
-                p_valid=0.0,
-                p_ad=0.0,
-                p_risk=0.0,
-                pinyin="",
-                note="omitted_by_model",
-                pinyin_valid=False,
-                pinyin_error="omitted",
-            )
-    return out
+    return _fill_omitted_scores(out, (c.word for c in batch))
 
 
 def _tier_from_useful(u: float) -> str:
@@ -719,140 +727,138 @@ def _tier_from_useful(u: float) -> str:
     return "niche"
 
 
-def audit_candidates_multi_round(
-    candidates: list[CandidateMeta],
-    master: MasterLexiconIndex,
-    primary: OpenAICompatClient,
-    reviewer: OpenAICompatClient | None = None,
-    arbiter: OpenAICompatClient | None = None,
-    batch_size: int = 35,
-    max_workers: int = 5,
-    thresholds: Thresholds = DEFAULT_THRESHOLDS,
-) -> list[AuditDecision]:
-    """
-    Probability-gated 3-zone triage:
-      Round 1 (Primary) -> optional Round 2 (Independent Reviewer) -> optional Round 3 (Gray-zone Arbiter).
-    """
+@dataclass(frozen=True)
+class _AuditLanguageSpec:
+    key_of: Callable[[Any], str]
+    format_item: Callable[[Any], dict[str, Any]]
+    parse_batch: Callable[[dict[str, Any], list[Any]], dict[str, RoundScore]]
+    primary_prompt: str
+    reviewer_prompt: str
+    arbiter_prompt: str
+    quarantine_tag: str
+    log_prefix: str
+    gray_value_field: str
+    gray_note_field: str
+    green_value_ok: Callable[[RoundScore, RoundScore], bool]
+    gray_no_arbiter_reason: Callable[[RoundScore, RoundScore], str]
+    resolve_gray_value: Callable[[Any, RoundScore, RoundScore, RoundScore], tuple[str, str]]
+    build_single_decision: Callable[[str, RoundScore, Thresholds], AuditDecision]
+    log_single_skip: bool = False
+    log_triage_summary: bool = False
 
-    def _run_score_batches(
-        label: str,
-        items: list[CandidateMeta],
-        cli: OpenAICompatClient,
-        prompt: str,
-        extra_builder: Any = None,
-    ) -> dict[str, RoundScore]:
-        eff = cli.cfg.reasoning_effort.lower()
-        effective_batch = batch_size if eff == "none" else min(batch_size, 10 if extra_builder else 15)
-        batches = [items[i : i + effective_batch] for i in range(0, len(items), effective_batch)]
-        out: dict[str, RoundScore] = {}
 
-        def _score_safe(b: list[CandidateMeta]) -> dict[str, RoundScore]:
-            payload_items = [
-                extra_builder(c) if extra_builder else _format_audit_item(c) for c in b
-            ]
-            try:
-                resp = cli.chat_json(prompt, {"candidates": payload_items})
-                return _parse_score_batch(resp, b, master)
-            except TruncatedResponseError:
-                if len(b) <= 1:
-                    raise
-                mid = len(b) // 2
-                left = _score_safe(b[:mid])
-                left.update(_score_safe(b[mid:]))
-                return left
-            except ContentRefusalError:
-                if len(b) <= 1:
-                    w = b[0].word
-                    print(f"        [quarantine] provider safety refusal on {w!r} -> p_risk=1.0", flush=True)
-                    return {
-                        w: RoundScore(
-                            word=w,
-                            p_useful=0.0,
-                            p_valid=0.0,
-                            p_ad=0.0,
-                            p_risk=1.0,
-                            pinyin="",
-                            note="provider_safety_refusal",
-                            pinyin_valid=False,
-                            provider_refused=True,
-                        )
-                    }
-                mid = len(b) // 2
-                left = _score_safe(b[:mid])
-                left.update(_score_safe(b[mid:]))
-                return left
+def _run_score_batches(
+    label: str,
+    items: list[Any],
+    cli: OpenAICompatClient,
+    prompt: str,
+    spec: _AuditLanguageSpec,
+    batch_size: int,
+    max_workers: int,
+    thresholds: Thresholds,
+    extra_builder: Callable[[Any], dict[str, Any]] | None = None,
+) -> dict[str, RoundScore]:
+    eff = cli.cfg.reasoning_effort.lower()
+    effective_batch = batch_size if eff == "none" else min(batch_size, 10 if extra_builder else 15)
+    batches = [items[i : i + effective_batch] for i in range(0, len(items), effective_batch)]
+    out: dict[str, RoundScore] = {}
+    item_formatter = extra_builder or spec.format_item
 
-        def _work(pair: tuple[int, list[CandidateMeta]]) -> tuple[int, dict[str, RoundScore]]:
-            idx, b = pair
-            return idx, _score_safe(b)
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-            for idx, parsed in pool.map(_work, enumerate(batches, 1)):
-                hi_n = sum(
-                    1
-                    for s in parsed.values()
-                    if s.p_useful >= thresholds.r1_min_useful
-                    and s.p_valid >= thresholds.r1_min_valid
-                    and s.p_risk < thresholds.hard_risk_veto
-                    and s.p_ad < thresholds.hard_ad_veto
+    def _score_safe(b: list[Any]) -> dict[str, RoundScore]:
+        payload_items = [item_formatter(c) for c in b]
+        try:
+            resp = cli.chat_json(prompt, {"candidates": payload_items})
+            return spec.parse_batch(resp, b)
+        except TruncatedResponseError:
+            if len(b) <= 1:
+                raise
+            mid = len(b) // 2
+            left = _score_safe(b[:mid])
+            left.update(_score_safe(b[mid:]))
+            return left
+        except ContentRefusalError:
+            if len(b) <= 1:
+                w = spec.key_of(b[0])
+                print(
+                    f"        [{spec.quarantine_tag}] provider safety refusal on {w!r} -> p_risk=1.0",
+                    flush=True,
                 )
-                print(f"        {label} batch {idx}/{len(batches)}: pass_gate {hi_n}/{len(parsed)}", flush=True)
-                out.update(parsed)
-        return out
+                return {
+                    w: RoundScore(
+                        word=w,
+                        p_useful=0.0,
+                        p_valid=0.0,
+                        p_ad=0.0,
+                        p_risk=1.0,
+                        pinyin="",
+                        note="provider_safety_refusal",
+                        pinyin_valid=False,
+                        provider_refused=True,
+                    )
+                }
+            mid = len(b) // 2
+            left = _score_safe(b[:mid])
+            left.update(_score_safe(b[mid:]))
+            return left
+
+    def _work(pair: tuple[int, list[Any]]) -> tuple[int, dict[str, RoundScore]]:
+        idx, b = pair
+        return idx, _score_safe(b)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for idx, parsed in pool.map(_work, enumerate(batches, 1)):
+            hi_n = sum(
+                1
+                for s in parsed.values()
+                if s.p_useful >= thresholds.r1_min_useful
+                and s.p_valid >= thresholds.r1_min_valid
+                and s.p_risk < thresholds.hard_risk_veto
+                and s.p_ad < thresholds.hard_ad_veto
+            )
+            print(
+                f"        {spec.log_prefix}{label} batch {idx}/{len(batches)}: pass_gate {hi_n}/{len(parsed)}",
+                flush=True,
+            )
+            out.update(parsed)
+    return out
+
+
+def _run_multi_round_audit(
+    candidates: list[Any],
+    spec: _AuditLanguageSpec,
+    primary: OpenAICompatClient,
+    reviewer: OpenAICompatClient | None,
+    arbiter: OpenAICompatClient | None,
+    batch_size: int,
+    max_workers: int,
+    thresholds: Thresholds,
+) -> list[AuditDecision]:
+    if not candidates:
+        return []
 
     # Round 1: Primary probability scoring
-    r1_map = _run_score_batches("round1", candidates, primary, PRIMARY_AUDIT_SYSTEM_PROMPT)
+    r1_map = _run_score_batches(
+        "round1", candidates, primary, spec.primary_prompt, spec, batch_size, max_workers, thresholds
+    )
 
     # Single-model mode when HOTWORDS_REVIEWER_MODEL is empty
     if reviewer is None:
-        print("        round2 skipped (no HOTWORDS_REVIEWER_MODEL configured)", flush=True)
-        out_single: list[AuditDecision] = []
-        for c in candidates:
-            s1 = r1_map[c.word]
-            risk_veto = s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto
-            ad_veto = s1.p_ad >= thresholds.hard_ad_veto
-            keep = (
-                not risk_veto
-                and not ad_veto
-                and s1.pinyin_valid
-                and s1.note not in REJECT_REASON_TAGS
-                and s1.p_useful >= thresholds.single_min_useful
-                and s1.p_valid >= thresholds.single_min_valid
-                and s1.p_ad < thresholds.single_max_ad
-                and s1.p_risk < thresholds.single_max_risk
-            )
-            reason = s1.note
-            if risk_veto:
-                reason = f"safety_veto:{s1.note}"
-            elif ad_veto:
-                reason = f"ad_veto:{s1.note}"
-            elif not s1.pinyin_valid:
-                reason = f"pinyin_invalid:{s1.pinyin_error}"
-            out_single.append(
-                AuditDecision(
-                    word=c.word,
-                    keep=keep,
-                    pinyin=s1.pinyin if keep else "",
-                    tier=_tier_from_useful(s1.p_useful),
-                    reason=reason,
-                    p_useful=s1.p_useful,
-                    p_valid=s1.p_valid,
-                    p_ad=s1.p_ad,
-                    p_risk=s1.p_risk,
-                    zone="veto" if (risk_veto or ad_veto) else "single",
-                    safety_flag=risk_veto,
-                )
-            )
-        return out_single
+        if spec.log_single_skip:
+            print("        round2 skipped (no HOTWORDS_REVIEWER_MODEL configured)", flush=True)
+        return [
+            spec.build_single_decision(spec.key_of(c), r1_map[spec.key_of(c)], thresholds)
+            for c in candidates
+        ]
 
     # Filter Round 1 hard rejects before Round 2
     final: dict[str, AuditDecision] = {}
-    r2_candidates: list[CandidateMeta] = []
+    r2_candidates: list[Any] = []
     for c in candidates:
-        s1 = r1_map[c.word]
+        key = spec.key_of(c)
+        s1 = r1_map[key]
         if s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto:
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -865,8 +871,8 @@ def audit_candidates_multi_round(
                 safety_flag=True,
             )
         elif s1.p_ad >= thresholds.hard_ad_veto:
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -878,8 +884,8 @@ def audit_candidates_multi_round(
                 zone="veto",
             )
         elif s1.p_useful < thresholds.r1_min_useful or s1.p_valid < thresholds.r1_min_valid:
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -895,20 +901,23 @@ def audit_candidates_multi_round(
 
     # Round 2: Independent cross-family reviewer
     r2_map = (
-        _run_score_batches("round2", r2_candidates, reviewer, REVIEWER_AUDIT_SYSTEM_PROMPT)
+        _run_score_batches(
+            "round2", r2_candidates, reviewer, spec.reviewer_prompt, spec, batch_size, max_workers, thresholds
+        )
         if r2_candidates
         else {}
     )
 
     # 3-zone routing (GREEN / RED / GRAY)
-    gray_zone: list[CandidateMeta] = []
+    gray_zone: list[Any] = []
     green_cnt = 0
     red_cnt = 0
     veto_cnt = 0
 
     for c in r2_candidates:
-        s1 = r1_map[c.word]
-        s2 = r2_map[c.word]
+        key = spec.key_of(c)
+        s1 = r1_map[key]
+        s2 = r2_map[key]
 
         u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
         v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
@@ -921,8 +930,8 @@ def audit_candidates_multi_round(
         # 1. Hard vetoes (safety or ad)
         if s2.provider_refused or risk_max >= thresholds.hard_risk_veto:
             veto_cnt += 1
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -937,8 +946,8 @@ def audit_candidates_multi_round(
             continue
         if ad_max >= thresholds.hard_ad_veto:
             veto_cnt += 1
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -959,8 +968,8 @@ def audit_candidates_multi_round(
             or s2.p_valid < thresholds.red_r2_min_valid
         ):
             red_cnt += 1
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=False,
                 pinyin="",
                 tier="niche",
@@ -973,11 +982,10 @@ def audit_candidates_multi_round(
             )
             continue
 
-        # 3. GREEN zone (high consensus, low ad/risk, exact pinyin agreement, no reject tag -> auto-approve!)
-        pinyin_agree = s1.pinyin_valid and s2.pinyin_valid and (s1.pinyin == s2.pinyin)
+        # 3. GREEN zone (high consensus, low ad/risk, valid value agreement, no reject tag -> auto-approve!)
         no_reject_tag = (s1.note not in REJECT_REASON_TAGS) and (s2.note not in REJECT_REASON_TAGS)
         if (
-            pinyin_agree
+            spec.green_value_ok(s1, s2)
             and no_reject_tag
             and u_mean >= thresholds.green_useful_mean
             and v_mean >= thresholds.green_valid_mean
@@ -988,8 +996,8 @@ def audit_candidates_multi_round(
             and spread < thresholds.max_spread_before_arbiter
         ):
             green_cnt += 1
-            final[c.word] = AuditDecision(
-                word=c.word,
+            final[key] = AuditDecision(
+                word=key,
                 keep=True,
                 pinyin=s2.pinyin,
                 tier=_tier_from_useful(u_mean),
@@ -1002,34 +1010,31 @@ def audit_candidates_multi_round(
             )
             continue
 
-        # 4. GRAY zone (borderline niche/ad/risk, wide model spread, or pinyin conflict)
+        # 4. GRAY zone (borderline niche/ad/risk, wide model spread, or value conflict)
         gray_zone.append(c)
 
-    print(
-        f"        3-zone triage: green={green_cnt}, red={red_cnt}, veto={veto_cnt}, gray={len(gray_zone)}",
-        flush=True,
-    )
+    if spec.log_triage_summary:
+        print(
+            f"        3-zone triage: green={green_cnt}, red={red_cnt}, veto={veto_cnt}, gray={len(gray_zone)}",
+            flush=True,
+        )
 
-    # Round 3: Gray-zone Arbiter (3-model median + 2-of-3 pinyin consensus; fail-closed if no arbiter)
+    # Round 3: Gray-zone Arbiter (3-model median; fail-closed if no arbiter)
     if gray_zone:
         if arbiter is None:
             for c in gray_zone:
-                s1, s2 = r1_map[c.word], r2_map[c.word]
+                key = spec.key_of(c)
+                s1, s2 = r1_map[key], r2_map[key]
                 u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
                 v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
                 ad_max = max(s1.p_ad, s2.p_ad)
                 risk_max = max(s1.p_risk, s2.p_risk)
-                why = (
-                    f"gray_pinyin_conflict:{s1.pinyin}!={s2.pinyin}"
-                    if s1.pinyin != s2.pinyin
-                    else f"gray_fail_closed:{s2.note or s1.note}"
-                )
-                final[c.word] = AuditDecision(
-                    word=c.word,
+                final[key] = AuditDecision(
+                    word=key,
                     keep=False,
                     pinyin="",
                     tier="niche",
-                    reason=why,
+                    reason=spec.gray_no_arbiter_reason(s1, s2),
                     p_useful=u_mean,
                     p_valid=v_mean,
                     p_ad=ad_max,
@@ -1037,41 +1042,51 @@ def audit_candidates_multi_round(
                     zone="gray_rejected",
                 )
         else:
-            def _build_gray_item(c: CandidateMeta) -> dict[str, Any]:
-                item = _format_audit_item(c)
-                s1, s2 = r1_map[c.word], r2_map[c.word]
+            def _build_gray_item(c: Any) -> dict[str, Any]:
+                item = spec.format_item(c)
+                key = spec.key_of(c)
+                s1, s2 = r1_map[key], r2_map[key]
                 item["round1"] = {
                     "p_useful": s1.p_useful,
                     "p_valid": s1.p_valid,
                     "p_ad": s1.p_ad,
                     "p_risk": s1.p_risk,
-                    "pinyin": s1.pinyin,
-                    "note": s1.note,
+                    spec.gray_value_field: s1.pinyin,
+                    spec.gray_note_field: s1.note,
                 }
                 item["round2"] = {
                     "p_useful": s2.p_useful,
                     "p_valid": s2.p_valid,
                     "p_ad": s2.p_ad,
                     "p_risk": s2.p_risk,
-                    "pinyin": s2.pinyin,
-                    "note": s2.note,
+                    spec.gray_value_field: s2.pinyin,
+                    spec.gray_note_field: s2.note,
                 }
                 return item
 
             r3_map = _run_score_batches(
-                "round3_gray", gray_zone, arbiter, ARBITER_SYSTEM_PROMPT, extra_builder=_build_gray_item
+                "round3_gray",
+                gray_zone,
+                arbiter,
+                spec.arbiter_prompt,
+                spec,
+                batch_size,
+                max_workers,
+                thresholds,
+                extra_builder=_build_gray_item,
             )
             gray_ok = 0
             for c in gray_zone:
-                s1, s2, s3 = r1_map[c.word], r2_map[c.word], r3_map[c.word]
+                key = spec.key_of(c)
+                s1, s2, s3 = r1_map[key], r2_map[key], r3_map[key]
                 med_u = round(statistics.median([s1.p_useful, s2.p_useful, s3.p_useful]), 3)
                 med_v = round(statistics.median([s1.p_valid, s2.p_valid, s3.p_valid]), 3)
                 med_ad = round(statistics.median([s1.p_ad, s2.p_ad, s3.p_ad]), 3)
                 max_risk = max(s1.p_risk, s2.p_risk, s3.p_risk)
 
                 if s3.provider_refused or max_risk >= thresholds.arb_max_risk:
-                    final[c.word] = AuditDecision(
-                        word=c.word,
+                    final[key] = AuditDecision(
+                        word=key,
                         keep=False,
                         pinyin="",
                         tier="niche",
@@ -1087,8 +1102,8 @@ def audit_candidates_multi_round(
 
                 max_ad = max(s1.p_ad, s2.p_ad, s3.p_ad)
                 if max_ad >= thresholds.hard_ad_veto:
-                    final[c.word] = AuditDecision(
-                        word=c.word,
+                    final[key] = AuditDecision(
+                        word=key,
                         keep=False,
                         pinyin="",
                         tier="niche",
@@ -1101,19 +1116,7 @@ def audit_candidates_multi_round(
                     )
                     continue
 
-                # Resolve pinyin by 2-of-3 consensus (for monophonic words, all valid agree)
-                resolved_py = ""
-                if c.plan.is_monophonic and c.plan.auto_pinyin:
-                    resolved_py = c.plan.auto_pinyin
-                else:
-                    votes: dict[str, int] = {}
-                    for sc in (s1, s2, s3):
-                        if sc.pinyin_valid and sc.pinyin:
-                            votes[sc.pinyin] = votes.get(sc.pinyin, 0) + 1
-                    best_py, best_cnt = max(votes.items(), key=lambda kv: kv[1]) if votes else ("", 0)
-                    if best_cnt >= 2:
-                        resolved_py = best_py
-
+                resolved_val, missing_reason = spec.resolve_gray_value(c, s1, s2, s3)
                 reject_tag_votes = sum(1 for sc in (s1, s2, s3) if sc.note in REJECT_REASON_TAGS)
                 tag_ok = reject_tag_votes < 2 and (s3.note not in REJECT_REASON_TAGS)
                 score_ok = (
@@ -1125,7 +1128,7 @@ def audit_candidates_multi_round(
                     )
                 )
                 keep = (
-                    bool(resolved_py)
+                    bool(resolved_val)
                     and tag_ok
                     and score_ok
                     and med_ad < thresholds.arb_median_max_ad
@@ -1133,10 +1136,10 @@ def audit_candidates_multi_round(
                 )
                 if keep:
                     gray_ok += 1
-                    final[c.word] = AuditDecision(
-                        word=c.word,
+                    final[key] = AuditDecision(
+                        word=key,
                         keep=True,
-                        pinyin=resolved_py,
+                        pinyin=resolved_val,
                         tier=_tier_from_useful(med_u),
                         reason=f"gray_ok:{s3.note}",
                         p_useful=med_u,
@@ -1146,9 +1149,9 @@ def audit_candidates_multi_round(
                         zone="gray_approved",
                     )
                 else:
-                    why = "gray_pinyin_no_consensus" if not resolved_py else f"gray_rej:{s3.note}"
-                    final[c.word] = AuditDecision(
-                        word=c.word,
+                    why = missing_reason if not resolved_val else f"gray_rej:{s3.note}"
+                    final[key] = AuditDecision(
+                        word=key,
                         keep=False,
                         pinyin="",
                         tier="niche",
@@ -1159,9 +1162,109 @@ def audit_candidates_multi_round(
                         p_risk=max_risk,
                         zone="gray_rejected",
                     )
-            print(f"        round3 gray resolved: approved={gray_ok}/{len(gray_zone)}", flush=True)
+            if spec.log_triage_summary:
+                print(f"        round3 gray resolved: approved={gray_ok}/{len(gray_zone)}", flush=True)
 
-    return [final[c.word] for c in candidates]
+    return [final[spec.key_of(c)] for c in candidates]
+
+
+def _zh_build_single_decision(word: str, s1: RoundScore, thresholds: Thresholds) -> AuditDecision:
+    risk_veto = s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto
+    ad_veto = s1.p_ad >= thresholds.hard_ad_veto
+    keep = (
+        not risk_veto
+        and not ad_veto
+        and s1.pinyin_valid
+        and s1.note not in REJECT_REASON_TAGS
+        and s1.p_useful >= thresholds.single_min_useful
+        and s1.p_valid >= thresholds.single_min_valid
+        and s1.p_ad < thresholds.single_max_ad
+        and s1.p_risk < thresholds.single_max_risk
+    )
+    reason = s1.note
+    if risk_veto:
+        reason = f"safety_veto:{s1.note}"
+    elif ad_veto:
+        reason = f"ad_veto:{s1.note}"
+    elif not s1.pinyin_valid:
+        reason = f"pinyin_invalid:{s1.pinyin_error}"
+    return AuditDecision(
+        word=word,
+        keep=keep,
+        pinyin=s1.pinyin if keep else "",
+        tier=_tier_from_useful(s1.p_useful),
+        reason=reason,
+        p_useful=s1.p_useful,
+        p_valid=s1.p_valid,
+        p_ad=s1.p_ad,
+        p_risk=s1.p_risk,
+        zone="veto" if (risk_veto or ad_veto) else "single",
+        safety_flag=risk_veto,
+    )
+
+
+def _zh_resolve_gray_pinyin(
+    c: CandidateMeta,
+    s1: RoundScore,
+    s2: RoundScore,
+    s3: RoundScore,
+) -> tuple[str, str]:
+    if c.plan.is_monophonic and c.plan.auto_pinyin:
+        return c.plan.auto_pinyin, "gray_pinyin_no_consensus"
+    votes: dict[str, int] = {}
+    for sc in (s1, s2, s3):
+        if sc.pinyin_valid and sc.pinyin:
+            votes[sc.pinyin] = votes.get(sc.pinyin, 0) + 1
+    best_py, best_cnt = max(votes.items(), key=lambda kv: kv[1]) if votes else ("", 0)
+    return (best_py if best_cnt >= 2 else ""), "gray_pinyin_no_consensus"
+
+
+def audit_candidates_multi_round(
+    candidates: list[CandidateMeta],
+    master: MasterLexiconIndex,
+    primary: OpenAICompatClient,
+    reviewer: OpenAICompatClient | None = None,
+    arbiter: OpenAICompatClient | None = None,
+    batch_size: int = 35,
+    max_workers: int = 5,
+    thresholds: Thresholds = DEFAULT_THRESHOLDS,
+) -> list[AuditDecision]:
+    """
+    Probability-gated 3-zone triage:
+      Round 1 (Primary) -> optional Round 2 (Independent Reviewer) -> optional Round 3 (Gray-zone Arbiter).
+    """
+    spec = _AuditLanguageSpec(
+        key_of=lambda c: c.word,
+        format_item=_format_audit_item,
+        parse_batch=lambda resp, batch: _parse_score_batch(resp, batch, master),
+        primary_prompt=PRIMARY_AUDIT_SYSTEM_PROMPT,
+        reviewer_prompt=REVIEWER_AUDIT_SYSTEM_PROMPT,
+        arbiter_prompt=ARBITER_SYSTEM_PROMPT,
+        quarantine_tag="quarantine",
+        log_prefix="",
+        gray_value_field="pinyin",
+        gray_note_field="note",
+        green_value_ok=lambda s1, s2: s1.pinyin_valid and s2.pinyin_valid and (s1.pinyin == s2.pinyin),
+        gray_no_arbiter_reason=lambda s1, s2: (
+            f"gray_pinyin_conflict:{s1.pinyin}!={s2.pinyin}"
+            if s1.pinyin != s2.pinyin
+            else f"gray_fail_closed:{s2.note or s1.note}"
+        ),
+        resolve_gray_value=_zh_resolve_gray_pinyin,
+        build_single_decision=_zh_build_single_decision,
+        log_single_skip=True,
+        log_triage_summary=True,
+    )
+    return _run_multi_round_audit(
+        candidates=candidates,
+        spec=spec,
+        primary=primary,
+        reviewer=reviewer,
+        arbiter=arbiter,
+        batch_size=batch_size,
+        max_workers=max_workers,
+        thresholds=thresholds,
+    )
 
 
 @dataclass
@@ -1194,6 +1297,15 @@ EN_AUDIT_SYSTEM_PROMPT = """你是中文拼音输入法（「松烟拼音」）�
 {"results": [{"code": "comfyui", "canonical": "ComfyUI", "p_useful": 0.90, "p_valid": 0.96, "p_ad": 0.01, "p_risk": 0.00, "tag": "tech"}]}"""
 
 
+def _format_en_audit_item(c: EnCandidateMeta) -> dict[str, Any]:
+    return {
+        "code": c.code,
+        "display": c.display,
+        "sources": c.sources[:4],
+        "category": c.category,
+    }
+
+
 def _parse_en_score_batch(
     resp: dict[str, Any],
     batch: list[EnCandidateMeta],
@@ -1220,20 +1332,42 @@ def _parse_en_score_batch(
             pinyin_valid=ok,
             pinyin_error="" if ok else "canonical_mismatch",
         )
-    for c in batch:
-        if c.code not in out:
-            out[c.code] = RoundScore(
-                word=c.code,
-                p_useful=0.0,
-                p_valid=0.0,
-                p_ad=0.0,
-                p_risk=0.0,
-                pinyin="",
-                note="omitted_by_model",
-                pinyin_valid=False,
-                pinyin_error="omitted",
-            )
-    return out
+    return _fill_omitted_scores(out, (c.code for c in batch))
+
+
+def _en_build_single_decision(code: str, s1: RoundScore, thresholds: Thresholds) -> AuditDecision:
+    keep = (
+        s1.pinyin_valid
+        and not s1.provider_refused
+        and s1.note not in REJECT_REASON_TAGS
+        and s1.p_useful >= thresholds.single_min_useful
+        and s1.p_valid >= thresholds.single_min_valid
+        and s1.p_ad < thresholds.single_max_ad
+        and s1.p_risk < thresholds.single_max_risk
+    )
+    return AuditDecision(
+        word=code,
+        keep=keep,
+        pinyin=s1.pinyin if keep else "",
+        tier=_tier_from_useful(s1.p_useful) if keep else "niche",
+        reason=s1.note,
+        p_useful=s1.p_useful,
+        p_valid=s1.p_valid,
+        p_ad=s1.p_ad,
+        p_risk=s1.p_risk,
+        zone="single",
+        safety_flag=s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto,
+    )
+
+
+def _en_resolve_gray_canonical(
+    _c: EnCandidateMeta,
+    s1: RoundScore,
+    s2: RoundScore,
+    s3: RoundScore,
+) -> tuple[str, str]:
+    canonical = s3.pinyin if s3.pinyin_valid else (s2.pinyin if s2.pinyin_valid else s1.pinyin)
+    return canonical, f"gray_rej:{s3.note}"
 
 
 def audit_en_candidates_multi_round(
@@ -1246,209 +1380,29 @@ def audit_en_candidates_multi_round(
     thresholds: Thresholds = DEFAULT_THRESHOLDS,
 ) -> list[AuditDecision]:
     """3-model probability-gated audit for English mixed-input hotwords (stores canonical casing in decision.pinyin)."""
-    if not candidates:
-        return []
-
-    def _run_en_batches(
-        label: str,
-        items: list[EnCandidateMeta],
-        cli: OpenAICompatClient,
-        extra_builder: Any = None,
-    ) -> dict[str, RoundScore]:
-        eff = cli.cfg.reasoning_effort.lower()
-        effective_batch = batch_size if eff == "none" else min(batch_size, 10 if extra_builder else 15)
-        batches = [items[i : i + effective_batch] for i in range(0, len(items), effective_batch)]
-        out: dict[str, RoundScore] = {}
-
-        def _score_safe(b: list[EnCandidateMeta]) -> dict[str, RoundScore]:
-            payload_items = [
-                extra_builder(c)
-                if extra_builder
-                else {"code": c.code, "display": c.display, "sources": c.sources[:4], "category": c.category}
-                for c in b
-            ]
-            try:
-                resp = cli.chat_json(EN_AUDIT_SYSTEM_PROMPT, {"candidates": payload_items})
-                return _parse_en_score_batch(resp, b)
-            except TruncatedResponseError:
-                if len(b) <= 1:
-                    raise
-                mid = len(b) // 2
-                left = _score_safe(b[:mid])
-                left.update(_score_safe(b[mid:]))
-                return left
-            except ContentRefusalError:
-                if len(b) <= 1:
-                    w = b[0].code
-                    print(f"        [quarantine:en] provider safety refusal on {w!r} -> p_risk=1.0", flush=True)
-                    return {
-                        w: RoundScore(
-                            word=w,
-                            p_useful=0.0,
-                            p_valid=0.0,
-                            p_ad=0.0,
-                            p_risk=1.0,
-                            pinyin="",
-                            note="provider_safety_refusal",
-                            pinyin_valid=False,
-                            provider_refused=True,
-                        )
-                    }
-                mid = len(b) // 2
-                left = _score_safe(b[:mid])
-                left.update(_score_safe(b[mid:]))
-                return left
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-            for idx, parsed in pool.map(lambda p: (p[0], _score_safe(p[1])), enumerate(batches, 1)):
-                hi_n = sum(
-                    1
-                    for s in parsed.values()
-                    if s.p_useful >= thresholds.r1_min_useful
-                    and s.p_valid >= thresholds.r1_min_valid
-                    and s.p_risk < thresholds.hard_risk_veto
-                    and s.p_ad < thresholds.hard_ad_veto
-                )
-                print(f"        en_{label} batch {idx}/{len(batches)}: pass_gate {hi_n}/{len(parsed)}", flush=True)
-                out.update(parsed)
-        return out
-
-    r1_map = _run_en_batches("round1", candidates, primary)
-    if reviewer is None:
-        out_single: list[AuditDecision] = []
-        for c in candidates:
-            s1 = r1_map[c.code]
-            keep = (
-                s1.pinyin_valid
-                and not s1.provider_refused
-                and s1.note not in REJECT_REASON_TAGS
-                and s1.p_useful >= thresholds.single_min_useful
-                and s1.p_valid >= thresholds.single_min_valid
-                and s1.p_ad < thresholds.single_max_ad
-                and s1.p_risk < thresholds.single_max_risk
-            )
-            out_single.append(
-                AuditDecision(
-                    word=c.code,
-                    keep=keep,
-                    pinyin=s1.pinyin if keep else "",
-                    tier=_tier_from_useful(s1.p_useful) if keep else "niche",
-                    reason=s1.note,
-                    p_useful=s1.p_useful,
-                    p_valid=s1.p_valid,
-                    p_ad=s1.p_ad,
-                    p_risk=s1.p_risk,
-                    zone="single",
-                    safety_flag=s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto,
-                )
-            )
-        return out_single
-
-    final: dict[str, AuditDecision] = {}
-    r2_cands: list[EnCandidateMeta] = []
-    for c in candidates:
-        s1 = r1_map[c.code]
-        if s1.provider_refused or s1.p_risk >= thresholds.hard_risk_veto:
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_safety_veto:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "veto", True)
-        elif s1.p_ad >= thresholds.hard_ad_veto:
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_ad_veto:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "veto")
-        elif s1.p_useful < thresholds.r1_min_useful or s1.p_valid < thresholds.r1_min_valid:
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r1_red:{s1.note}", s1.p_useful, s1.p_valid, s1.p_ad, s1.p_risk, "red")
-        else:
-            r2_cands.append(c)
-
-    r2_map = _run_en_batches("round2", r2_cands, reviewer) if r2_cands else {}
-    gray_zone: list[EnCandidateMeta] = []
-    for c in r2_cands:
-        s1, s2 = r1_map[c.code], r2_map[c.code]
-        u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
-        v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
-        u_min, v_min = min(s1.p_useful, s2.p_useful), min(s1.p_valid, s2.p_valid)
-        ad_max, risk_max = max(s1.p_ad, s2.p_ad), max(s1.p_risk, s2.p_risk)
-        spread = max(abs(s1.p_useful - s2.p_useful), abs(s1.p_valid - s2.p_valid))
-
-        if s2.provider_refused or risk_max >= thresholds.hard_risk_veto:
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r2_safety_veto:{s2.note}", u_mean, v_mean, ad_max, risk_max, "veto", True)
-            continue
-        if ad_max >= thresholds.hard_ad_veto:
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"r2_ad_veto:{s2.note}", u_mean, v_mean, ad_max, risk_max, "veto")
-            continue
-        if (
-            u_mean < thresholds.red_useful_mean
-            or v_mean < thresholds.red_valid_mean
-            or s2.p_useful < thresholds.red_r2_min_useful
-            or s2.p_valid < thresholds.red_r2_min_valid
-        ):
-            final[c.code] = AuditDecision(c.code, False, "", "niche", f"red:{s2.note or s1.note}", u_mean, v_mean, ad_max, risk_max, "red")
-            continue
-
-        no_reject_tag = (s1.note not in REJECT_REASON_TAGS) and (s2.note not in REJECT_REASON_TAGS)
-        if (
-            s2.pinyin_valid
-            and no_reject_tag
-            and u_mean >= thresholds.green_useful_mean
-            and v_mean >= thresholds.green_valid_mean
-            and u_min >= thresholds.green_useful_min
-            and v_min >= thresholds.green_valid_min
-            and ad_max < thresholds.green_max_ad
-            and risk_max < thresholds.green_max_risk
-            and spread < thresholds.max_spread_before_arbiter
-        ):
-            final[c.code] = AuditDecision(c.code, True, s2.pinyin, _tier_from_useful(u_mean), s2.note or s1.note, u_mean, v_mean, ad_max, risk_max, "green")
-            continue
-        gray_zone.append(c)
-
-    if gray_zone:
-        if arbiter is None:
-            for c in gray_zone:
-                s1, s2 = r1_map[c.code], r2_map[c.code]
-                u_mean = round(0.4 * s1.p_useful + 0.6 * s2.p_useful, 3)
-                v_mean = round(0.4 * s1.p_valid + 0.6 * s2.p_valid, 3)
-                final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_fail_closed:{s2.note or s1.note}", u_mean, v_mean, max(s1.p_ad, s2.p_ad), max(s1.p_risk, s2.p_risk), "gray_rejected")
-        else:
-            def _en_gray_item(c: EnCandidateMeta) -> dict[str, Any]:
-                s1, s2 = r1_map[c.code], r2_map[c.code]
-                return {
-                    "code": c.code,
-                    "display": c.display,
-                    "sources": c.sources[:4],
-                    "category": c.category,
-                    "round1": {"p_useful": s1.p_useful, "p_valid": s1.p_valid, "p_ad": s1.p_ad, "p_risk": s1.p_risk, "canonical": s1.pinyin, "tag": s1.note},
-                    "round2": {"p_useful": s2.p_useful, "p_valid": s2.p_valid, "p_ad": s2.p_ad, "p_risk": s2.p_risk, "canonical": s2.pinyin, "tag": s2.note},
-                }
-
-            r3_map = _run_en_batches("round3_gray", gray_zone, arbiter, extra_builder=_en_gray_item)
-            for c in gray_zone:
-                s1, s2, s3 = r1_map[c.code], r2_map[c.code], r3_map[c.code]
-                med_u = round(statistics.median([s1.p_useful, s2.p_useful, s3.p_useful]), 3)
-                med_v = round(statistics.median([s1.p_valid, s2.p_valid, s3.p_valid]), 3)
-                med_ad = round(statistics.median([s1.p_ad, s2.p_ad, s3.p_ad]), 3)
-                max_risk = max(s1.p_risk, s2.p_risk, s3.p_risk)
-                max_ad = max(s1.p_ad, s2.p_ad, s3.p_ad)
-                if s3.provider_refused or max_risk >= thresholds.arb_max_risk:
-                    final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_safety_veto:{s3.note}", med_u, med_v, med_ad, max_risk, "veto", True)
-                    continue
-                if max_ad >= thresholds.hard_ad_veto:
-                    final[c.code] = AuditDecision(c.code, False, "", "niche", f"gray_ad_veto:{s3.note}", med_u, med_v, max_ad, max_risk, "veto")
-                    continue
-                canonical = s3.pinyin if s3.pinyin_valid else (s2.pinyin if s2.pinyin_valid else s1.pinyin)
-                reject_tag_votes = sum(1 for sc in (s1, s2, s3) if sc.note in REJECT_REASON_TAGS)
-                tag_ok = reject_tag_votes < 2 and (s3.note not in REJECT_REASON_TAGS)
-                score_ok = (med_u >= thresholds.arb_median_useful and med_v >= thresholds.arb_median_valid) or (
-                    med_u >= thresholds.arb_high_valid_useful and med_v >= thresholds.arb_high_valid_min and s3.note in APPROVE_REASON_TAGS
-                )
-                keep = bool(canonical) and tag_ok and score_ok and med_ad < thresholds.arb_median_max_ad and max_risk < thresholds.arb_max_risk
-                final[c.code] = AuditDecision(
-                    word=c.code,
-                    keep=keep,
-                    pinyin=canonical if keep else "",
-                    tier=_tier_from_useful(med_u) if keep else "niche",
-                    reason=f"gray_ok:{s3.note}" if keep else f"gray_rej:{s3.note}",
-                    p_useful=med_u,
-                    p_valid=med_v,
-                    p_ad=med_ad,
-                    p_risk=max_risk,
-                    zone="gray_approved" if keep else "gray_rejected",
-                )
-
-    return [final[c.code] for c in candidates]
+    spec = _AuditLanguageSpec(
+        key_of=lambda c: c.code,
+        format_item=_format_en_audit_item,
+        parse_batch=_parse_en_score_batch,
+        primary_prompt=EN_AUDIT_SYSTEM_PROMPT,
+        reviewer_prompt=EN_AUDIT_SYSTEM_PROMPT,
+        arbiter_prompt=EN_AUDIT_SYSTEM_PROMPT,
+        quarantine_tag="quarantine:en",
+        log_prefix="en_",
+        gray_value_field="canonical",
+        gray_note_field="tag",
+        green_value_ok=lambda _s1, s2: s2.pinyin_valid,
+        gray_no_arbiter_reason=lambda s1, s2: f"gray_fail_closed:{s2.note or s1.note}",
+        resolve_gray_value=_en_resolve_gray_canonical,
+        build_single_decision=_en_build_single_decision,
+    )
+    return _run_multi_round_audit(
+        candidates=candidates,
+        spec=spec,
+        primary=primary,
+        reviewer=reviewer,
+        arbiter=arbiter,
+        batch_size=batch_size,
+        max_workers=max_workers,
+        thresholds=thresholds,
+    )
