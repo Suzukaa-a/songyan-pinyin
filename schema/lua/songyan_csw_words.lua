@@ -6062,15 +6062,19 @@ local RAW_MSPY = "b; ba bc bf bg bh bi bj bk bl bm bn bo bu bx bz ca cb ce cf cg
 local prefix3
 local function get_prefix3()
   if prefix3 then return prefix3 end
-  prefix3 = {}
+  local buckets = {}
   for line in string.gmatch(RAW_WORDS, '[^\n]+') do
     local p3 = string.sub(line, 1, 3)
-    local prev = prefix3[p3]
-    if prev then
-      prefix3[p3] = prev .. '\n' .. line
+    local list = buckets[p3]
+    if list then
+      list[#list + 1] = line
     else
-      prefix3[p3] = line
+      buckets[p3] = { line }
     end
+  end
+  prefix3 = {}
+  for p3, list in pairs(buckets) do
+    prefix3[p3] = table.concat(list, '\n')
   end
   return prefix3
 end

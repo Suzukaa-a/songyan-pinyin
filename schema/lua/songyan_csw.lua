@@ -260,7 +260,7 @@ end
 
 local function fold_spelling(env, data)
   local compact = env.compact
-  local syls, index = {}, {}
+  local syls, buckets = {}, {}
   for syll in pairs(env.syls) do
     syls[(string.gsub(syll, "[a-z]", compact.fold))] = true
   end
@@ -270,7 +270,16 @@ local function fold_spelling(env, data)
     local mapped = string.gsub(string.lower(disp), "[a-z]", compact.fold)
     local key = string.sub(mapped, 1, 3)
     local line = mapped .. "\t" .. disp .. "\t" .. wt .. "\t1"
-    index[key] = index[key] and (index[key] .. "\n" .. line) or line
+    local list = buckets[key]
+    if list then
+      list[#list + 1] = line
+    else
+      buckets[key] = { line }
+    end
+  end
+  local index = {}
+  for key, list in pairs(buckets) do
+    index[key] = table.concat(list, "\n")
   end
   compact.index = index
 end
@@ -306,7 +315,16 @@ end
 local function prepare_spelling(env)
   local data = require("songyan_csw_words")
   if not env.compact then PREFIX3 = data.get_prefix3() end
-  EXACT2 = data.exact2 or {}
+  if not EXACT2 then
+    local parsed_exact2 = {}
+    for p2, entry2 in pairs(data.exact2 or {}) do
+      local disp2, wt2_s, prio2_s = string.match(entry2, "^([^\t\n]+)\t(%d+)\t([01])$")
+      if disp2 then
+        parsed_exact2[p2] = { disp2, tonumber(wt2_s), prio2_s == "1" }
+      end
+    end
+    EXACT2 = parsed_exact2
+  end
   local schema_id = env.source_schema
   local cfg = env.engine.schema.config
   local dp_base = ({
@@ -565,33 +583,61 @@ local function has_exact_en(en_tr, input)
   return false
 end
 
+-- Lazily parse a newline-delimited prefix bucket into a flat strided array
+-- `{ code, disp, wt, is_prio, wlen, ... }` on first lookup and cache it in place.
+-- Using a flat array preserves duplicate folded codes in `compact.index` and avoids
+-- per-word inner Lua tables.
+local function get_parsed_bucket(buckets, p3)
+  local bucket = buckets[p3]
+  if not bucket or type(bucket) ~= "string" then
+    return bucket
+  end
+  local parsed = {}
+  local idx = 0
+  for code, disp, wt_s, prio_s in string.gmatch(bucket, "([a-z2-9]+)\t([^\t\n]+)\t(%d+)\t([01])") do
+    parsed[idx + 1] = code
+    parsed[idx + 2] = disp
+    parsed[idx + 3] = tonumber(wt_s)
+    parsed[idx + 4] = (prio_s == "1")
+    parsed[idx + 5] = #code
+    idx = idx + 5
+  end
+  buckets[p3] = parsed
+  return parsed
+end
+
 -- Find the highest-scoring non-overlapping English CSW span sequence such that every
 -- Chinese gap (prefix, between spans, suffix) is a valid syllable sequence and at least
--- one Chinese character is present.
-local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syls, en_block_syls, cache, allow_trailing, compact)
+-- one Chinese character is present. Computes exact and trailing-initial fallback
+-- partitions in a single scan of prefix buckets and `EXACT2`.
+local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syls, en_block_syls, cache, compact)
   local n = #input
-  local pure_zh = can_seg(input, 1, n, is_dp, syls, has_apos, cache, allow_trailing)
-  local pure_zh_trailing = (not is_dp) and (not is_jp) and can_seg(input, 1, n, false, syls, has_apos, cache, true)
+  local pure_zh_exact = can_seg(input, 1, n, is_dp, syls, has_apos, cache, false)
+  local can_fallback_trailing = (not compact) and (not is_dp) and (not is_jp)
+  local pure_zh_trailing = can_fallback_trailing and can_seg(input, 1, n, false, syls, has_apos, cache, true)
+  local need_separate_trail_dp = can_fallback_trailing and (not pure_zh_exact) and pure_zh_trailing
 
+  local buckets = compact and compact.index or PREFIX3
   local spans = {}
   local sc = 0
   for i = 1, n - 2 do
     local p3 = string.sub(input, i, i + 2)
-    local bucket = (compact and compact.index or PREFIX3)[p3]
+    local bucket = get_parsed_bucket(buckets, p3)
     if bucket then
-      for code, disp, wt_s, prio_s in string.gmatch(bucket, "([a-z2-9]+)\t([^\t\n]+)\t(%d+)\t([01])") do
-        local wlen = #code
+      for idx = 1, #bucket, 5 do
+        local code = bucket[idx]
+        local wlen = bucket[idx + 4]
         local j = i + wlen - 1
         if j <= n and string.sub(input, i, j) == code then
           -- Exact full-string English word (ignoring outer apostrophes) belongs to `songyan_en`.
           if wlen == alpha_len then
-            return nil, pure_zh
+            return nil, pure_zh_exact
           end
           if not en_block_syls[code] then
-            local is_prio = (prio_s == "1")
-            if (not pure_zh) or is_prio then
+            local is_prio = bucket[idx + 3]
+            if (not pure_zh_exact) or is_prio then
               sc = sc + 1
-              spans[sc] = { i, j, disp, tonumber(wt_s), is_prio, wlen }
+              spans[sc] = { i, j, bucket[idx + 1], bucket[idx + 2], is_prio, wlen }
             end
           end
         end
@@ -601,21 +647,18 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
   -- Collision-audited 2-letter tech acronyms (UI/PR/UX/QA/OS/OK/...) are only active
   -- outside Double Pinyin and strictly when the input cannot be segmented as pure Chinese
   -- (including trailing incomplete pinyin initials, preventing mid-typing flashes).
-  if not compact and (not is_dp) and (not pure_zh) and (not pure_zh_trailing) then
+  if (not compact) and (not is_dp) and (not pure_zh_exact) and (not pure_zh_trailing) then
     for i = 1, n - 1 do
       local p2 = string.sub(input, i, i + 1)
       local entry2 = EXACT2[p2]
-      if entry2 and (not en_block_syls[p2]) then
-        local disp2, wt2_s, prio2_s = string.match(entry2, "^([^\t\n]+)\t(%d+)\t([01])$")
-        if disp2 and 2 < alpha_len then
-          sc = sc + 1
-          spans[sc] = { i, i + 1, disp2, tonumber(wt2_s), prio2_s == "1", 2 }
-        end
+      if entry2 and (not en_block_syls[p2]) and 2 < alpha_len then
+        sc = sc + 1
+        spans[sc] = { i, i + 1, entry2[1], entry2[2], entry2[3], 2 }
       end
     end
   end
   if sc == 0 then
-    return nil, pure_zh
+    return nil, pure_zh_exact
   end
 
   if sc > 1 then
@@ -632,6 +675,16 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
 
   local best_final_k = nil
   local best_final_score = -1e9
+
+  local best_trail_k = nil
+  local best_trail_score = -1e9
+  local trail_score, trail_prev, trail_en_chars, trail_first_s
+  if need_separate_trail_dp then
+    trail_score = {}
+    trail_prev = {}
+    trail_en_chars = {}
+    trail_first_s = {}
+  end
 
   for k = 1, sc do
     local sk = spans[k]
@@ -666,33 +719,89 @@ local function find_best_partition(input, alpha_len, has_apos, is_dp, is_jp, syl
       best_prev[k] = prev_k
       best_en_chars[k] = en_k
       best_first_s[k] = first_s
-      -- For trailing incomplete initial fallback, require a Chinese prefix (`first_s > 1`)
-      -- so standalone English prefixes (`gith`, `dock`) stay with `songyan_en` completions.
-      local allow_tail = allow_trailing and (first_s > 1)
-      if en_k < alpha_len and can_seg(input, e + 1, n, is_dp, syls, has_apos, cache, allow_tail) then
-        if sc_k > best_final_score then
-          best_final_score = sc_k
-          best_final_k = k
+      if en_k < alpha_len then
+        if can_seg(input, e + 1, n, is_dp, syls, has_apos, cache, false) then
+          if sc_k > best_final_score then
+            best_final_score = sc_k
+            best_final_k = k
+          end
+        elseif can_fallback_trailing and (not need_separate_trail_dp) and (not best_final_k) and first_s > 1 then
+          -- For trailing incomplete initial fallback, require a Chinese prefix (`first_s > 1`)
+          -- so standalone English prefixes (`gith`, `dock`) stay with `songyan_en` completions.
+          if can_seg(input, e + 1, n, false, syls, has_apos, cache, true) then
+            if sc_k > best_trail_score then
+              best_trail_score = sc_k
+              best_trail_k = k
+            end
+          end
+        end
+      end
+    end
+
+    -- When `pure_zh_exact` is false and `pure_zh_trailing` is true, only `is_prio` spans
+    -- may participate in the trailing-initial fallback partition.
+    if need_separate_trail_dp and is_prio and (not best_final_k) then
+      local t_sc_k = nil
+      local t_prev_k = 0
+      local t_en_k = wlen
+      local t_first_s = s
+
+      if can_seg(input, 1, s - 1, false, syls, has_apos, cache, false) then
+        t_sc_k = gain
+      end
+
+      for p = 1, k - 1 do
+        if trail_score[p] ~= nil and spans[p][2] < s then
+          if can_seg(input, spans[p][2] + 1, s - 1, false, syls, has_apos, cache, false) then
+            local cand_sc = trail_score[p] + gain
+            if t_sc_k == nil or cand_sc > t_sc_k then
+              t_sc_k = cand_sc
+              t_prev_k = p
+              t_en_k = trail_en_chars[p] + wlen
+              t_first_s = trail_first_s[p]
+            end
+          end
+        end
+      end
+
+      if t_sc_k ~= nil then
+        trail_score[k] = t_sc_k
+        trail_prev[k] = t_prev_k
+        trail_en_chars[k] = t_en_k
+        trail_first_s[k] = t_first_s
+        if t_en_k < alpha_len and can_seg(input, e + 1, n, false, syls, has_apos, cache, t_first_s > 1) then
+          if t_sc_k > best_trail_score then
+            best_trail_score = t_sc_k
+            best_trail_k = k
+          end
         end
       end
     end
   end
 
-  if not best_final_k then
-    return nil, pure_zh
+  local win_k = best_final_k
+  local win_prev = best_prev
+  local win_pure_zh = pure_zh_exact
+  if not win_k then
+    if not best_trail_k then
+      return nil, pure_zh_exact
+    end
+    win_k = best_trail_k
+    win_prev = need_separate_trail_dp and trail_prev or best_prev
+    win_pure_zh = pure_zh_trailing
   end
 
   local rev = {}
-  local cur = best_final_k
+  local cur = win_k
   while cur and cur > 0 do
     rev[#rev + 1] = spans[cur]
-    cur = best_prev[cur]
+    cur = win_prev[cur]
   end
   local out = {}
   for idx = #rev, 1, -1 do
     out[#out + 1] = rev[idx]
   end
-  return out, pure_zh
+  return out, win_pure_zh
 end
 
 local function matches_zh_word(script_tr, input)
@@ -760,13 +869,8 @@ function M.func(input, seg, env)
   if env.compact then env.syls.aliases = env.compact.aliases end
   local cache = {}
   local spans, pure_zh = find_best_partition(
-    input, alpha_len, has_apos, env.is_dp, env.is_jp, env.syls, env.en_block_syls, cache, false, env.compact
+    input, alpha_len, has_apos, env.is_dp, env.is_jp, env.syls, env.en_block_syls, cache, env.compact
   )
-  if (not spans) and (not env.compact) and (not env.is_dp) and (not env.is_jp) then
-    spans, pure_zh = find_best_partition(
-      input, alpha_len, has_apos, false, false, env.syls, env.en_block_syls, cache, true
-    )
-  end
   if not spans then
     return
   end

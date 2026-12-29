@@ -2413,6 +2413,229 @@ def worker_mixed_csw_suite(payload: dict) -> dict:
     return {"csw_suite_verified": len(csw_16), "anti_collision_verified": len(anti_collision)}
 
 
+def worker_csw_lua_perf_and_cache(payload: dict) -> dict:
+    """Verify `songyan_csw_words.lua` `get_prefix3` parity with `build_csw_en_dict.py`,
+    and (when a standalone Lua interpreter is available) verify lazy in-place prefix bucket
+    parsing, duplicate compact mapped-code preservation, the `pure_zh_exact=false &
+    pure_zh_trailing=true` priority-only edge case, and keystroke latency / GC budgets."""
+    base = Path(payload["work_dir"])
+    gen_out = base / "verify_csw_words.lua"
+    subprocess.run(
+        [sys.executable, str(ROOT / "builder/build_csw_en_dict.py"), "--out", str(gen_out)],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    gen_src = gen_out.read_text(encoding="utf-8")
+    cur_src = (SCHEMA_DIR / "lua/songyan_csw_words.lua").read_text(encoding="utf-8")
+
+    def _extract_get_prefix3(src: str) -> str:
+        s = src.index("local prefix3\n")
+        e = src.index("\nlocal function parse_set", s)
+        return src[s:e]
+
+    assert _extract_get_prefix3(gen_src) == _extract_get_prefix3(cur_src), (
+        "songyan_csw_words.lua get_prefix3() does not match builder/build_csw_en_dict.py"
+    )
+    assert "table.concat" in _extract_get_prefix3(cur_src), (
+        "get_prefix3() must use table.concat instead of quadratic string concatenation"
+    )
+
+    lua_bin = shutil.which("lua5.4") or shutil.which("lua") or shutil.which("luajit")
+    if not lua_bin:
+        return {"get_prefix3_parity": True, "lua_bench_skipped": True}
+
+    lua_script = base / "bench_csw_regression.lua"
+    lua_script.write_text(r'''
+local lua_dir = arg[1]
+package.path = lua_dir .. "/?.lua;" .. package.path
+
+function Set(list)
+  local s = {}
+  for _, v in ipairs(list) do s[v] = true end
+  return s
+end
+function Segment(s, e)
+  return { start = s, _end = e, tags = {}, has_tag = function(self, t) return self.tags[t] == true end }
+end
+function Candidate(typ, s, e, text, comment)
+  return { type = typ, start = s, _end = e, text = text, comment = comment, preedit = "", quality = 0 }
+end
+local yields = {}
+function yield(cand) yields[#yields + 1] = cand end
+
+local function make_map(tbl)
+  local m = {}
+  for k, v in pairs(tbl or {}) do m[k] = v end
+  return {
+    keys = function()
+      local ks = {}
+      for k in pairs(m) do ks[#ks + 1] = k end
+      table.sort(ks)
+      return ks
+    end,
+    get = function(_, k) return m[k] end,
+    get_value = function(_, k) return m[k] and { get_string = function() return tostring(m[k]) end } or nil end,
+    set = function(_, k, v) m[k] = v end,
+  }
+end
+function ConfigMap() return make_map({}) end
+
+local mock_tr = {
+  dict = { decode = function(_, code) return { code } end },
+  query = function(_, input)
+    local len = #input
+    return {
+      iter = function()
+        local done = false
+        return function()
+          if done then return nil end
+          done = true
+          return {
+            _end = len, text = "汉", preedit = input, type = "sentence",
+            get_genuine = function() return { to_phrase = function() return { code = input } end } end,
+          }
+        end
+      end,
+    }
+  end,
+}
+local mock_en_tr = { query = function() return { iter = function() return function() return nil end end } end }
+Component = {
+  ScriptTranslator = function() return mock_tr end,
+  TableTranslator = function() return mock_en_tr end,
+}
+
+local words = require("songyan_csw_words")
+local p3 = words.get_prefix3()
+assert(type(p3["git"]) == "string", "PREFIX3 bucket should start as a flat string before first lookup")
+
+local csw = require("songyan_csw")
+local function make_env(schema_id, compact_opts)
+  local strs = { ["songyan_en/tag"] = "abc" }
+  local lists, maps, props = {}, { translator = make_map({ dictionary = "songyan_pinyin" }) }, {}
+  if compact_opts then
+    strs["keyboard_adapter/source_schema"] = compact_opts.source
+    strs["keyboard_adapter/adapter_schema"] = schema_id
+    strs["keyboard_rewrite/adapter_schema"] = schema_id
+    strs["keyboard_rewrite/source_schema"] = compact_opts.source
+    strs["translator/dictionary"] = "songyan_pinyin"
+    strs["songyan_en/prism"] = schema_id .. "_songyan_en"
+    props["_songyan_compact_csw"] = "1"
+    lists["speller/algebra"] = {
+      size = #compact_opts.rules,
+      get_value_at = function(_, idx)
+        local r = compact_opts.rules[idx + 1]
+        return r and { get_string = function() return r end } or nil
+      end,
+    }
+  end
+  local cfg = {
+    get_string = function(_, k) return strs[k] end,
+    get_list = function(_, k) return lists[k] end,
+    get_map = function(_, k) return maps[k] end,
+    set_map = function(_, k, v) maps[k] = v end,
+    set_bool = function() end,
+  }
+  return {
+    engine = {
+      schema = { schema_id = schema_id, config = cfg },
+      context = { get_property = function(_, k) return props[k] or "" end },
+    },
+  }
+end
+
+local env = make_env("songyan_pinyin")
+csw.init(env)
+local function run_one(inp, target_env)
+  yields = {}
+  local seg = Segment(0, #inp)
+  seg.tags = Set({ "abc" })
+  csw.func(inp, seg, target_env or env)
+  return yields
+end
+
+-- 1. Lazy in-place parsing of PREFIX3 bucket into flat strided array (stride 5)
+local out_gh = run_one("woyonggithub")
+assert(#out_gh >= 1, "Expected CSW candidate for woyonggithub")
+assert(type(p3["git"]) == "table" and (#p3["git"] % 5) == 0 and #p3["git"] >= 5,
+  "Accessed PREFIX3 bucket must be lazily cached in place as a flat stride-5 array")
+
+-- 2. Edge case: pure_zh_exact=false & pure_zh_trailing=true excludes non-is_prio spans
+-- `womakek` (`wo ma ke` + trailing `k`) has non-prio `make`; must emit zero candidates.
+assert(#run_one("womakek") == 0, "Non-prio span leaked into trailing-initial fallback on womakek")
+-- `woyonggithubk` (`wo yong` + prio `github` + trailing `k`) must still emit.
+assert(#run_one("woyonggithubk") >= 1, "Priority span missing in trailing-initial fallback on woyonggithubk")
+
+-- 3. Compact 14-key lookup and 9-key duplicate mapped code preservation
+local alphabet, folded, rules_14 = "abcdefghijklmnopqrstuvwxyz", "abcdedggujjlmbooqeatucqztz", {}
+for i = 1, #alphabet do
+  local a, b = string.sub(alphabet, i, i), string.sub(folded, i, i)
+  if a ~= b then rules_14[#rules_14 + 1] = "derive/" .. a .. "/" .. b .. "/" end
+end
+local env_c = make_env("keyboard_0123456789abcdef0123_14", { source = "songyan_pinyin", rules = rules_14 })
+csw.init(env_c)
+assert(#run_one("dajauucloud", env_c) >= 1, "Compact 14-key CSW failed on dajauucloud")
+
+local rules_9 = {
+  "derive/[abc]/2/", "derive/[def]/3/", "derive/[ghi]/4/", "derive/[jkl]/5/",
+  "derive/[mno]/6/", "derive/[pqrs]/7/", "derive/[tuv]/8/", "derive/[wxyz]/9/",
+}
+local env_9 = make_env("keyboard_0123456789abcdef0123_9", { source = "songyan_flypy", rules = rules_9 })
+csw.init(env_9)
+-- Trigger lazy parse of bucket "468" (contains duplicate mapped code "46835" for Intel & hotel)
+run_one("9646835", env_9)
+local arr_468 = env_9.compact.index["468"]
+assert(type(arr_468) == "table" and (#arr_468 % 5) == 0, "9-key compact bucket not lazily parsed")
+local dup_cnt = 0
+for idx = 1, #arr_468, 5 do
+  if arr_468[idx] == "46835" then dup_cnt = dup_cnt + 1 end
+end
+assert(dup_cnt >= 2, "Duplicate folded code '46835' lost in 9-key compact.index strided array")
+
+-- 4. Microbenchmark: pure Chinese, mid-word, and mixed inputs
+local suites = {
+  pure_zh = { "zhonghuarenmingongheguo", "woxiangqujiting", "jintiantianqizhenhao", "womenyiqiquchifanba" },
+  mid_word = { "woyonggithubk", "woyonggithubkand", "woxiangquj", "haok", "diux", "baid" },
+  mixed = { "woyonggithubkandocker", "zhegebugzenmexiu", "wobajavadaimapushdaogithub", "gaiyixiaui" },
+}
+local stats = {}
+for name, inputs in pairs(suites) do
+  for _, inp in ipairs(inputs) do run_one(inp) end
+  collectgarbage("collect")
+  collectgarbage("stop")
+  local m0 = collectgarbage("count")
+  local t0 = os.clock()
+  local calls = 0
+  for _ = 1, 200 do
+    for _, inp in ipairs(inputs) do
+      run_one(inp)
+      calls = calls + 1
+    end
+  end
+  local t1 = os.clock()
+  local m1 = collectgarbage("count")
+  collectgarbage("restart")
+  local us = ((t1 - t0) * 1e6) / calls
+  local b = ((m1 - m0) * 1024) / calls
+  stats[name] = string.format("%.2fus/%.0fB", us, b)
+  if name == "pure_zh" then
+    assert(b < 2048, string.format("pure_zh GC alloc regression: %.1f B/call", b))
+  end
+end
+print("LUA_BENCH_OK pure_zh=" .. stats.pure_zh .. " mid_word=" .. stats.mid_word .. " mixed=" .. stats.mixed)
+''', encoding="utf-8")
+
+    proc = subprocess.run(
+        [lua_bin, str(lua_script), str(SCHEMA_DIR / "lua")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    out_line = proc.stdout.strip().splitlines()[-1]
+    assert out_line.startswith("LUA_BENCH_OK "), f"Unexpected Lua benchmark output: {proc.stdout!r}"
+    return {"get_prefix3_parity": True, "lua_bench": out_line}
+
+
 def worker_verify_unzipped_release(payload: dict) -> dict:
     """Verify packaged input methods, -8.0/-5.0/mh=8 config, and basic decode via RealRime."""
     base = Path(payload["work_dir"])
@@ -2655,6 +2878,7 @@ def main() -> None:
             "csw_r2_adversarial": worker_csw_adversarial_regressions,
             "neibianju_heteronym": worker_neibianju_heteronym_regression,
             "mixed_csw_suite": worker_mixed_csw_suite,
+            "csw_lua_perf_and_cache": worker_csw_lua_perf_and_cache,
         }
         res = workers[args._worker](payload)
         print("__RESULT__" + json.dumps(res, ensure_ascii=False))
@@ -2713,6 +2937,7 @@ def main() -> None:
         ("16. neibianju (内边距) & Secondary Heteronym Demotion Regression", "neibianju_heteronym"),
         ("17. Round 2 CSW Adversarial Regressions (Partial/Apos/MSPY/Fuzzy/Stress/Jyutping)", "csw_r2_adversarial"),
         ("18. One-Breath CSW 18-Sentence Suite, Top-K Emission & Anti-Collision", "mixed_csw_suite"),
+        ("19. CSW Lazy Prefix Buckets, Edge Cases & Lua Microbenchmark", "csw_lua_perf_and_cache"),
     ]
 
     passed = 0
