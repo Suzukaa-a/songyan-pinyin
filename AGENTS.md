@@ -43,6 +43,6 @@ Every pull request and push to `main` runs the **`Hygiene & Real-librime Tests`*
 
 ## Guardrails
 
-- Never commit `.local/` references in `DATA_SOURCES.lock` or `NOTICE`, or hardcoded `/Users/.../` / `/home/.../` paths in tracked files.
+- Never commit `.local/` references in `DATA_SOURCES.lock` or `NOTICE`, or hardcoded `/Users/<user>/` / `/home/<user>/` paths in tracked files.
 - Keep `LICENSE` verbatim GNU GPLv3 and `README.md` declaring `GPL-3.0-only`.
 - Do not bypass hooks (`--no-verify`) to make checks pass.
