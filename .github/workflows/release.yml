@@ -33,12 +33,20 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  package-and-release:
-    name: Build, Verify & Publish Release ZIP
+  build:
+    name: Build & Verify Release ZIP
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      publish: ${{ steps.meta.outputs.publish }}
+      mode: ${{ steps.lex.outputs.mode }}
     env:
       FULL_URL: ${{ inputs.lexicon_url || vars.LEXICON_URL }}
       BASE_URL: ${{ inputs.base_lexicon_url || vars.BASE_LEXICON_URL }}
@@ -50,12 +58,16 @@ jobs:
 
       - name: Resolve release tag and version
         id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
             TAG="v${VERSION#v}"
             VERSION="${TAG#v}"
-            PUBLISH="${{ inputs.publish_release }}"
+            PUBLISH="$INPUT_PUBLISH_RELEASE"
           else
             TAG="${GITHUB_REF_NAME}"
             VERSION="${TAG#v}"
@@ -120,19 +132,26 @@ jobs:
 
       - name: Build deterministic release ZIP
         if: steps.lex.outputs.mode != 'skip'
+        env:
+          LEX_MODE: ${{ steps.lex.outputs.mode }}
+          DICTS_DIR: ${{ steps.lex.outputs.dicts_dir }}
+          FULL_PATH: ${{ steps.lex.outputs.full_path }}
+          BASE_PATH: ${{ steps.lex.outputs.base_path }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          DICT_VERSION: ${{ steps.meta.outputs.dict_version }}
         run: |
-          if [ "${{ steps.lex.outputs.mode }}" = "prebuilt_dicts" ]; then
+          if [ "$LEX_MODE" = "prebuilt_dicts" ]; then
             python3 builder/package_songyan_scheme.py \
-              --prebuilt-dicts "${{ steps.lex.outputs.dicts_dir }}" \
-              --version "${{ steps.meta.outputs.version }}" \
-              --dict-version "${{ steps.meta.outputs.dict_version }}" \
+              --prebuilt-dicts "$DICTS_DIR" \
+              --version "$RELEASE_VERSION" \
+              --dict-version "$DICT_VERSION" \
               --out-dir dist
           else
             python3 builder/package_songyan_scheme.py \
-              --lexicon "${{ steps.lex.outputs.full_path }}" \
-              --base-lexicon "${{ steps.lex.outputs.base_path }}" \
-              --version "${{ steps.meta.outputs.version }}" \
-              --dict-version "${{ steps.meta.outputs.dict_version }}" \
+              --lexicon "$FULL_PATH" \
+              --base-lexicon "$BASE_PATH" \
+              --version "$RELEASE_VERSION" \
+              --dict-version "$DICT_VERSION" \
               --out-dir dist
           fi
           ls -lh dist/
@@ -148,19 +167,46 @@ jobs:
         if: steps.lex.outputs.mode != 'skip'
         uses: actions/upload-artifact@v4
         with:
-          name: songyan-pinyin-${{ steps.meta.outputs.tag }}
+          name: songyan-pinyin-${{ steps.meta.outputs.tag }}-${{ github.run_id }}
           path: |
+            dist/songyan-pinyin.zip
+            dist/SHA256SUMS.txt
+            dist/release_manifest.json
+          if-no-files-found: error
+
+  publish:
+    name: Attest & Publish GitHub Release
+    needs: build
+    if: ${{ needs.build.outputs.mode != 'skip' && needs.build.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: songyan-pinyin-${{ needs.build.outputs.tag }}-${{ github.run_id }}
+          path: dist
+
+      - name: Generate SLSA build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
             dist/songyan-pinyin.zip
             dist/SHA256SUMS.txt
             dist/release_manifest.json
 
       - name: Publish GitHub Release
-        if: steps.lex.outputs.mode != 'skip' && steps.meta.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
+          mkdir -p .scratch
           python3 - <<'EOF' > .scratch/release_notes.md
           import os, pathlib
           tag = os.environ["TAG"]
@@ -185,6 +231,7 @@ jobs:
               dist/songyan-pinyin.zip \
               dist/SHA256SUMS.txt \
               dist/release_manifest.json \
+              --target "$GITHUB_SHA" \
               --title "Songyan Pinyin ${TAG}" \
               --notes-file .scratch/release_notes.md
           fi

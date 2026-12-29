@@ -23,22 +23,22 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: hotwords-sync
   cancel-in-progress: false
 
 jobs:
-  build-and-publish-hotwords:
-    name: Build, Audit & Publish Rolling Hotwords
+  build-and-audit:
+    name: Build, Audit & Verify Unsigned Hotwords
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Install librime, OpenCC, and Python cryptography
         run: |
@@ -65,17 +65,18 @@ jobs:
           echo "Downloading songyan-pinyin.zip from ${LATEST_TAG}..."
           gh release download "$LATEST_TAG" --pattern "songyan-pinyin.zip" --dir .scratch/master
 
-      - name: Fetch, deduplicate, audit, and build signed hotwords
+      - name: Fetch, deduplicate, audit, and build unsigned hotwords
         env:
-          # Sensitive endpoints, API keys, and signing key strictly via Repository Secrets:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_USE_LLM: ${{ inputs.use_llm }}
+          INPUT_ALLOW_BOOTSTRAP: ${{ inputs.allow_bootstrap }}
+          # Sensitive LLM endpoints and API keys strictly via Repository Secrets (no signing keys in this job):
           HOTWORDS_PRIMARY_BASE_URL: ${{ secrets.HOTWORDS_PRIMARY_BASE_URL }}
           HOTWORDS_PRIMARY_API_KEY: ${{ secrets.HOTWORDS_PRIMARY_API_KEY }}
           HOTWORDS_REVIEWER_BASE_URL: ${{ secrets.HOTWORDS_REVIEWER_BASE_URL }}
           HOTWORDS_REVIEWER_API_KEY: ${{ secrets.HOTWORDS_REVIEWER_API_KEY }}
           HOTWORDS_ARBITER_BASE_URL: ${{ secrets.HOTWORDS_ARBITER_BASE_URL }}
           HOTWORDS_ARBITER_API_KEY: ${{ secrets.HOTWORDS_ARBITER_API_KEY }}
-          HOTWORDS_MLDSA65_PRIVATE_SEED: ${{ secrets.HOTWORDS_MLDSA65_PRIVATE_SEED }}
-          HOTWORDS_ED25519_PRIVATE_KEY: ${{ secrets.HOTWORDS_ED25519_PRIVATE_KEY }}
           # Non-sensitive model names and reasoning effort via Repository Variables
           # (leaving HOTWORDS_REVIEWER_MODEL empty skips the independent reviewer round):
           HOTWORDS_PRIMARY_MODEL: ${{ vars.HOTWORDS_PRIMARY_MODEL }}
@@ -86,12 +87,12 @@ jobs:
           HOTWORDS_ARBITER_REASONING_EFFORT: ${{ vars.HOTWORDS_ARBITER_REASONING_EFFORT }}
         run: |
           EXTRA_ARGS=()
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.use_llm }}" = "false" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_USE_LLM" = "false" ]; then
             EXTRA_ARGS+=(--no-llm --dry-run)
           else
-            EXTRA_ARGS+=(--use-llm --signing-key-env HOTWORDS_MLDSA65_PRIVATE_SEED --ed25519-key-env HOTWORDS_ED25519_PRIVATE_KEY)
+            EXTRA_ARGS+=(--use-llm)
           fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.allow_bootstrap }}" = "true" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_ALLOW_BOOTSTRAP" = "true" ]; then
             EXTRA_ARGS+=(--allow-bootstrap)
           fi
           python3 builder/build_hotwords.py \
@@ -99,26 +100,81 @@ jobs:
             --release-dir dist/hotwords \
             "${EXTRA_ARGS[@]}"
 
-      - name: Verify hybrid ML-DSA-65 + Ed25519 manifest and run real-librime tests
+      - name: Verify unsigned artifacts and run unit & real-librime tests
+        run: |
+          python3 builder/build_hotwords.py --verify-dir dist/hotwords
+          python3 tests/test_hotwords.py
+          python3 tests/test_schema_librime.py --fast
+
+      - name: Upload unsigned hotwords artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotwords-unsigned-${{ github.run_id }}
+          path: |
+            schema/dicts/songyan_hotwords.dict.yaml
+            schema/dicts/songyan_en_hotwords.dict.yaml
+            judgments/hotwords_pool.json
+            judgments/hotwords_cache.json
+            judgments/hotwords_en_pool.json
+            judgments/hotwords_en_cache.json
+            dist/hotwords/
+          if-no-files-found: error
+
+  sign-and-publish:
+    name: Sign, Commit & Publish Rolling Hotwords
+    needs: build-and-audit
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.use_llm != false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Python cryptography for hybrid signing
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-cryptography
+
+      - name: Download unsigned hotwords artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: hotwords-unsigned-${{ github.run_id }}
+          path: .
+
+      - name: Sign hotwords manifest with hybrid ML-DSA-65 + Ed25519
+        env:
+          HOTWORDS_MLDSA65_PRIVATE_SEED: ${{ secrets.HOTWORDS_MLDSA65_PRIVATE_SEED }}
+          HOTWORDS_ED25519_PRIVATE_KEY: ${{ secrets.HOTWORDS_ED25519_PRIVATE_KEY }}
+        run: |
+          if [ -z "$HOTWORDS_MLDSA65_PRIVATE_SEED" ] || [ -z "$HOTWORDS_ED25519_PRIVATE_KEY" ]; then
+            echo "::error::Both HOTWORDS_MLDSA65_PRIVATE_SEED and HOTWORDS_ED25519_PRIVATE_KEY secrets must be set."
+            exit 1
+          fi
+          python3 builder/build_hotwords.py \
+            --sign-dir dist/hotwords \
+            --signing-key-env HOTWORDS_MLDSA65_PRIVATE_SEED \
+            --ed25519-key-env HOTWORDS_ED25519_PRIVATE_KEY
+
+      - name: Verify hybrid ML-DSA-65 + Ed25519 manifest signatures
         env:
           HOTWORDS_MLDSA65_PUBLIC_KEY: ${{ vars.HOTWORDS_MLDSA65_PUBLIC_KEY }}
           HOTWORDS_ED25519_PUBLIC_KEY: ${{ vars.HOTWORDS_ED25519_PUBLIC_KEY }}
         run: |
-          VERIFY_ARGS=(--verify-dir dist/hotwords)
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.use_llm }}" != "false" ]; then
-            if [ -z "$HOTWORDS_MLDSA65_PUBLIC_KEY" ] || [ -z "$HOTWORDS_ED25519_PUBLIC_KEY" ]; then
-              echo "::error::Both HOTWORDS_MLDSA65_PUBLIC_KEY and HOTWORDS_ED25519_PUBLIC_KEY variables must be set."
-              exit 1
-            fi
-            VERIFY_ARGS+=(--mldsa65-public-key-b64 "$HOTWORDS_MLDSA65_PUBLIC_KEY" --ed25519-public-key-b64 "$HOTWORDS_ED25519_PUBLIC_KEY")
+          if [ -z "$HOTWORDS_MLDSA65_PUBLIC_KEY" ] || [ -z "$HOTWORDS_ED25519_PUBLIC_KEY" ]; then
+            echo "::error::Both HOTWORDS_MLDSA65_PUBLIC_KEY and HOTWORDS_ED25519_PUBLIC_KEY variables must be set."
+            exit 1
           fi
-          python3 builder/build_hotwords.py "${VERIFY_ARGS[@]}"
-          python3 tests/test_hotwords.py
-          python3 tests/test_schema_librime.py --fast
+          python3 builder/build_hotwords.py \
+            --verify-dir dist/hotwords \
+            --mldsa65-public-key-b64 "$HOTWORDS_MLDSA65_PUBLIC_KEY" \
+            --ed25519-public-key-b64 "$HOTWORDS_ED25519_PUBLIC_KEY"
 
       - name: Commit updated hotwords and judgment caches to repository
         id: commit
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.use_llm != false }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -146,16 +202,17 @@ jobs:
           fi
 
       - name: Publish rolling release assets (fixed tag 'hotwords', dicts first then manifest)
-        if: ${{ (github.event_name != 'workflow_dispatch' || (inputs.publish_release == true && inputs.use_llm != false)) }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release == true }}
         env:
           GH_TOKEN: ${{ github.token }}
           DICT_CHANGED: ${{ steps.commit.outputs.dict_changed }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           RELEASE_EXISTS="false"
           if gh release view hotwords >/dev/null 2>&1; then
             RELEASE_EXISTS="true"
           fi
-          if [ "$RELEASE_EXISTS" = "true" ] && [ "$DICT_CHANGED" != "true" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if [ "$RELEASE_EXISTS" = "true" ] && [ "$DICT_CHANGED" != "true" ] && [ "$EVENT_NAME" != "workflow_dispatch" ]; then
             echo "Dictionaries unchanged and rolling release exists; skipping upload to preserve client 304 caches."
             exit 0
           fi

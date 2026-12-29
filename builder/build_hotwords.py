@@ -331,6 +331,60 @@ def verify_signed_release(
     return manifest
 
 
+def _resolve_signing_keys(args: argparse.Namespace) -> tuple[str, str]:
+    """Load optional ML-DSA-65 seed and Ed25519 private key from file or env vars."""
+    pqc_seed_b64 = ""
+    if args.signing_key_file and args.signing_key_file.is_file():
+        pqc_seed_b64 = args.signing_key_file.read_text(encoding="utf-8").strip()
+    elif args.signing_key_env:
+        pqc_seed_b64 = os.environ.get(args.signing_key_env, "").strip()
+
+    ed_priv_b64 = ""
+    if args.ed25519_key_file and args.ed25519_key_file.is_file():
+        ed_priv_b64 = args.ed25519_key_file.read_text(encoding="utf-8").strip()
+    elif args.ed25519_key_env:
+        ed_priv_b64 = os.environ.get(args.ed25519_key_env, "").strip()
+
+    return pqc_seed_b64, ed_priv_b64
+
+
+def sign_release_dir(
+    release_dir: Path,
+    mldsa65_private_seed_b64: str | None = None,
+    ed25519_private_key_b64: str | None = None,
+) -> dict[str, Any]:
+    """Verify payload integrity of an unsigned release dir, sign hotwords-manifest.json, and write it back."""
+    pqc_seed = (mldsa65_private_seed_b64 or "").strip()
+    ed_priv = (ed25519_private_key_b64 or "").strip()
+    if not pqc_seed and not ed_priv:
+        raise ValueError("At least one signing key (ML-DSA-65 or Ed25519) must be provided.")
+
+    # Verify dictionary blobs against manifest hashes/entry counts before signing.
+    manifest = verify_signed_release(release_dir)
+    manifest.pop("mldsa65_sig", None)
+    manifest.pop("ed25519_sig", None)
+    manifest.pop("sig_algs", None)
+
+    sig_algs: list[str] = []
+    if pqc_seed:
+        sig_algs.append("ML-DSA-65")
+    if ed_priv:
+        sig_algs.append("Ed25519")
+    manifest["sig_algs"] = sig_algs
+
+    canonical = _canonical_manifest_payload(manifest)
+    if pqc_seed:
+        manifest["mldsa65_sig"] = _sign_mldsa65(canonical, pqc_seed)
+    if ed_priv:
+        manifest["ed25519_sig"] = _sign_ed25519(canonical, ed_priv)
+
+    manifest_path = release_dir / "hotwords-manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return manifest
+
+
 def _load_master(args: argparse.Namespace) -> hp.MasterLexiconIndex:
     if args.master_lexicon:
         return hp.MasterLexiconIndex.from_lexicon_json(Path(args.master_lexicon))
@@ -689,6 +743,7 @@ def _verify_no_core_hijacks(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build and sign Songyan Pinyin hotwords dictionary.")
     parser.add_argument("--keygen", action="store_true", help="Generate hybrid ML-DSA-65 + Ed25519 keypairs and exit.")
+    parser.add_argument("--sign-dir", type=Path, help="Sign an existing unsigned release directory and exit.")
     parser.add_argument("--verify-dir", type=Path, help="Verify an existing release directory and exit.")
     parser.add_argument("--mldsa65-public-key-b64", "--public-key-b64", dest="mldsa65_public_key_b64", type=str, default="", help="Base64 1952-byte ML-DSA-65 public key.")
     parser.add_argument("--ed25519-public-key-b64", type=str, default="", help="Base64 32-byte Ed25519 public key.")
@@ -725,6 +780,19 @@ def main() -> int:
         print("\n=== PUBLIC KEYS (store in Repository Variables & embed in Android/iOS) ===")
         print("HOTWORDS_MLDSA65_PUBLIC_KEY=" + pqc_pub_b64)
         print("HOTWORDS_ED25519_PUBLIC_KEY=" + ed_pub_b64)
+        return 0
+
+    if args.sign_dir:
+        pqc_seed_b64, ed_priv_b64 = _resolve_signing_keys(args)
+        m = sign_release_dir(
+            args.sign_dir,
+            mldsa65_private_seed_b64=pqc_seed_b64 or None,
+            ed25519_private_key_b64=ed_priv_b64 or None,
+        )
+        print(
+            f"[SIGN OK] dir={args.sign_dir} entries={m['entry_count']} "
+            f"sig_algs={m.get('sig_algs', [])}"
+        )
         return 0
 
     if args.verify_dir:
@@ -1137,17 +1205,7 @@ def main() -> int:
     }
 
     # Optional hybrid PQC (ML-DSA-65) + Ed25519 signatures over the exact same canonical payload
-    pqc_seed_b64 = ""
-    if args.signing_key_file and args.signing_key_file.is_file():
-        pqc_seed_b64 = args.signing_key_file.read_text(encoding="utf-8").strip()
-    elif args.signing_key_env:
-        pqc_seed_b64 = os.environ.get(args.signing_key_env, "").strip()
-
-    ed_priv_b64 = ""
-    if args.ed25519_key_file and args.ed25519_key_file.is_file():
-        ed_priv_b64 = args.ed25519_key_file.read_text(encoding="utf-8").strip()
-    elif args.ed25519_key_env:
-        ed_priv_b64 = os.environ.get(args.ed25519_key_env, "").strip()
+    pqc_seed_b64, ed_priv_b64 = _resolve_signing_keys(args)
 
     sig_algs: list[str] = []
     if pqc_seed_b64:

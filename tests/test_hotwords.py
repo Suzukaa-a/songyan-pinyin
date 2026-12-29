@@ -189,6 +189,104 @@ class HotwordsSigningTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 bh.verify_signed_release(d, ed25519_public_key_b64=ed_pub)
 
+    def test_standalone_sign_dir_cli_and_hybrid_verify(self) -> None:
+        import os
+        import subprocess
+
+        pqc_seed, pqc_pub = bh._generate_mldsa65_keypair()
+        ed_priv, ed_pub = bh._generate_ed25519_keypair()
+        zh_bytes = bh._render_hotwords_dict([("七日世界", "qi ri shi jie", 2200)], "2026-12-08").encode("utf-8")
+        en_bytes = bh._render_en_hotwords_dict([("ComfyUI", "comfyui", 3500)], "2026-12-08").encode("utf-8")
+        zh_gz = bh._deterministic_gzip(zh_bytes)
+        en_gz = bh._deterministic_gzip(en_bytes)
+
+        unsigned_manifest = {
+            "schema_version": 1,
+            "id": "songyan_hotwords",
+            "file": "songyan_hotwords.dict.yaml.gz",
+            "updated_at": "2026-12-08T00:00:00Z",
+            "entry_count": 1,
+            "dict_sha256": bh._sha256_bytes(zh_bytes),
+            "gz_sha256": bh._sha256_bytes(zh_gz),
+            "gz_size_bytes": len(zh_gz),
+            "en_file": "songyan_en_hotwords.dict.yaml.gz",
+            "en_entry_count": 1,
+            "en_dict_sha256": bh._sha256_bytes(en_bytes),
+            "en_gz_sha256": bh._sha256_bytes(en_gz),
+            "en_gz_size_bytes": len(en_gz),
+            "min_scheme_version": "1.0.0",
+        }
+
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "songyan_hotwords.dict.yaml.gz").write_bytes(zh_gz)
+            (d / "songyan_en_hotwords.dict.yaml.gz").write_bytes(en_gz)
+            (d / "hotwords-manifest.json").write_text(
+                json.dumps(unsigned_manifest, indent=2) + "\n", encoding="utf-8"
+            )
+
+            # Signing without any key must fail closed
+            with self.assertRaises(ValueError):
+                bh.sign_release_dir(d)
+
+            # CLI --sign-dir reads keys from env vars and writes hybrid signatures
+            env = dict(os.environ)
+            env["HOTWORDS_MLDSA65_PRIVATE_SEED"] = pqc_seed
+            env["HOTWORDS_ED25519_PRIVATE_KEY"] = ed_priv
+            sign_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "builder" / "build_hotwords.py"),
+                    "--sign-dir",
+                    str(d),
+                    "--signing-key-env",
+                    "HOTWORDS_MLDSA65_PRIVATE_SEED",
+                    "--ed25519-key-env",
+                    "HOTWORDS_ED25519_PRIVATE_KEY",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sign_res.returncode, 0, msg=sign_res.stderr)
+            self.assertIn("[SIGN OK]", sign_res.stdout)
+
+            # Verify via Python API and via CLI --verify-dir with both public keys
+            verified = bh.verify_signed_release(
+                d, mldsa65_public_key_b64=pqc_pub, ed25519_public_key_b64=ed_pub
+            )
+            self.assertEqual(verified["sig_algs"], ["ML-DSA-65", "Ed25519"])
+            self.assertIn("mldsa65_sig", verified)
+            self.assertIn("ed25519_sig", verified)
+
+            verify_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "builder" / "build_hotwords.py"),
+                    "--verify-dir",
+                    str(d),
+                    "--mldsa65-public-key-b64",
+                    pqc_pub,
+                    "--ed25519-public-key-b64",
+                    ed_pub,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify_res.returncode, 0, msg=verify_res.stderr)
+            self.assertIn("[VERIFY OK]", verify_res.stdout)
+
+            # Tampering a payload before signing must cause sign_release_dir to fail closed
+            tampered_gz = bytearray(zh_gz)
+            tampered_gz[-1] ^= 0xFF
+            (d / "songyan_hotwords.dict.yaml.gz").write_bytes(bytes(tampered_gz))
+            with self.assertRaises(ValueError):
+                bh.sign_release_dir(
+                    d, mldsa65_private_seed_b64=pqc_seed, ed25519_private_key_b64=ed_priv
+                )
+
 
 class HotwordsLLMPipelineTests(unittest.TestCase):
     def setUp(self) -> None:
