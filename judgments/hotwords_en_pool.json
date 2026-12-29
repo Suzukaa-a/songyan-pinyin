@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T10:55:49Z",
+  "updated_at": "2026-12-29T11:57:41Z",
   "terms": {
     "aespa": {
       "display": "aespa",
@@ -22,18 +22,6 @@
       "days_seen": 1,
       "sources": [
         "github_trending_global"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "aigcpanel": {
-      "display": "AIGCPanel",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -102,8 +90,8 @@
     "alphafold": {
       "display": "AlphaFold",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-25",
-      "days_seen": 7,
+      "last_seen": "2026-12-29",
+      "days_seen": 8,
       "sources": [
         "hn_top",
         "rss_cnbeta",
@@ -119,8 +107,8 @@
     "alphagenome": {
       "display": "AlphaGenome",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_deepmind"
       ],
@@ -131,8 +119,8 @@
     "alphaproof": {
       "display": "AlphaProof",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_deepmind"
       ],
@@ -151,18 +139,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "amoled": {
-      "display": "AMOLED",
-      "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "days_seen": 1,
-      "sources": [
-        "rss_ithome"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "anacron": {
       "display": "Anacron",
@@ -187,6 +163,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "androidx": {
+      "display": "AndroidX",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_android_dev"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "applepay": {
       "display": "ApplePay",
@@ -235,18 +223,6 @@
       "days_seen": 1,
       "sources": [
         "rss_4gamer"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "archify": {
-      "display": "Archify",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "github_trending_global"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -325,6 +301,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "asoul": {
+      "display": "ASOUL",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "tieba_hot"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "astragon": {
       "display": "astragon",
       "first_seen": "2026-12-19",
@@ -340,8 +328,8 @@
     "astrbot": {
       "display": "AstrBot",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "github_trending_zh"
       ],
@@ -377,8 +365,8 @@
     "atomui": {
       "display": "AtomUI",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_oschina"
       ],
@@ -401,8 +389,8 @@
     "avemujica": {
       "display": "AveMujica",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_pop_p1",
         "bilibili_rank_all",
@@ -505,13 +493,25 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "bigme": {
-      "display": "Bigme",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "bettertouchtool": {
+      "display": "BetterTouchTool",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "rss_ithome"
+        "rss_sspai"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "bgp": {
+      "display": "BGP",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_cloudflare_blog"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -542,18 +542,6 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "bittorrent": {
-      "display": "BitTorrent",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hn_top"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "bixby": {
       "display": "Bixby",
       "first_seen": "2026-12-17",
@@ -569,8 +557,8 @@
     "blackpink": {
       "display": "BLACKPINK",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -605,6 +593,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "bloodborne": {
+      "display": "Bloodborne",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ign"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "bluearchive": {
       "display": "BlueArchive",
@@ -657,13 +657,13 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "boox": {
-      "display": "Boox",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "bowflex": {
+      "display": "BowFlex",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "rss_verge"
+        "rss_ign"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -672,8 +672,8 @@
     "boynextdoor": {
       "display": "BOYNEXTDOOR",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -693,6 +693,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "browserdo": {
+      "display": "BrowserDo",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "bruxo": {
       "display": "Bruxo",
@@ -725,6 +737,18 @@
       "days_seen": 1,
       "sources": [
         "rss_v2ex"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "capcom": {
+      "display": "Capcom",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ign"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -869,11 +893,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "codeql": {
+      "display": "CodeQL",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_github_blog"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "coderabbit": {
       "display": "CodeRabbit",
       "first_seen": "2026-12-16",
-      "last_seen": "2026-12-27",
-      "days_seen": 5,
+      "last_seen": "2026-12-29",
+      "days_seen": 6,
       "sources": [
         "rss_openai_blog"
       ],
@@ -896,15 +932,17 @@
     "comfyui": {
       "display": "ComfyUI",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 10,
+      "last_seen": "2026-12-29",
+      "days_seen": 11,
       "sources": [
         "baidu_finance",
         "baidu_livelihood",
         "bilibili_rank_tech",
+        "crates_trending",
         "github_recent_stars",
         "github_trending_zh",
         "hf_daily_papers",
+        "hf_trending_models",
         "hn_top",
         "hupu_hot",
         "jawiki_top",
@@ -932,8 +970,8 @@
     "commvault": {
       "display": "Commvault",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_oschina"
       ],
@@ -960,6 +998,18 @@
       "days_seen": 1,
       "sources": [
         "rss_yystv"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "crashlytics": {
+      "display": "Crashlytics",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_android_dev"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1017,8 +1067,8 @@
     "cybercab": {
       "display": "Cybercab",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "rss_cnbeta",
         "rss_ithome",
@@ -1066,18 +1116,6 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "daedalic": {
-      "display": "Daedalic",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_gcores"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "darktable": {
       "display": "darktable",
       "first_seen": "2026-12-23",
@@ -1085,6 +1123,18 @@
       "days_seen": 1,
       "sources": [
         "rss_solidot"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "datasette": {
+      "display": "Datasette",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_simonwillison"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1121,6 +1171,18 @@
       "days_seen": 1,
       "sources": [
         "github_recent_stars"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "deepfake": {
+      "display": "Deepfake",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "github_trending_global"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1182,6 +1244,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "devforge": {
+      "display": "DevForge",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "dflash": {
       "display": "DFlash",
       "first_seen": "2026-12-25",
@@ -1210,8 +1284,8 @@
     "dji": {
       "display": "DJI",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "rss_dgtle",
         "rss_verge"
@@ -1269,6 +1343,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "dodopod": {
+      "display": "Dodopod",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_qbitai"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "donk": {
       "display": "DONK",
       "first_seen": "2026-12-08",
@@ -1306,6 +1392,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "droidmony": {
+      "display": "Droidmony",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "dualsense": {
       "display": "DualSense",
       "first_seen": "2026-12-25",
@@ -1331,61 +1429,13 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "ebpf": {
-      "display": "eBPF",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "edgeone": {
+      "display": "EdgeOne",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "hn_top"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "efficientstream": {
-      "display": "EfficientStream",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "effimem": {
-      "display": "EffiMem",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "elevenlabs": {
-      "display": "ElevenLabs",
-      "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25",
-      "days_seen": 1,
-      "sources": [
-        "rss_v2ex"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "emacsconf": {
-      "display": "EmacsConf",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_lobsters"
+        "rss_oschina"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1394,14 +1444,26 @@
     "embeddinggemma": {
       "display": "EmbeddingGemma",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_deepmind"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "embiody": {
+      "display": "Embiody",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "emby": {
       "display": "Emby",
@@ -1431,8 +1493,8 @@
     "enhypen": {
       "display": "ENHYPEN",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -1452,6 +1514,42 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "epomaker": {
+      "display": "EPOMAKER",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "esphome": {
+      "display": "ESPHome",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "hn_show"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "etf": {
+      "display": "ETF",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "baidu_finance"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "eveonline": {
       "display": "EVEOnline",
@@ -1473,18 +1571,6 @@
       "days_seen": 1,
       "sources": [
         "rss_4gamer"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "evtol": {
-      "display": "eVTOL",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "thepaper_hot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1563,6 +1649,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "finchmark": {
+      "display": "FinchMark",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "findx": {
       "display": "FindX",
       "first_seen": "2026-12-13",
@@ -1619,18 +1717,6 @@
       "days_seen": 1,
       "sources": [
         "github_recent_stars"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "flyme": {
-      "display": "Flyme",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_ithome"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -1698,6 +1784,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "foxshell": {
+      "display": "FoxShell",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "freebsd": {
       "display": "FreeBSD",
@@ -1799,6 +1897,19 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "gameboy": {
+      "display": "GameBoy",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_arstechnica",
+        "rss_lobsters"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": true
+    },
     "geekbench": {
       "display": "Geekbench",
       "first_seen": "2026-12-17",
@@ -1883,18 +1994,6 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "githubad": {
-      "display": "GitHubAD",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "glemway": {
       "display": "Glemway",
       "first_seen": "2026-12-21",
@@ -1910,9 +2009,10 @@
     "glm": {
       "display": "GLM",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
+        "hf_trending_models",
         "rss_geekpark"
       ],
       "category": "realtime_en",
@@ -1942,18 +2042,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "goodcodebench": {
-      "display": "GoodCodeBench",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "goodfire": {
       "display": "Goodfire",
@@ -2082,8 +2170,8 @@
     "grok": {
       "display": "Grok",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 7,
+      "last_seen": "2026-12-29",
+      "days_seen": 8,
       "sources": [
         "baidu_finance",
         "github_trending_global",
@@ -2101,8 +2189,8 @@
     "gta": {
       "display": "GTA",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_4gamer",
         "rss_arstechnica",
@@ -2196,8 +2284,8 @@
     "harmonyos": {
       "display": "HarmonyOS",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 3,
+      "last_seen": "2026-12-29",
+      "days_seen": 4,
       "sources": [
         "rss_ithome"
       ],
@@ -2234,8 +2322,8 @@
     "hellogithub": {
       "display": "HelloGitHub",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "github_trending_zh"
       ],
@@ -2328,17 +2416,18 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "homeview": {
-      "display": "HomeView",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "homeassistant": {
+      "display": "HomeAssistant",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "rss_ithome"
+        "hn_show",
+        "hn_top"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
-      "admitted": false
+      "admitted": true
     },
     "honkaistarrail": {
       "display": "HonkaiStarRail",
@@ -2367,27 +2456,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "huggingface": {
-      "display": "HuggingFace",
-      "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 10,
-      "sources": [
-        "github_recent_stars",
-        "hf_daily_papers",
-        "qq_news_hot",
-        "rss_4gamer",
-        "rss_cnbeta",
-        "rss_deepmind",
-        "rss_hf_blog",
-        "rss_openai_blog",
-        "rss_v2ex",
-        "zhihu_hot"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": true
-    },
     "hynix": {
       "display": "Hynix",
       "first_seen": "2026-12-11",
@@ -2404,8 +2472,8 @@
     "hyukoh": {
       "display": "HYUKOH",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -2444,26 +2512,14 @@
     "illit": {
       "display": "ILLIT",
       "first_seen": "2026-12-23",
-      "last_seen": "2026-12-23",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
         "jawiki_top"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
-      "admitted": false
-    },
-    "imessage": {
-      "display": "iMessage",
-      "first_seen": "2026-12-23",
-      "last_seen": "2026-12-23",
-      "days_seen": 1,
-      "sources": [
-        "rss_cnbeta"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
+      "admitted": true
     },
     "immich": {
       "display": "Immich",
@@ -2489,18 +2545,6 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "inseego": {
-      "display": "Inseego",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_v2ex"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "inzoi": {
       "display": "inZOI",
       "first_seen": "2026-12-19",
@@ -2525,18 +2569,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "iotlink": {
-      "display": "IoTLink",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "ipo": {
       "display": "IPO",
       "first_seen": "2026-12-25",
@@ -2552,8 +2584,8 @@
     "iqoo": {
       "display": "iQOO",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "rss_dgtle",
         "rss_ithome"
@@ -2562,26 +2594,15 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "isa": {
-      "display": "ISA",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "jackeylove": {
       "display": "JackeyLove",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
         "bilibili_hot",
         "bilibili_pop_p1",
+        "bilibili_rank_all",
         "douyin_hot",
         "tieba_hot",
         "zhihu_hot"
@@ -2593,8 +2614,8 @@
     "jdm": {
       "display": "JDM",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_car"
       ],
@@ -2605,14 +2626,26 @@
     "jeecgboot": {
       "display": "JeecgBoot",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
         "github_trending_zh"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "jeesite": {
+      "display": "JeeSite",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "jepa": {
       "display": "JEPA",
@@ -2629,14 +2662,26 @@
     "jimureport": {
       "display": "JimuReport",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_oschina"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "jiuwenrouter": {
+      "display": "JiuwenRouter",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_qbitai"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "joytokey": {
       "display": "JoyToKey",
@@ -2726,8 +2771,8 @@
     "kiiikiii": {
       "display": "KiiiKiii",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -2738,9 +2783,10 @@
     "kimi": {
       "display": "Kimi",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 7,
+      "last_seen": "2026-12-29",
+      "days_seen": 8,
       "sources": [
+        "github_trending_zh",
         "hn_top",
         "qq_news_hot",
         "rss_cnbeta",
@@ -2899,6 +2945,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "langlands": {
+      "display": "Langlands",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "zhihu_hot"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "laravel": {
       "display": "Laravel",
       "first_seen": "2026-12-08",
@@ -2948,30 +3006,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "lecoo": {
-      "display": "Lecoo",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_ithome"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "leetcode": {
-      "display": "LeetCode",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_v2ex"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "lenovo": {
       "display": "Lenovo",
@@ -3059,6 +3093,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "lightlog": {
+      "display": "LightLog",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_sspai"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "ling": {
       "display": "Ling",
       "first_seen": "2026-12-27",
@@ -3095,6 +3141,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "llada": {
+      "display": "LLaDA",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "lpl": {
       "display": "LPL",
       "first_seen": "2026-12-21",
@@ -3111,9 +3169,10 @@
     "ltx": {
       "display": "LTX",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-13",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
+        "hf_trending_models",
         "rss_hf_blog"
       ],
       "category": "realtime_en",
@@ -3158,11 +3217,23 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "lvgl": {
+      "display": "LVGL",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "hn_show"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "lyria": {
       "display": "Lyria",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_arstechnica",
         "rss_deepmind",
@@ -3260,8 +3331,8 @@
     "matebook": {
       "display": "MateBook",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-25",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "bilibili_rank_tech",
         "rss_dgtle",
@@ -3286,8 +3357,8 @@
     "mbti": {
       "display": "MBTI",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -3298,27 +3369,16 @@
     "mcu": {
       "display": "MCU",
       "first_seen": "2026-12-17",
-      "last_seen": "2026-12-17",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
         "rss_cnbeta",
-        "rss_ign"
+        "rss_ign",
+        "tieba_hot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "mediatek": {
-      "display": "MediaTek",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_lobsters"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "megaman": {
       "display": "MegaMan",
@@ -3333,18 +3393,6 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "megaspeed": {
-      "display": "Megaspeed",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_techcrunch"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "mementomori": {
       "display": "MementoMori",
       "first_seen": "2026-12-11",
@@ -3357,18 +3405,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "mes": {
-      "display": "MES",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "meshtastic": {
       "display": "Meshtastic",
@@ -3481,8 +3517,8 @@
     "minecraft": {
       "display": "Minecraft",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_pop_p1",
         "bilibili_rank_all",
@@ -3493,6 +3529,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "mineru": {
+      "display": "MinerU",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "github_trending_global"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "minicpm": {
       "display": "MiniCPM",
@@ -3509,8 +3557,8 @@
     "miniled": {
       "display": "MiniLED",
       "first_seen": "2026-12-16",
-      "last_seen": "2026-12-23",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "rss_chuapp",
         "rss_dgtle",
@@ -3557,18 +3605,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "mistborn": {
-      "display": "Mistborn",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_ign"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "mistplay": {
       "display": "Mistplay",
       "first_seen": "2026-12-23",
@@ -3581,13 +3617,13 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "mlflow": {
-      "display": "MLflow",
-      "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
+    "moe": {
+      "display": "MoE",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "github_trending_global"
+        "hf_daily_papers"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -3605,6 +3641,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "mongoplus": {
+      "display": "MongoPlus",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "moonlighter": {
       "display": "Moonlighter",
       "first_seen": "2026-12-16",
@@ -3620,8 +3668,8 @@
     "moonshot": {
       "display": "Moonshot",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "rss_openai_blog"
       ],
@@ -3632,8 +3680,8 @@
     "mujica": {
       "display": "Mujica",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_anime"
       ],
@@ -3641,29 +3689,29 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "mundfish": {
+      "display": "Mundfish",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_gcores"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "musicfree": {
       "display": "MusicFree",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "github_trending_zh"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "mvp": {
-      "display": "MVP",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "bilibili_pop_p2"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "mygo": {
       "display": "MyGO",
@@ -3761,8 +3809,8 @@
     "nct": {
       "display": "NCT",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -3785,9 +3833,10 @@
     "nemotron": {
       "display": "Nemotron",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 5,
+      "last_seen": "2026-12-29",
+      "days_seen": 6,
       "sources": [
+        "hf_trending_models",
         "rss_hf_blog",
         "rss_ithome"
       ],
@@ -3802,6 +3851,18 @@
       "days_seen": 1,
       "sources": [
         "rss_lobsters"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "netbsd": {
+      "display": "NetBSD",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "hn_top"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -3871,14 +3932,26 @@
     "nmixx": {
       "display": "NMIXX",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_ent"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "noca": {
+      "display": "NOCA",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "github_trending_global"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "novalake": {
       "display": "NovaLake",
@@ -3929,6 +4002,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "objectstack": {
+      "display": "ObjectStack",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "ocaml": {
       "display": "OCaml",
       "first_seen": "2026-12-17",
@@ -3956,8 +4041,8 @@
     "ollama": {
       "display": "Ollama",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 10,
+      "last_seen": "2026-12-29",
+      "days_seen": 11,
       "sources": [
         "baidu_finance",
         "baidu_livelihood",
@@ -3987,6 +4072,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "ollive": {
+      "display": "Ollive",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_openai_blog"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "olmo": {
       "display": "Olmo",
       "first_seen": "2026-12-11",
@@ -4006,18 +4103,6 @@
       "days_seen": 1,
       "sources": [
         "github_recent_stars"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "omnidimm": {
-      "display": "OmniDiMM",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -4065,8 +4150,8 @@
     "onimusha": {
       "display": "Onimusha",
       "first_seen": "2026-12-13",
-      "last_seen": "2026-12-16",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_4gamer",
         "rss_hf_blog",
@@ -4076,13 +4161,25 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "opencli": {
-      "display": "OpenCLI",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "openacc": {
+      "display": "OpenACC",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "github_trending_global"
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "openbsd": {
+      "display": "OpenBSD",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_lobsters"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -4091,8 +4188,8 @@
     "opencode": {
       "display": "OpenCode",
       "first_seen": "2026-12-23",
-      "last_seen": "2026-12-27",
-      "days_seen": 3,
+      "last_seen": "2026-12-29",
+      "days_seen": 4,
       "sources": [
         "github_trending_global",
         "rss_oschina"
@@ -4125,6 +4222,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "openmp": {
+      "display": "OpenMP",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "openpilot": {
       "display": "openpilot",
       "first_seen": "2026-12-23",
@@ -4152,8 +4261,8 @@
     "openrouter": {
       "display": "OpenRouter",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 10,
+      "last_seen": "2026-12-29",
+      "days_seen": 11,
       "sources": [
         "hn_top",
         "rss_hf_blog",
@@ -4166,11 +4275,12 @@
     "openssh": {
       "display": "OpenSSH",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-16",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_cnbeta",
-        "rss_lobsters"
+        "rss_lobsters",
+        "rss_solidot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -4188,18 +4298,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "opentype": {
-      "display": "OpenType",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_ithome"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "openui": {
       "display": "OpenUI",
       "first_seen": "2026-12-11",
@@ -4211,18 +4309,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "openworker": {
-      "display": "OpenWorker",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "github_trending_global"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "openwrt": {
       "display": "OpenWrt",
@@ -4240,8 +4326,8 @@
     "oppo": {
       "display": "OPPO",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_tech",
         "rss_dgtle",
@@ -4335,25 +4421,26 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "painterengine": {
-      "display": "PainterEngine",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "paddlelite": {
+      "display": "PaddleLite",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
+        "github_trending_zh",
         "rss_lobsters"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
-      "admitted": false
+      "admitted": true
     },
-    "palantir": {
-      "display": "Palantir",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "paddlepaddle": {
+      "display": "PaddlePaddle",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "rss_techcrunch"
+        "github_trending_zh"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -4451,14 +4538,14 @@
     "pel": {
       "display": "PEL",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
         "douyin_hot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
-      "admitted": false
+      "admitted": true
     },
     "pgbouncer": {
       "display": "PgBouncer",
@@ -4487,38 +4574,14 @@
     "phigros": {
       "display": "Phigros",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_game"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "php": {
-      "display": "PHP",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "picco": {
-      "display": "Picco",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_verge"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "piclist": {
       "display": "PicList",
@@ -4544,23 +4607,11 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "planopolis": {
-      "display": "Planopolis",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "plaud": {
       "display": "Plaud",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_ifanr",
         "rss_ithome"
@@ -4576,6 +4627,18 @@
       "days_seen": 1,
       "sources": [
         "rss_v2ex"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "polymarket": {
+      "display": "Polymarket",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_cnbeta"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -4654,6 +4717,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "prores": {
+      "display": "ProRes",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "protostar": {
       "display": "ProtoStar",
@@ -4782,8 +4857,8 @@
     "qodo": {
       "display": "Qodo",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-27",
-      "days_seen": 5,
+      "last_seen": "2026-12-29",
+      "days_seen": 6,
       "sources": [
         "rss_openai_blog"
       ],
@@ -4832,8 +4907,8 @@
     "rapidocr": {
       "display": "RapidOCR",
       "first_seen": "2026-12-13",
-      "last_seen": "2026-12-27",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "github_trending_zh",
         "rss_oschina"
@@ -4913,18 +4988,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "remotion": {
-      "display": "Remotion",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "github_recent_stars"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "replit": {
       "display": "Replit",
       "first_seen": "2026-12-17",
@@ -4936,18 +4999,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "reshade": {
-      "display": "ReShade",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_cnbeta"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "retroid": {
       "display": "Retroid",
@@ -5063,6 +5114,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "roboscience": {
+      "display": "RoboScience",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_qbitai"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "robotaxi": {
       "display": "Robotaxi",
       "first_seen": "2026-12-23",
@@ -5103,8 +5166,8 @@
     "rockstar": {
       "display": "Rockstar",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-23",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_ign"
       ],
@@ -5143,6 +5206,18 @@
       "days_seen": 1,
       "sources": [
         "github_recent_stars"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "rpki": {
+      "display": "RPKI",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_cloudflare_blog"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -5345,6 +5420,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "scrollshot": {
+      "display": "ScrollShot",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_v2ex"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "seasagi": {
       "display": "SeasAGI",
       "first_seen": "2026-12-23",
@@ -5436,8 +5523,8 @@
     "shinee": {
       "display": "SHINee",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -5508,24 +5595,11 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "siri": {
-      "display": "Siri",
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-17",
-      "days_seen": 2,
-      "sources": [
-        "rss_ifanr",
-        "tieba_hot"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": true
-    },
     "skibidi": {
       "display": "Skibidi",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-25",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "bilibili_rank_tech"
       ],
@@ -5557,6 +5631,18 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "smartisanos": {
+      "display": "SmartisanOS",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "smb": {
       "display": "SMB",
@@ -5709,8 +5795,8 @@
     "starlink": {
       "display": "Starlink",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "hn_top",
         "rss_arstechnica",
@@ -5725,8 +5811,8 @@
     "stayc": {
       "display": "STAYC",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -5750,9 +5836,10 @@
     "steamos": {
       "display": "SteamOS",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-08",
-      "days_seen": 1,
+      "last_seen": "2026-12-29",
+      "days_seen": 2,
       "sources": [
+        "rss_cnbeta",
         "rss_ithome"
       ],
       "category": "realtime_en",
@@ -5825,8 +5912,8 @@
     "synthid": {
       "display": "SynthID",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-25",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_deepmind"
       ],
@@ -5885,8 +5972,8 @@
     "tailscale": {
       "display": "Tailscale",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "github_recent_stars",
         "rss_v2ex"
@@ -5970,6 +6057,18 @@
       "max_score": 60.0,
       "admitted": false
     },
+    "tenstorrent": {
+      "display": "Tenstorrent",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_oschina"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "termlet": {
       "display": "termlet",
       "first_seen": "2026-12-23",
@@ -5985,18 +6084,31 @@
     "tes": {
       "display": "TES",
       "first_seen": "2026-12-17",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "bilibili_hot",
         "bilibili_pop_p1",
         "bilibili_pop_p2",
+        "bilibili_rank_all",
         "douyin_hot",
         "tieba_hot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
+    },
+    "testv": {
+      "display": "TESTV",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "bilibili_rank_tech"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
     },
     "teto": {
       "display": "Teto",
@@ -6010,18 +6122,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "tetris": {
-      "display": "Tetris",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_techcrunch"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "tfboys": {
       "display": "TFBOYS",
@@ -6069,6 +6169,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "thinkbook": {
+      "display": "ThinkBook",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_ithome"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "thinkstation": {
       "display": "ThinkStation",
       "first_seen": "2026-12-11",
@@ -6100,18 +6212,6 @@
       "days_seen": 1,
       "sources": [
         "bilibili_hot"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "tokenbrush": {
-      "display": "TokenBrush",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "hf_daily_papers"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -6192,8 +6292,8 @@
     "txt": {
       "display": "TXT",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-21",
-      "days_seen": 4,
+      "last_seen": "2026-12-29",
+      "days_seen": 5,
       "sources": [
         "bilibili_rank_ent"
       ],
@@ -6230,20 +6330,6 @@
         "rss_v2ex",
         "thepaper_hot",
         "zhihu_hot"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": true
-    },
-    "uber": {
-      "display": "Uber",
-      "first_seen": "2026-12-23",
-      "last_seen": "2026-12-25",
-      "days_seen": 2,
-      "sources": [
-        "baidu_finance",
-        "rss_cnbeta",
-        "rss_solidot"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -6301,8 +6387,8 @@
     "unitree": {
       "display": "Unitree",
       "first_seen": "2026-12-08",
-      "last_seen": "2026-12-27",
-      "days_seen": 9,
+      "last_seen": "2026-12-29",
+      "days_seen": 10,
       "sources": [
         "bilibili_rank_knowledge"
       ],
@@ -6310,17 +6396,17 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "unsloth": {
-      "display": "Unsloth",
-      "first_seen": "2026-12-11",
-      "last_seen": "2026-12-16",
-      "days_seen": 3,
+    "updream": {
+      "display": "updream",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
       "sources": [
-        "github_trending_global"
+        "rss_tmtpost"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
-      "admitted": true
+      "admitted": false
     },
     "utools": {
       "display": "uTools",
@@ -6367,8 +6453,8 @@
     "veeam": {
       "display": "Veeam",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-27",
-      "days_seen": 2,
+      "last_seen": "2026-12-29",
+      "days_seen": 3,
       "sources": [
         "rss_oschina"
       ],
@@ -6401,13 +6487,25 @@
       "max_score": 60.0,
       "admitted": true
     },
-    "viberesearch": {
-      "display": "VibeResearch",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
+    "vibephotos": {
+      "display": "VibePhotos",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
       "days_seen": 1,
       "sources": [
-        "rss_tmtpost"
+        "rss_solidot"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
+    "viggle": {
+      "display": "Viggle",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "hf_trending_spaces"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -6521,18 +6619,6 @@
       "days_seen": 3,
       "sources": [
         "rss_4gamer"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": true
-    },
-    "vulkan": {
-      "display": "Vulkan",
-      "first_seen": "2026-12-16",
-      "last_seen": "2026-12-19",
-      "days_seen": 3,
-      "sources": [
-        "github_recent_stars"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -6702,18 +6788,6 @@
       "max_score": 60.0,
       "admitted": false
     },
-    "winui": {
-      "display": "WinUI",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_cnbeta"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
     "wireshark": {
       "display": "Wireshark",
       "first_seen": "2026-12-08",
@@ -6739,42 +6813,6 @@
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "workbuddy": {
-      "display": "WorkBuddy",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_ithome"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "worldmonitor": {
-      "display": "WorldMonitor",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "github_trending_global"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "wrestlepalooza": {
-      "display": "Wrestlepalooza",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "enwiki_top"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "wsm": {
       "display": "WSM",
@@ -6806,26 +6844,14 @@
     "wwdc": {
       "display": "WWDC",
       "first_seen": "2026-12-11",
-      "last_seen": "2026-12-27",
-      "days_seen": 8,
+      "last_seen": "2026-12-29",
+      "days_seen": 9,
       "sources": [
         "rss_dgtle"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
       "admitted": true
-    },
-    "xbatis": {
-      "display": "xbatis",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
     },
     "xfinity": {
       "display": "Xfinity",
@@ -6903,6 +6929,18 @@
       "max_score": 60.0,
       "admitted": true
     },
+    "zaraz": {
+      "display": "Zaraz",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "days_seen": 1,
+      "sources": [
+        "rss_cloudflare_blog"
+      ],
+      "category": "realtime_en",
+      "max_score": 60.0,
+      "admitted": false
+    },
     "zellic": {
       "display": "Zellic",
       "first_seen": "2026-12-17",
@@ -6910,18 +6948,6 @@
       "days_seen": 1,
       "sources": [
         "rss_techcrunch"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "zellij": {
-      "display": "Zellij",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_lobsters"
       ],
       "category": "realtime_en",
       "max_score": 60.0,
@@ -6963,30 +6989,6 @@
       "days_seen": 1,
       "sources": [
         "rss_ithome"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "zoox": {
-      "display": "Zoox",
-      "first_seen": "2026-12-13",
-      "last_seen": "2026-12-13",
-      "days_seen": 1,
-      "sources": [
-        "rss_techcrunch"
-      ],
-      "category": "realtime_en",
-      "max_score": 60.0,
-      "admitted": false
-    },
-    "zsvirt": {
-      "display": "ZSvirt",
-      "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25",
-      "days_seen": 1,
-      "sources": [
-        "rss_oschina"
       ],
       "category": "realtime_en",
       "max_score": 60.0,

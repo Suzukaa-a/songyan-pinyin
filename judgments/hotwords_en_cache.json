@@ -771,6 +771,17 @@
       "zone": "green",
       "decided_at": "2026-12-25"
     },
+    "gameboy": {
+      "pinyin": "GameBoy",
+      "tier": "trend",
+      "reason": "brand",
+      "p_useful": 0.788,
+      "p_valid": 0.92,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-29"
+    },
     "genshin": {
       "pinyin": "Genshin",
       "tier": "core",
@@ -958,6 +969,17 @@
       "zone": "green",
       "decided_at": "2026-12-13"
     },
+    "homeassistant": {
+      "pinyin": "HomeAssistant",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.832,
+      "p_valid": 0.926,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-29"
+    },
     "honkaistarrail": {
       "pinyin": "HonkaiStarRail",
       "tier": "core",
@@ -968,17 +990,6 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-13"
-    },
-    "huggingface": {
-      "pinyin": "HuggingFace",
-      "tier": "core",
-      "reason": "tech",
-      "p_useful": 0.924,
-      "p_valid": 0.91,
-      "p_ad": 0.01,
-      "p_risk": 0.0,
-      "zone": "green",
-      "decided_at": "2026-12-08"
     },
     "hynix": {
       "pinyin": "Hynix",
@@ -1012,6 +1023,17 @@
       "p_risk": 0.0,
       "zone": "gray_approved",
       "decided_at": "2026-12-13"
+    },
+    "illit": {
+      "pinyin": "ILLIT",
+      "tier": "trend",
+      "reason": "ip",
+      "p_useful": 0.72,
+      "p_valid": 0.95,
+      "p_ad": 0.02,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-29"
     },
     "immich": {
       "pinyin": "Immich",
@@ -1728,6 +1750,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "paddlelite": {
+      "pinyin": "PaddleLite",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.75,
+      "p_valid": 0.914,
+      "p_ad": 0.01,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2026-12-29"
+    },
     "palworld": {
       "pinyin": "Palworld",
       "tier": "core",
@@ -1760,6 +1793,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-11"
+    },
+    "pel": {
+      "pinyin": "PEL",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.66,
+      "p_valid": 0.82,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2026-12-29"
     },
     "phigros": {
       "pinyin": "Phigros",
@@ -2146,17 +2190,6 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
-    "siri": {
-      "pinyin": "Siri",
-      "tier": "trend",
-      "reason": "app",
-      "p_useful": 0.83,
-      "p_valid": 0.98,
-      "p_ad": 0.01,
-      "p_risk": 0.01,
-      "zone": "green",
-      "decided_at": "2026-12-17"
-    },
     "skibidi": {
       "pinyin": "Skibidi",
       "tier": "trend",
@@ -2520,17 +2553,6 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
-    "uber": {
-      "pinyin": "Uber",
-      "tier": "trend",
-      "reason": "gray_ok:brand",
-      "p_useful": 0.74,
-      "p_valid": 0.98,
-      "p_ad": 0.02,
-      "p_risk": 0.01,
-      "zone": "gray_approved",
-      "decided_at": "2026-12-25"
-    },
     "uefi": {
       "pinyin": "UEFI",
       "tier": "trend",
@@ -2563,17 +2585,6 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-08"
-    },
-    "unsloth": {
-      "pinyin": "Unsloth",
-      "tier": "trend",
-      "reason": "tech",
-      "p_useful": 0.804,
-      "p_valid": 0.96,
-      "p_ad": 0.01,
-      "p_risk": 0.0,
-      "zone": "green",
-      "decided_at": "2026-12-13"
     },
     "valorant": {
       "pinyin": "VALORANT",
@@ -2673,17 +2684,6 @@
       "p_risk": 0.01,
       "zone": "green",
       "decided_at": "2026-12-25"
-    },
-    "vulkan": {
-      "pinyin": "Vulkan",
-      "tier": "trend",
-      "reason": "tech",
-      "p_useful": 0.836,
-      "p_valid": 0.982,
-      "p_ad": 0.01,
-      "p_risk": 0.01,
-      "zone": "green",
-      "decided_at": "2026-12-17"
     },
     "warframe": {
       "pinyin": "Warframe",
@@ -2909,15 +2909,6 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
-    },
-    "appstore": {
-      "reason": "red:niche",
-      "p_useful": 0.556,
-      "p_valid": 0.752,
-      "p_ad": 0.02,
-      "p_risk": 0.0,
-      "zone": "red",
-      "decided_at": "2026-12-16"
     },
     "arcv": {
       "reason": "gray_rej:niche",
@@ -3756,15 +3747,6 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
-    "oled": {
-      "reason": "red:niche",
-      "p_useful": 0.556,
-      "p_valid": 0.976,
-      "p_ad": 0.01,
-      "p_risk": 0.0,
-      "zone": "red",
-      "decided_at": "2026-12-08"
-    },
     "omai": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -4377,6 +4359,15 @@
       "zone": "red",
       "decided_at": "2026-12-21"
     },
+    "workbuddy": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.45,
+      "p_valid": 0.9,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2026-12-29"
+    },
     "workpad": {
       "reason": "red:niche",
       "p_useful": 0.328,
@@ -4412,6 +4403,15 @@
       "p_risk": 0.08,
       "zone": "gray_rejected",
       "decided_at": "2026-12-17"
+    },
+    "zsvirt": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.7,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2026-12-29"
     }
   }
 }
