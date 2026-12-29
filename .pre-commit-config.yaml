@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+        exclude: \.dict\.yaml$
+      - id: check-json
+
+  - repo: local
+    hooks:
+      - id: repo-hygiene
+        name: Repository hygiene and schema YAML validation
+        entry: python3 builder/check_repo_hygiene.py
+        language: system
+        pass_filenames: false
+      - id: py-compile
+        name: Python syntax check (py_compile)
+        entry: python3 -m py_compile
+        language: system
+        types: [python]

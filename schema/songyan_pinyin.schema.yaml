@@ -64,4 +64,3 @@ songyan_lm:
   __include: songyan_base:/songyan_lm
 
 keyboard_adapter_source: canonical_pinyin
-
