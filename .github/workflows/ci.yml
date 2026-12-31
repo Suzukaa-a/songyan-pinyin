@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate-and-test:
     name: Hygiene & Real-librime Tests
@@ -84,6 +88,9 @@ jobs:
           print(f"[hygiene] Checked {len(tracked)} tracked files, LICENSE, DATA_SOURCES.lock, NOTICE, and schema YAML: OK")
           EOF
           python3 -m py_compile builder/*.py tests/*.py
+
+      - name: Run key index unit tests
+        run: python3 -m unittest -v tests/test_key_index.py
 
       - name: Run hotwords unit & real-librime tests
         run: python3 tests/test_hotwords.py -v
