@@ -201,7 +201,6 @@ YUE_CHAR_READINGS: dict[str, list[str]] = {
     "片": ["pian"],
     "划": ["hua"],
     "解": ["jie"],
-    "系": ["xi"],
 }
 
 # Core Cantonese single characters with page-1 calibrated weights (never overrides Mandarin #1).

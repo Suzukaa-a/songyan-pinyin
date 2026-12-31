@@ -181,12 +181,12 @@ PRIORITY_CSW_CODES: frozenset[str] = frozenset({
     "task", "issue", "ticket", "sprint", "release", "version", "build", "test", "tests",
     "pass", "fail", "error", "warning", "crash", "freeze", "lag", "slow", "fast",
     "online", "offline", "remote", "local", "cloud", "edge", "mobile", "desktop", "web",
-    "email", "inbox", "spam", "draft", "reply", "forward", "attach", "calendar", "event",
+    "inbox", "spam", "draft", "reply", "forward", "attach", "calendar", "event",
     "team", "group", "member", "owner", "admin", "user", "guest", "role", "access",
     "party", "dinner", "lunch", "brunch", "espresso", "americano", "mocha", "matcha",
     "pizza", "burger", "salad", "sushi", "steak", "pasta", "cake", "cookie", "donut",
     "hotel", "flight", "airbnb", "visa", "passport", "subway", "metro", "taxi", "gym",
-    "yoga", "music", "concert", "festival", "weekend", "holiday", "vacation", "trip",
+    "yoga", "concert", "festival", "weekend", "holiday", "vacation", "trip",
     # 2024-2026 everyday tech, AI, & netizen CSW essentials
     "rednote", "ddl", "cdn", "demo", "siri", "dify", "jira", "compose", "stripe",
     "playwright", "pnpm", "npm", "conda", "ffmpeg", "nvim", "zsh", "trae", "windsurf",
@@ -299,7 +299,7 @@ def _load_collision_tables(
     if zh_lexicon_path is not None and zh_lexicon_path.is_file():
         lex = json.loads(zh_lexicon_path.read_text(encoding="utf-8"))
         for row in lex["entries"]:
-            w, py, raw_f = row[0], row[1], row[2]
+            _, py, raw_f = row[0], row[1], row[2]
             syls = py.split()
             if len(syls) == 1:
                 mandarin_syls.add(syls[0])

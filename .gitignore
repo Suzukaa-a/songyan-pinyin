@@ -6,6 +6,7 @@ dist/
 __pycache__/
 *.pyc
 *.pyo
+.ruff_cache/
 *.bin
 *.userdb/
 .DS_Store
