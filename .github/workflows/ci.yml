@@ -32,6 +32,11 @@ jobs:
             python3-cryptography \
             python3-yaml
 
+      - name: Install ruff
+        run: |
+          python3 -m pip install --no-cache-dir --break-system-packages ruff==0.17.6
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Verify license, privacy hygiene, and YAML/Python syntax
         run: |
           python3 - <<'EOF'
@@ -88,6 +93,9 @@ jobs:
           print(f"[hygiene] Checked {len(tracked)} tracked files, LICENSE, DATA_SOURCES.lock, NOTICE, and schema YAML: OK")
           EOF
           python3 -m py_compile builder/*.py tests/*.py
+
+      - name: Run ruff check
+        run: ruff check builder tests
 
       - name: Run key index unit tests
         run: python3 -m unittest -v tests/test_key_index.py

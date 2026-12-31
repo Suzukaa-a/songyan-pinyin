@@ -596,7 +596,6 @@ def worker_all_4_input_methods(payload: dict) -> dict:
 def worker_fuzzy_pinyin(payload: dict) -> dict:
     base = Path(payload["work_dir"])
     pkg = Path(payload["pkg_dir"])
-    default_settings = (pkg / "songyan_app_settings.yaml").read_text(encoding="utf-8")
 
     # 1. Default OFF: typing `zidao` must NOT produce `知道`; `lamian` must NOT produce `纳米`; `kaixing` must NOT produce `开心`
     s1, u1, l1 = _prep_dirs(base, pkg, "fuzzy_off")
