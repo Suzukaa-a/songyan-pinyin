@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate-and-test:
     name: Hygiene & Real-librime Tests
@@ -15,7 +19,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install librime, librime-lua, OpenCC, and PyYAML
         run: |
@@ -92,6 +96,9 @@ jobs:
 
       - name: Run ruff check
         run: ruff check builder tests
+
+      - name: Run key index unit tests
+        run: python3 -m unittest -v tests/test_key_index.py
 
       - name: Run hotwords unit & real-librime tests
         run: python3 tests/test_hotwords.py -v
