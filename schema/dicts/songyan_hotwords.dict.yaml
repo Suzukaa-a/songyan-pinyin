@@ -5,12 +5,12 @@
 # songyan_base + songyan_extend, and audited for quality, safety, and readings.
 ---
 name: dicts/songyan_hotwords
-version: "2026-12-29"
+version: "2027-01-01"
 sort: by_weight
 use_preset_vocabulary: false
 ...
 
-哪吒魔童闹海	ne zha mo tong nao hai	4529
+哪吒魔童闹海	ne zha mo tong nao hai	4494
 喜人奇妙夜	xi ren qi miao ye	4329
 怪物猎人荒野	guai wu lie ren huang ye	4315
 腾讯混元	teng xun hun yuan	4229
@@ -20,206 +20,217 @@ use_preset_vocabulary: false
 明日方舟终末地	ming ri fang zhou zhong mo di	4041
 无畏契约源能行动	wu wei qi yue yuan neng xing dong	4015
 氛围编程	fen wei bian cheng	3880
-本地大模型	ben di da mo xing	3823
 猛兽派对	meng shou pai dui	3801
 一加	yi jia	3772
+本地大模型	ben di da mo xing	3765
 潜水员戴夫	qian shui yuan dai fu	3758
 端侧智能	duan ce zhi neng	3746
-代码智能体	dai ma zhi neng ti	3733
+吉伊卡哇	ji yi ka wa	3713
+小语言模型	xiao yu yan mo xing	3703
 后量子加密	hou liang zi jia mi	3700
 五哈	wu ha	3689
+代码智能体	dai ma zhi neng ti	3676
 多智能体系统	duo zhi neng ti xi tong	3668
 暗区突围无限	an qu tu wei wu xian	3629
-小语言模型	xiao yu yan mo xing	3623
 嵌入模型	qian ru mo xing	3557
+守护解放西	shou hu jie fang xi	3546
 我的阿勒泰	wo de a le tai	3466
 地铁逃生	di tie tao sheng	3459
-吉伊卡哇	ji yi ka wa	3433
 端侧模型	duan ce mo xing	3406
-视觉语言动作模型	shi jue yu yan dong zuo mo xing	3405
-哪吒魔童闹海	na zha mo tong nao hai	3396
+土豆兄弟	tu dou xiong di	3389
 逸剑风云决	yi jian feng yun jue	3388
 苦尽柑来遇见你	ku jin gan lai yu jian ni	3388
 一年一度喜剧大赛	yi nian yi du xi ju da sai	3373
+哪吒魔童闹海	na zha mo tong nao hai	3370
 吸血鬼幸存者	xi xue gui xing cun zhe	3364
-守护解放西	shou hu jie fang xi	3346
+视觉语言动作模型	shi jue yu yan dong zuo mo xing	3353
+具身大模型	ju shen da mo xing	3287
 双点博物馆	shuang dian bo wu guan	3275
 后量子密码	hou liang zi mi ma	3262
 五十公里桃花坞	wu shi gong li tao hua wu	3260
+超自然行动组	chao zi ran xing dong zu	3249
 智能体编程	zhi neng ti bian cheng	3212
 女子推理社	nv zi tui li she	3204
 喜剧之王单口季	xi ju zhi wang dan kou ji	3203
-土豆兄弟	tu dou xiong di	3189
+物理智能	wu li zhi neng	3182
 黑白厨师	hei bai chu shi	3174
-提示注入	ti shi zhu ru	3172
 七日世界	qi ri shi jie	3160
-物理智能	wu li zhi neng	3102
+面壁智能	mian bi zhi neng	3134
+两新政策	liang xin zheng ce	3093
 波奇酱	bo qi jiang	3089
-苹果智能	ping guo zhi neng	3089
 无限超越班	wu xian chao yue ban	3089
 恶魔轮盘	e mo lun pan	3075
 得物	de wu	3074
-超自然行动组	chao zi ran xing dong zu	3073
-面壁智能	mian bi zhi neng	3054
+提示注入	ti shi zhu ru	3029
+小鹏机器人	xiao peng ji qi ren	3027
 快乐老友记	kuai le lao you ji	3018
-混合专家模型	hun he zhuan jia mo xing	3015
-两新政策	liang xin zheng ce	3013
-幽灵外卖	you ling wai mai	3004
-装甲核心	zhuang jia he xin	2986
+编码智能体	bian ma zhi neng ti	3013
+苹果智能	ping guo zhi neng	2995
 两京十五日	liang jing shi wu ri	2978
 蜘蛛侠崭新之日	zhi zhu xia zhan xin zhi ri	2978
 醒图	xing tu	2962
-提示词注入	ti shi ci zhu ru	2957
 真我	zhen wo	2947
 熊出没之神奇宝物	xiong chu mo zhi shen qi bao wu	2947
-我独自升级	wo du zi sheng ji	2874
-心动小镇	xin dong xiao zhen	2862
+幽灵外卖	you ling wai mai	2922
+混合专家模型	hun he zhuan jia mo xing	2878
 饥困荒野	ji kun huang ye	2836
-天问二号	tian wen er hao	2835
 涩谷事变	se gu shi bian	2827
-地下城与勇士起源	di xia cheng yu yong shi qi yuan	2824
+提示词注入	ti shi ci zhu ru	2824
 自进化	zi jin hua	2818
-极限竞速地平线	ji xian jing su di ping xian	2771
+装甲核心	zhuang jia he xin	2748
 小米眼镜	xiao mi yan jing	2747
 神舟二十三号	shen zhou er shi san hao	2747
+我独自升级	wo du zi sheng ji	2744
 青之箱	qing zhi xiang	2733
-阿凡达火与烬	a fan da huo yu jin	2708
-模型越狱	mo xing yue yu	2696
-蜘蛛侠纵横宇宙	zhi zhu xia zong heng yu zhou	2695
-九重紫	jiu chong zi	2683
-高斯泼溅	gao si po jian	2676
-长安二十四计	chang an er shi si ji	2670
+心动小镇	xin dong xiao zhen	2733
+天问二号	tian wen er hao	2707
+坂本日常	ban ben ri chang	2703
+地下城与勇士起源	di xia cheng yu yong shi qi yuan	2696
 豆包座舱	dou bao zuo cang	2662
-装腔启示录	zhuang qiang qi shi lu	2644
-主播女孩重度依赖	zhu bo nv hai zhong du yi lai	2644
+极限竞速地平线	ji xian jing su di ping xian	2646
 磁轴键盘	ci zhou jian pan	2627
-编码智能体	bian ma zhi neng ti	2533
+高斯泼溅	gao si po jian	2603
+阿凡达火与烬	a fan da huo yu jin	2585
+模型越狱	mo xing yue yu	2574
+沉浸式翻译	chen jin shi fan yi	2574
+蜘蛛侠纵横宇宙	zhi zhu xia zong heng yu zhou	2573
+主播女孩重度依赖	zhu bo nv hai zhong du yi lai	2572
+九重紫	jiu chong zi	2561
+黎明行者之血	li ming xing zhe zhi xue	2538
 喜剧大会	xi ju da hui	2520
-淡人	dan ren	2517
-沉浸式翻译	chen jin shi fan yi	2516
 豆包输入法	dou bao shu ru fa	2516
-蓝色星原旅谣	lan se xing yuan lv yao	2503
-消逝的光芒困兽	xiao shi de guang mang kun shou	2502
-蔚来智驾	wei lai zhi jia	2490
+装腔启示录	zhuang qiang qi shi lu	2501
 文本转语音	wen ben zhuan yu yin	2462
-智能体强化学习	zhi neng ti qiang hua xue xi	2462
 端侧推理	duan ce tui li	2458
 美顺与长生	mei shun yu chang sheng	2458
-智界汽车	zhi jie qi che	2453
+长安二十四计	chang an er shi si ji	2457
 湮灭之潮	yan mie zhi chao	2449
 百花杀	bai hua sha	2436
 低智商犯罪	di zhi shang fan zui	2436
-多模态智能体	duo mo tai zhi neng ti	2427
-魔法工艺	mo fa gong yi	2422
-我的人间烟火	wo de ren jian yan huo	2414
+消逝的光芒困兽	xiao shi de guang mang kun shou	2434
+淡人	dan ren	2403
+蓝色星原旅谣	lan se xing yuan lv yao	2390
 恐鬼症	kong gui zheng	2378
 凹凸世界	ao tu shi jie	2378
+蔚来智驾	wei lai zhi jia	2378
 雀魂麻将	que hun ma jiang	2378
 风暴之城	feng bao zhi cheng	2378
 咩咩启示录	mie mie qi shi lu	2378
 饥荒联机版	ji huang lian ji ban	2378
 方舟生存飞升	fang zhou sheng cun fei sheng	2378
 使命召唤现代战争	shi ming zhao huan xian dai zhan zheng	2378
-三国谋定天下	san guo mou ding tian xia	2363
-深岩银河	shen yan yin he	2351
-稀疏注意力	xi shu zhu yi li	2350
+智界汽车	zhi jie qi che	2342
 方程豹钛三	fang cheng bao tai san	2338
-原生多模态	yuan sheng duo mo tai	2324
-流式推理	liu shi tui li	2316
-度华年	du hua nian	2287
-胆大党	dan da dang	2287
-命运扳机	ming yun ban ji	2287
-锦月如歌	jin yue ru ge	2287
-我推的孩子	wo tui de hai zi	2287
-九龙城寨之围城	jiu long cheng zhai zhi wei cheng	2287
+智能体强化学习	zhi neng ti qiang hua xue xi	2329
+文生音乐	wen sheng yin yue	2320
+紫色大丽花	zi se da li hua	2320
+多模态智能体	duo mo tai zhi neng ti	2317
+我的人间烟火	wo de ren jian yan huo	2305
+魔法工艺	mo fa gong yi	2291
 登陆少年	deng lu shao nian	2280
-引望	yin wang	2275
-耳夹式耳机	er jia shi er ji	2275
-中国航展	zhong guo hang zhan	2267
 人偏肺病毒	ren pian fei bing du	2258
-智能体协作	zhi neng ti xie zuo	2249
+三国谋定天下	san guo mou ding tian xia	2256
+米村拌饭	mi cun ban fan	2244
 今日水印相机	jin ri shui yin xiang ji	2244
-紫色大丽花	zi se da li hua	2240
 苏新皓	su xin hao	2236
 恶意不息	e yi bu xi	2236
 名侦探的假期	ming zhen tan de jia qi	2236
 彩虹六号围攻	cai hong liu hao wei gong	2236
 使命召唤战争地带	shi ming zhao huan zhan zheng di dai	2236
-提示词注入攻击	ti shi ci zhu ru gong ji	2203
-火炬之光无限	huo ju zhi guang wu xian	2200
-甲贺忍蛙	jia he ren wa	2173
+深岩银河	shen yan yin he	2224
+原生多模态	yuan sheng duo mo tai	2219
+流式推理	liu shi tui li	2191
+智能体协作	zhi neng ti xie zuo	2188
+度华年	du hua nian	2183
+胆大党	dan da dang	2183
+命运扳机	ming yun ban ji	2183
+锦月如歌	jin yue ru ge	2183
+我推的孩子	wo tui de hai zi	2183
+九龙城寨之围城	jiu long cheng zhai zhi wei cheng	2183
+宝可梦卡牌	bao ke meng ka pai	2178
+稀疏注意力	xi shu zhu yi li	2163
 奕境	yi jing	2151
 壁纸引擎	bi zhi yin qing	2142
 赛博算命	sai bo suan ming	2138
+甲贺忍蛙	jia he ren wa	2114
+引望	yin wang	2094
+耳夹式耳机	er jia shi er ji	2094
 凸变英雄	tu bian ying xiong	2093
 邪恶冥刻	xie e ming ke	2093
-红队测试	hong dui ce shi	2086
-外卖刺客	wai mai ci ke	2058
-黎明行者之血	li ming xing zhe zhi xue	2058
-岚图泰山	lan tu tai shan	2039
+中国航展	zhong guo hang zhan	2086
+火炬之光无限	huo ju zhi guang wu xian	2081
 向量嵌入	xiang liang qian ru	2036
 人类迷惑行为	ren lei mi huo xing wei	2036
-个人智能体	ge ren zhi neng ti	2031
-智能戒指	zhi neng jie zhi	2028
-桃源深处有人家	tao yuan shen chu you ren jia	1980
+提示词注入攻击	ti shi ci zhu ru gong ji	2028
+外卖刺客	wai mai ci ke	2002
+香格里拉边境	xiang ge li la bian jing	1978
 强爽	qiang shuang	1951
+个人智能体	ge ren zhi neng ti	1922
+红队测试	hong dui ce shi	1920
 柳舟记	liu zhou ji	1916
-生成式界面	sheng cheng shi jie mian	1911
-美职篮全明星	mei zhi lan quan ming xing	1911
-美职篮巅峰对决	mei zhi lan dian feng dui jue	1911
-实时推理	shi shi tui li	1893
 职场黑话	zhi chang hei hua	1893
 禁闭求生	jin bi qiu sheng	1880
 隔空充电	ge kong chong dian	1880
 人类一败涂地	ren lei yi bai tu di	1880
 刺客信条英灵殿	ci ke xin tiao ying ling dian	1880
-书卷一梦	shu juan yi meng	1863
-高智姐感	gao zhi jie gan	1863
-娜然	na ran	1840
-漫威斗魂	man wei dou hun	1836
-红魔手机	hong mo shou ji	1822
-千寻智能	qian xun zhi neng	1805
-微信输入法	wei xin shu ru fa	1793
-星际异端先知	xing ji yi duan xian zhi	1791
+岚图泰山	lan tu tai shan	1877
+智能戒指	zhi neng jie zhi	1866
+桃源深处有人家	tao yuan shen chu you ren jia	1822
+实时推理	shi shi tui li	1791
+娜然	na ran	1790
+漫威斗魂	man wei dou hun	1786
 酷态科	ku tai ke	1773
 优图实验室	you tu shi yan shi	1773
+启境汽车	qi jing qi che	1760
+生成式界面	sheng cheng shi jie mian	1758
+美职篮全明星	mei zhi lan quan ming xing	1758
+美职篮巅峰对决	mei zhi lan dian feng dui jue	1758
 命运群星	ming yun qun xing	1751
-键值缓存	jian zhi huan cun	1751
-早春晴朗	zao chun qing lang	1741
-开源芯片	kai yuan xin pian	1724
-决策智能	jue ce zhi neng	1680
+书卷一梦	shu juan yi meng	1714
+高智姐感	gao zhi jie gan	1714
+微信输入法	wei xin shu ru fa	1712
+黄霄雲	huang xiao yun	1680
 青龙面板	qing long mian ban	1680
-多模态嵌入	duo mo tai qian ru	1680
 东北霍格沃茨	dong bei huo ge wo ci	1680
-异步强化学习	yi bu qiang hua xue xi	1680
-刺客信条幻景	ci ke xin tiao huan jing	1677
+红魔手机	hong mo shou ji	1677
+千寻智能	qian xun zhi neng	1661
 红果漫剧	hong guo man ju	1661
-国家医保服务平台	guo jia yi bao fu wu ping tai	1646
-模力方舟	mo li fang zhou	1640
-陪伴机器人	pei ban ji qi ren	1629
-蜘蛛侠超越宇宙	zhi zhu xia chao yue yu zhou	1629
+键值缓存	jian zhi huan cun	1657
+星际异端先知	xing ji yi duan xian zhi	1648
+决策智能	jue ce zhi neng	1634
+多模态嵌入	duo mo tai qian ru	1634
+全双工语音	quan shuang gong yu yin	1631
 国家网络身份认证	guo jia wang luo shen fen ren zheng	1610
+早春晴朗	zao chun qing lang	1602
+异步强化学习	yi bu qiang hua xue xi	1589
+开源芯片	kai yuan xin pian	1586
+国家医保服务平台	guo jia yi bao fu wu ping tai	1572
 太空狼人杀	tai kong lang ren sha	1560
-夺宝奇兵古老之圈	duo bao qi bing gu lao zhi quan	1551
-翼龙无人机	yi long wu ren ji	1548
+模力方舟	mo li fang zhou	1552
+刺客信条幻景	ci ke xin tiao huan jing	1544
 森空岛	sen kong dao	1524
 影石	ying shi	1517
-弈仙牌	yi xian pai	1512
-暗河传	an he zhuan	1512
-赛博飞升	sai bo fei sheng	1512
-单身即地狱	dan shen ji di yu	1512
-阿凡达水之道	a fan da shui zhi dao	1512
-技术债	ji shu zhai	1504
-抗量子签名	kang liang zi qian ming	1476
-巴别塔圣歌	ba bie ta sheng ge	1396
-含人量	han ren liang	1394
-讯飞医疗	xun fei yi liao	1394
-混团世界杯	hun tuan shi jie bei	1394
-蚂蚁阿福	ma yi a fu	1341
-峰飞	feng fei	1336
-国家数据集团	guo jia shu ju ji tuan	1219
-终末的女武神	zhong mo de nv wu shen	1219
-土豆兄弟史前惧兽	tu dou xiong di shi qian ju shou	1219
+夺宝奇兵古老之圈	duo bao qi bing gu lao zhi quan	1509
+陪伴机器人	pei ban ji qi ren	1499
+蜘蛛侠超越宇宙	zhi zhu xia chao yue yu zhou	1499
+蓝眼武士	lan yan wu shi	1480
+翼龙无人机	yi long wu ren ji	1425
+弈仙牌	yi xian pai	1392
+暗河传	an he zhuan	1392
+赛博飞升	sai bo fei sheng	1392
+单身即地狱	dan shen ji di yu	1392
+阿凡达水之道	a fan da shui zhi dao	1392
+技术债	ji shu zhai	1384
+抗量子签名	kang liang zi qian ming	1358
+巴别塔圣歌	ba bie ta sheng ge	1285
+含人量	han ren liang	1283
+讯飞医疗	xun fei yi liao	1283
+混团世界杯	hun tuan shi jie bei	1283
+蚂蚁阿福	ma yi a fu	1234
+峰飞	feng fei	1229
+国家数据集团	guo jia shu ju ji tuan	1122
+终末的女武神	zhong mo de nv wu shen	1122
+土豆兄弟史前惧兽	tu dou xiong di shi qian ju shou	1122
 后室	hou shi	523
 喜人	xi ren	389
 痛车	tong che	182

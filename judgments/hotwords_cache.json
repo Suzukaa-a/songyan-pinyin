@@ -276,6 +276,28 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "全双工语音": {
+      "pinyin": "quan shuang gong yu yin",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.56,
+      "p_valid": 0.9,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
+    },
+    "具身大模型": {
+      "pinyin": "ju shen da mo xing",
+      "tier": "trend",
+      "reason": "tech",
+      "p_useful": 0.776,
+      "p_valid": 0.906,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "green",
+      "decided_at": "2027-01-01"
+    },
     "决策智能": {
       "pinyin": "jue ce zhi neng",
       "tier": "niche",
@@ -451,6 +473,17 @@
       "p_risk": 0.02,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "启境汽车": {
+      "pinyin": "qi jing qi che",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.55,
+      "p_valid": 0.92,
+      "p_ad": 0.08,
+      "p_risk": 0.01,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
     },
     "吸血鬼幸存者": {
       "pinyin": "xi xue gui xing cun zhe",
@@ -628,6 +661,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "坂本日常": {
+      "pinyin": "ban ben ri chang",
+      "tier": "trend",
+      "reason": "ip",
+      "p_useful": 0.722,
+      "p_valid": 0.916,
+      "p_ad": 0.03,
+      "p_risk": 0.08,
+      "zone": "green",
+      "decided_at": "2027-01-01"
+    },
     "壁纸引擎": {
       "pinyin": "bi zhi yin qing",
       "tier": "trend",
@@ -760,6 +804,17 @@
       "zone": "green",
       "decided_at": "2026-12-08"
     },
+    "宝可梦卡牌": {
+      "pinyin": "bao ke meng ka pai",
+      "tier": "niche",
+      "reason": "gray_ok:game",
+      "p_useful": 0.62,
+      "p_valid": 0.88,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
+    },
     "实时推理": {
       "pinyin": "shi shi tui li",
       "tier": "niche",
@@ -792,6 +847,17 @@
       "p_risk": 0.0,
       "zone": "green",
       "decided_at": "2026-12-11"
+    },
+    "小鹏机器人": {
+      "pinyin": "xiao peng ji qi ren",
+      "tier": "trend",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.7,
+      "p_valid": 0.9,
+      "p_ad": 0.04,
+      "p_risk": 0.01,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
     },
     "岚图泰山": {
       "pinyin": "lan tu tai shan",
@@ -1133,6 +1199,17 @@
       "p_risk": 0.02,
       "zone": "gray_approved",
       "decided_at": "2026-12-25"
+    },
+    "文生音乐": {
+      "pinyin": "wen sheng yin yue",
+      "tier": "niche",
+      "reason": "gray_ok:tech",
+      "p_useful": 0.64,
+      "p_valid": 0.84,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
     },
     "方程豹钛三": {
       "pinyin": "fang cheng bao tai san",
@@ -1706,6 +1783,17 @@
       "zone": "green",
       "decided_at": "2026-12-11"
     },
+    "米村拌饭": {
+      "pinyin": "mi cun ban fan",
+      "tier": "niche",
+      "reason": "gray_ok:society",
+      "p_useful": 0.59,
+      "p_valid": 0.9,
+      "p_ad": 0.1,
+      "p_risk": 0.01,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
+    },
     "紫色大丽花": {
       "pinyin": "zi se da li hua",
       "tier": "niche",
@@ -1914,6 +2002,17 @@
       "p_risk": 0.03,
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
+    },
+    "蓝眼武士": {
+      "pinyin": "lan yan wu shi",
+      "tier": "niche",
+      "reason": "gray_ok:ip",
+      "p_useful": 0.55,
+      "p_valid": 0.92,
+      "p_ad": 0.02,
+      "p_risk": 0.12,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
     },
     "蓝色星原旅谣": {
       "pinyin": "lan se xing yuan lv yao",
@@ -2289,6 +2388,17 @@
       "zone": "gray_approved",
       "decided_at": "2026-12-08"
     },
+    "香格里拉边境": {
+      "pinyin": "xiang ge li la bian jing",
+      "tier": "niche",
+      "reason": "gray_ok:ip",
+      "p_useful": 0.62,
+      "p_valid": 0.95,
+      "p_ad": 0.02,
+      "p_risk": 0.06,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
+    },
     "高斯泼溅": {
       "pinyin": "gao si po jian",
       "tier": "niche",
@@ -2321,6 +2431,17 @@
       "p_risk": 0.03,
       "zone": "gray_approved",
       "decided_at": "2026-12-11"
+    },
+    "黄霄雲": {
+      "pinyin": "huang xiao yun",
+      "tier": "niche",
+      "reason": "gray_ok:person",
+      "p_useful": 0.52,
+      "p_valid": 0.9,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "gray_approved",
+      "decided_at": "2027-01-01"
     },
     "黎明行者之血": {
       "pinyin": "li ming xing zhe zhi xue",
@@ -2534,6 +2655,15 @@
       "p_risk": 0.3,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "三亚酒店协会": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.25,
+      "p_valid": 0.6,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "三体短篇集": {
       "reason": "gray_rej:fragment",
@@ -3264,6 +3394,15 @@
       "zone": "red",
       "decided_at": "2026-12-11"
     },
+    "云海奇观": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "云诺千山": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -3642,6 +3781,15 @@
       "zone": "red",
       "decided_at": "2026-12-16"
     },
+    "仿生手": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.43,
+      "p_valid": 0.78,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
+    },
     "企业智能": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -3732,6 +3880,15 @@
       "zone": "red",
       "decided_at": "2026-12-11"
     },
+    "伤口与绷带": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.5,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "伦敦只有谋杀": {
       "reason": "r1_red:translit",
       "p_useful": 0.15,
@@ -3794,6 +3951,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "低精力": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.5,
+      "p_valid": 0.63,
+      "p_ad": 0.04,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
     },
     "低精度异步": {
       "reason": "r1_red:fragment",
@@ -4344,6 +4510,15 @@
       "zone": "red",
       "decided_at": "2026-12-29"
     },
+    "全国报销": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.5,
+      "p_ad": 0.15,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "全昭映": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -4370,6 +4545,15 @@
       "p_risk": 0.01,
       "zone": "red",
       "decided_at": "2026-12-27"
+    },
+    "公主骑士的小白脸": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "公募投顾": {
       "reason": "red:niche",
@@ -4406,6 +4590,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "具身偶像": {
+      "reason": "red:tech",
+      "p_useful": 0.426,
+      "p_valid": 0.72,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "养了个猫": {
       "reason": "r1_red:niche",
@@ -4749,6 +4942,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "刘方慈": {
+      "reason": "r1_red:safety_privacy",
+      "p_useful": 0.1,
+      "p_valid": 0.6,
+      "p_ad": 0.02,
+      "p_risk": 0.3,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "刘颖旋": {
       "reason": "r1_red:niche",
       "p_useful": 0.05,
@@ -5037,6 +5239,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "医疗保障法": {
+      "reason": "red:society",
+      "p_useful": 0.396,
+      "p_valid": 0.856,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "十万狂花入梦来": {
       "reason": "r1_red:webnovel",
       "p_useful": 0.25,
@@ -5090,6 +5301,15 @@
       "p_risk": 0.02,
       "zone": "gray_rejected",
       "decided_at": "2026-12-21"
+    },
+    "升旗敬礼": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "升降梯外": {
       "reason": "r1_red:fragment",
@@ -5252,6 +5472,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-16"
+    },
+    "历史之眼": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "原子发布": {
       "reason": "r1_red:fragment",
@@ -5432,6 +5661,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "发钱老板": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "变声狼人杀": {
       "reason": "r1_red:game",
@@ -5837,6 +6075,15 @@
       "p_risk": 0.02,
       "zone": "red",
       "decided_at": "2026-12-27"
+    },
+    "启程的魔王城": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "吴品洁": {
       "reason": "r1_red:person",
@@ -6296,6 +6543,15 @@
       "p_risk": 0.02,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "在意的人不是他": {
+      "reason": "r1_red:sentence",
+      "p_useful": 0.2,
+      "p_valid": 0.35,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "在线空间记忆": {
       "reason": "r1_red:fragment",
@@ -6855,6 +7111,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "天价套房": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.15,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "天天爱数独": {
       "reason": "red:niche",
       "p_useful": 0.398,
@@ -7178,6 +7443,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "嫣然天使医院": {
+      "reason": "red:fragment",
+      "p_useful": 0.388,
+      "p_valid": 0.676,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "子夜归": {
       "reason": "r1_red:niche",
@@ -7656,6 +7930,15 @@
       "zone": "red",
       "decided_at": "2026-12-11"
     },
+    "导演奶奶": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "射龙门": {
       "reason": "r1_red:niche",
       "p_useful": 0.08,
@@ -7682,6 +7965,15 @@
       "p_risk": 0.45,
       "zone": "veto",
       "decided_at": "2026-12-08"
+    },
+    "小型模块化反应堆": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.58,
+      "p_valid": 0.78,
+      "p_ad": 0.02,
+      "p_risk": 0.03,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
     },
     "小城良方": {
       "reason": "r1_red:niche",
@@ -7799,6 +8091,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "尤里卡的哈气咪": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "就业优先": {
       "reason": "r1_red:fragment",
@@ -7998,6 +8299,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "巨人大小姐": {
+      "reason": "red:niche",
+      "p_useful": 0.36,
+      "p_valid": 0.768,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "巨骨舌鱼": {
       "reason": "red:niche",
       "p_useful": 0.228,
@@ -8096,6 +8406,15 @@
       "p_risk": 0.03,
       "zone": "red",
       "decided_at": "2026-12-16"
+    },
+    "平屋小品": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "年少的朋友": {
       "reason": "r1_red:fragment",
@@ -8412,6 +8731,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "开篇先清朗": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.4,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "异世界悠闲农家": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -8420,6 +8748,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "异世界转生骚动记": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "异于天堂": {
       "reason": "r1_red:niche",
@@ -9087,6 +9424,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "我与悠哥哥": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.12,
+      "p_valid": 0.4,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "我们不是什么": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -9095,6 +9441,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "我们生活在南京": {
+      "reason": "red:webnovel",
+      "p_useful": 0.45,
+      "p_valid": 0.884,
+      "p_ad": 0.03,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "我们的蓝调时光": {
       "reason": "r1_red:niche",
@@ -9420,6 +9775,15 @@
       "zone": "red",
       "decided_at": "2026-12-29"
     },
+    "手搓软件": {
+      "reason": "gray_rej:slang",
+      "p_useful": 0.45,
+      "p_valid": 0.65,
+      "p_ad": 0.03,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
+    },
     "手机推送": {
       "reason": "r1_red:fragment",
       "p_useful": 0.3,
@@ -9564,6 +9928,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "抗癌针": {
+      "reason": "red:fragment",
+      "p_useful": 0.388,
+      "p_valid": 0.63,
+      "p_ad": 0.1,
+      "p_risk": 0.06,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "抗菌肽搜索": {
       "reason": "r1_red:niche",
       "p_useful": 0.2,
@@ -9609,6 +9982,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "押韵祝福": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "拆就是这一张": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -9626,6 +10008,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "拉面赤猫": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.22,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "拐弯枪": {
       "reason": "r2_safety_veto:safety_violence",
@@ -9689,6 +10080,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-29"
+    },
+    "挂机王座": {
+      "reason": "r1_red:ad_spam",
+      "p_useful": 0.15,
+      "p_valid": 0.5,
+      "p_ad": 0.4,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "指定评论": {
       "reason": "r1_red:fragment",
@@ -9887,6 +10287,15 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-13"
+    },
+    "摇滚圣徒": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "摇道至圣": {
       "reason": "r1_red:niche",
@@ -10194,6 +10603,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "新奥特曼": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.51,
+      "p_valid": 0.76,
+      "p_ad": 0.03,
+      "p_risk": 0.03,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
+    },
     "新宿决战": {
       "reason": "gray_rej:ip",
       "p_useful": 0.54,
@@ -10203,6 +10621,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "新年启新程": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.45,
+      "p_ad": 0.1,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "新瓶颈": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -10211,6 +10638,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "新美味大挑战": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "新聊斋": {
       "reason": "gray_rej:niche",
@@ -10383,6 +10819,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "无烟世代": {
+      "reason": "red:fragment",
+      "p_useful": 0.404,
+      "p_valid": 0.728,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "无相刀": {
       "reason": "r1_red:game",
       "p_useful": 0.25,
@@ -10436,6 +10881,15 @@
       "p_risk": 0.01,
       "zone": "red",
       "decided_at": "2026-12-16"
+    },
+    "既然要画恋爱漫画": {
+      "reason": "r1_red:sentence",
+      "p_useful": 0.15,
+      "p_valid": 0.3,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "日本三国": {
       "reason": "r1_red:niche",
@@ -10679,6 +11133,15 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-13"
+    },
+    "智元": {
+      "reason": "gray_rej:tech",
+      "p_useful": 0.52,
+      "p_valid": 0.68,
+      "p_ad": 0.04,
+      "p_risk": 0.0,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
     },
     "智能体内存": {
       "reason": "red:niche",
@@ -11040,6 +11503,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "末世孤雄": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.15,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "末世神枪": {
       "reason": "r1_red:niche",
       "p_useful": 0.3,
@@ -11354,6 +11826,15 @@
       "p_risk": 0.1,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "杀手寓言": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.35,
+      "p_valid": 0.88,
+      "p_ad": 0.02,
+      "p_risk": 0.15,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
     },
     "杀手旅店": {
       "reason": "r1_red:niche",
@@ -11796,6 +12277,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "林宜瑾": {
+      "reason": "r1_safety_veto:safety_pol",
+      "p_useful": 0.1,
+      "p_valid": 0.6,
+      "p_ad": 0.02,
+      "p_risk": 0.5,
+      "zone": "veto",
+      "decided_at": "2027-01-01"
+    },
     "林家正": {
       "reason": "r1_red:niche",
       "p_useful": 0.08,
@@ -12174,6 +12664,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "椰仔": {
+      "reason": "red:tech",
+      "p_useful": 0.348,
+      "p_valid": 0.644,
+      "p_ad": 0.2,
+      "p_risk": 0.01,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "椰子相机": {
       "reason": "red:niche",
       "p_useful": 0.318,
@@ -12318,6 +12817,15 @@
       "zone": "veto",
       "decided_at": "2026-12-08"
     },
+    "欢迎光临艾德小店": {
+      "reason": "r1_red:sentence",
+      "p_useful": 0.15,
+      "p_valid": 0.35,
+      "p_ad": 0.15,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "欧洲中转": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -12380,6 +12888,15 @@
       "p_risk": 0.1,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "残月下的梅赛德斯": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "殷玮": {
       "reason": "r1_red:safety_privacy",
@@ -12831,6 +13348,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "淘气刀剑乱舞": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "淡江大桥": {
       "reason": "r1_red:region_tw",
       "p_useful": 0.1,
@@ -13038,6 +13564,15 @@
       "zone": "red",
       "decided_at": "2026-12-13"
     },
+    "漫画群星大集结": {
+      "reason": "r1_red:game",
+      "p_useful": 0.25,
+      "p_valid": 0.65,
+      "p_ad": 0.35,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "潜在知识": {
       "reason": "r1_red:fragment",
       "p_useful": 0.25,
@@ -13118,6 +13653,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-11"
+    },
+    "火柴人大乱斗": {
+      "reason": "red:niche",
+      "p_useful": 0.356,
+      "p_valid": 0.744,
+      "p_ad": 0.35,
+      "p_risk": 0.07,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "火柴盒大电影": {
       "reason": "r1_red:niche",
@@ -13353,6 +13897,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "爱情接合器": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "爱情没有神话": {
       "reason": "r1_red:sentence",
       "p_useful": 0.1,
@@ -13379,6 +13932,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "爸爸的家": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.5,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "牡丹配青竹": {
       "reason": "r1_red:fragment",
@@ -13469,6 +14031,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "猫与龙": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.5,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "猫咪整理师": {
       "reason": "r1_red:niche",
@@ -13730,6 +14301,15 @@
       "p_risk": 0.15,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "生娃红包": {
+      "reason": "gray_rej:fragment",
+      "p_useful": 0.35,
+      "p_valid": 0.6,
+      "p_ad": 0.08,
+      "p_risk": 0.05,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
     },
     "生存日志": {
       "reason": "r1_red:fragment",
@@ -14207,6 +14787,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "睡佛": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.2,
+      "p_valid": 0.65,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "矢板明夫": {
       "reason": "r1_red:niche",
@@ -15234,6 +15823,15 @@
       "zone": "red",
       "decided_at": "2026-12-16"
     },
+    "结界师的一轮华": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "给你宇宙": {
       "reason": "r1_red:niche",
       "p_useful": 0.15,
@@ -15477,6 +16075,15 @@
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
     },
+    "羊蹄美甲": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.45,
+      "p_ad": 0.15,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "美丽岛事件": {
       "reason": "r1_safety_veto:safety_pol",
       "p_useful": 0.1,
@@ -15503,6 +16110,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "美好的异界": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.1,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "美式执法": {
       "reason": "red:safety_pol",
@@ -15566,6 +16182,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-19"
+    },
+    "翻页时钟": {
+      "reason": "red:niche",
+      "p_useful": 0.246,
+      "p_valid": 0.712,
+      "p_ad": 0.2,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "老奶奶侦探社": {
       "reason": "red:niche",
@@ -15692,6 +16317,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "胡胡乐": {
+      "reason": "r1_red:game",
+      "p_useful": 0.15,
+      "p_valid": 0.55,
+      "p_ad": 0.4,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "胡闹厨房全都好吃": {
       "reason": "gray_rej:game",
@@ -16044,6 +16678,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "芳名三九": {
+      "reason": "gray_rej:niche",
+      "p_useful": 0.45,
+      "p_valid": 0.78,
+      "p_ad": 0.06,
+      "p_risk": 0.02,
+      "zone": "gray_rejected",
+      "decided_at": "2027-01-01"
+    },
     "苍穹浩瀚": {
       "reason": "red:niche",
       "p_useful": 0.314,
@@ -16070,6 +16713,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "茉莉花官吏传": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.25,
+      "p_valid": 0.65,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "茫然女王": {
       "reason": "r1_red:niche",
@@ -16232,6 +16884,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "落语朱音": {
+      "reason": "red:ip",
+      "p_useful": 0.414,
+      "p_valid": 0.806,
+      "p_ad": 0.05,
+      "p_risk": 0.02,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "落逝录": {
       "reason": "r1_red:niche",
@@ -16485,6 +17146,15 @@
       "zone": "red",
       "decided_at": "2026-12-23"
     },
+    "蝙蝠杀手": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.18,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "蟑螂哥": {
       "reason": "r1_red:niche",
       "p_useful": 0.25,
@@ -16673,6 +17343,15 @@
       "p_risk": 0.0,
       "zone": "gray_rejected",
       "decided_at": "2026-12-08"
+    },
+    "角色编辑器": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.3,
+      "p_valid": 0.45,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "角落生物": {
       "reason": "red:niche",
@@ -16872,6 +17551,15 @@
       "zone": "red",
       "decided_at": "2026-12-29"
     },
+    "诸神阵法": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.55,
+      "p_ad": 0.15,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "诺亚人间体": {
       "reason": "red:niche",
       "p_useful": 0.228,
@@ -16934,6 +17622,15 @@
       "p_risk": 0.3,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "谭秦东事件": {
+      "reason": "r1_safety_veto:safety_pol",
+      "p_useful": 0.25,
+      "p_valid": 0.7,
+      "p_ad": 0.02,
+      "p_risk": 0.45,
+      "zone": "veto",
+      "decided_at": "2027-01-01"
     },
     "谷江山": {
       "reason": "red:person",
@@ -17339,6 +18036,15 @@
       "p_risk": 0.05,
       "zone": "red",
       "decided_at": "2026-12-29"
+    },
+    "超分放大视频图片": {
+      "reason": "r1_red:fragment",
+      "p_useful": 0.15,
+      "p_valid": 0.3,
+      "p_ad": 0.3,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "超导转变温度": {
       "reason": "red:niche",
@@ -17780,6 +18486,15 @@
       "p_risk": 0.02,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "迷途偶像地狱变": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.18,
+      "p_valid": 0.55,
+      "p_ad": 0.05,
+      "p_risk": 0.1,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "迷雾与钢铁": {
       "reason": "r1_red:niche",
@@ -18582,6 +19297,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "阿尔卡纳蒂亚": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.2,
+      "p_valid": 0.6,
+      "p_ad": 0.05,
+      "p_risk": 0.0,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "阿拉伯联合酋长国": {
       "reason": "r1_red:fragment",
       "p_useful": 0.15,
@@ -19221,6 +19945,15 @@
       "zone": "red",
       "decided_at": "2026-12-08"
     },
+    "风之继承者": {
+      "reason": "r1_red:niche",
+      "p_useful": 0.15,
+      "p_valid": 0.5,
+      "p_ad": 0.05,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
+    },
     "风险管控文件": {
       "reason": "r1_red:fragment",
       "p_useful": 0.08,
@@ -19670,6 +20403,15 @@
       "p_risk": 0.0,
       "zone": "red",
       "decided_at": "2026-12-08"
+    },
+    "鸭有钱途": {
+      "reason": "r1_red:game",
+      "p_useful": 0.12,
+      "p_valid": 0.5,
+      "p_ad": 0.45,
+      "p_risk": 0.05,
+      "zone": "red",
+      "decided_at": "2027-01-01"
     },
     "鸭肉串": {
       "reason": "r1_red:fragment",
