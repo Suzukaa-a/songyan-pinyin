@@ -11,10 +11,15 @@ Covers:
 """
 from __future__ import annotations
 
+import concurrent.futures
+import datetime as dt
 import json
 import sys
 import tempfile
+import threading
+import time
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -56,6 +61,418 @@ class HotwordsSourcesTests(unittest.TestCase):
         self.assertIsNone(src.clean_entity_term("封总，太太想跟你离婚很久了"))
         self.assertIsNone(src.clean_entity_term("2026年电影列表"))
         self.assertIsNone(src.clean_entity_term("单"))
+
+    def test_multi_endpoint_fetchers_preserve_deterministic_order_and_outputs(self) -> None:
+        # 1. fetch_steam_cn: earlier endpoints sleep longer so responses finish out of order,
+        # yet deduplication and rank scores must follow exact original endpoint order.
+        def fake_steam_get(url: str, **_kwargs):
+            if "featuredcategories" in url:
+                time.sleep(0.04)
+                return {
+                    "top_sellers": {"items": [{"name": "黑神话：悟空"}, {"name": "艾尔登法环"}]},
+                    "new_releases": {"items": [{"name": "饥荒联机版"}]},
+                }
+            if "filter=topsellers" in url and "start=0" in url:
+                time.sleep(0.03)
+                return {"items": [{"name": "艾尔登法环"}, {"name": "赛博朋克"}]}
+            if "filter=topsellers" in url and "start=100" in url:
+                time.sleep(0.02)
+                return {"items": [{"name": "怪物猎人"}]}
+            if "filter=popularwishlist" in url:
+                time.sleep(0.01)
+                return {"items": [{"name": "黑神话：悟空"}, {"name": "空洞骑士"}]}
+            if "filter=popularnew" in url:
+                return {"items": [{"name": "星露谷物语"}]}
+            raise AssertionError(f"unexpected steam url: {url}")
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=fake_steam_get),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities, titles, reps = src.fetch_steam_cn()
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("steam_cn", True, 7)])
+            # Raw list order across the 5 endpoints:
+            # 0: 黑神话悟空, 1: 艾尔登法环, 2: 饥荒联机版,
+            # 3: 艾尔登法环 (dup), 4: 赛博朋克, 5: 怪物猎人,
+            # 6: 黑神话悟空 (dup), 7: 空洞骑士, 8: 星露谷物语
+            self.assertEqual(
+                [(e.term, e.score) for e in entities],
+                [
+                    ("黑神话悟空", 150.0),
+                    ("艾尔登法环", 149.0),
+                    ("饥荒联机版", 148.0),
+                    ("赛博朋克", 146.0),
+                    ("怪物猎人", 145.0),
+                    ("空洞骑士", 143.0),
+                    ("星露谷物语", 142.0),
+                ],
+            )
+
+        # 2. fetch_zhwiki_top: normal window does NOT fetch offset days+1;
+        # when an offset fails, fallback days+1 IS fetched and aggregated deterministically.
+        today = dt.datetime.now(dt.timezone.utc).date()
+        day_urls = {
+            offset: (
+                "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+                f"zh.wikipedia/all-access/{d.year:04d}/{d.month:02d}/{d.day:02d}"
+            )
+            for offset in range(1, 5)
+            for d in (today - dt.timedelta(days=offset),)
+        }
+        seen_urls: list[str] = []
+        seen_lock = threading.Lock()
+
+        def fake_zhwiki_ok(url: str, **_kwargs):
+            with seen_lock:
+                seen_urls.append(url)
+            if url == day_urls[1]:
+                time.sleep(0.03)
+                return {"items": [{"articles": [{"article": "深度求索", "views": 12000}, {"article": "黑神话悟空", "views": 9000}]}]}
+            if url == day_urls[2]:
+                time.sleep(0.01)
+                return {"items": [{"articles": [{"article": "深度求索", "views": 10000}]}]}
+            if url == day_urls[3]:
+                return {"items": [{"articles": [{"article": "黑神话悟空", "views": 15000}]}]}
+            raise AssertionError(f"fallback offset should not be fetched: {url}")
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=fake_zhwiki_ok),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities, _, reps = src.fetch_zhwiki_top(days=3, min_views=8000)
+            self.assertEqual(reps, [src.SourceReport("zhwiki_top", True, 2)])
+            self.assertNotIn(day_urls[4], seen_urls)
+            self.assertEqual(
+                [(e.term, e.score, e.days_seen) for e in entities],
+                [("黑神话悟空", 24000.0, 2), ("深度求索", 22000.0, 2)],
+            )
+
+        fallback_seen: list[str] = []
+
+        def fake_zhwiki_fallback(url: str, **_kwargs):
+            with seen_lock:
+                fallback_seen.append(url)
+            if url == day_urls[1]:
+                raise TimeoutError("day 1 timed out")
+            if url == day_urls[2]:
+                return {"items": [{"articles": [{"article": "深度求索", "views": 11000}]}]}
+            if url == day_urls[3]:
+                return {"items": [{"articles": [{"article": "深度求索", "views": 9000}, {"article": "星露谷物语", "views": 12000}]}]}
+            raise AssertionError(f"unexpected url: {url}")
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=fake_zhwiki_fallback),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities, _, reps = src.fetch_zhwiki_top(days=2, min_views=8000)
+            self.assertIn(day_urls[3], fallback_seen)
+            self.assertEqual(reps, [src.SourceReport("zhwiki_top", True, 2)])
+            self.assertEqual(
+                [(e.term, e.score, e.days_seen) for e in entities],
+                [("深度求索", 20000.0, 2), ("星露谷物语", 12000.0, 1)],
+            )
+
+        # 3. fetch_zhwiki_monthly: aggregates monthly views and days_seen=mseen*10 deterministically.
+        y, m = today.year, today.month
+        month_urls: dict[int, str] = {}
+        for offset in range(1, 5):
+            mm = m - offset
+            yy = y
+            while mm <= 0:
+                mm += 12
+                yy -= 1
+            month_urls[offset] = (
+                "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+                f"zh.wikipedia/all-access/{yy:04d}/{mm:02d}/all-days"
+            )
+
+        def fake_zhwiki_monthly(url: str, **_kwargs):
+            if url == month_urls[1]:
+                time.sleep(0.03)
+                return {"items": [{"articles": [{"article": "深度求索", "views": 60000}]}]}
+            if url == month_urls[2]:
+                time.sleep(0.02)
+                return {"items": [{"articles": [{"article": "深度求索", "views": 50000}, {"article": "黑神话悟空", "views": 70000}]}]}
+            if url == month_urls[3]:
+                time.sleep(0.01)
+                return {"items": [{"articles": [{"article": "黑神话悟空", "views": 80000}]}]}
+            if url == month_urls[4]:
+                return {"items": [{"articles": [{"article": "小众词条", "views": 10000}]}]}
+            raise AssertionError(f"unexpected monthly url: {url}")
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=fake_zhwiki_monthly),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities, _, reps = src.fetch_zhwiki_monthly(months=4, min_views=45000)
+            self.assertEqual(reps, [src.SourceReport("zhwiki_monthly", True, 2)])
+            self.assertEqual(
+                [(e.term, e.score, e.days_seen) for e in entities],
+                [("黑神话悟空", 150000.0, 20), ("深度求索", 110000.0, 20)],
+            )
+
+        # 4. fetch_wiki_top_titles (enwiki_top / jawiki_top): deduplication, rank, and 80-title cap in offset order.
+        en_day1 = today - dt.timedelta(days=1)
+        en_day2 = today - dt.timedelta(days=2)
+        en_url1 = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/{en_day1.year:04d}/{en_day1.month:02d}/{en_day1.day:02d}"
+        en_url2 = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/{en_day2.year:04d}/{en_day2.month:02d}/{en_day2.day:02d}"
+
+        def fake_enwiki(url: str, **_kwargs):
+            if url == en_url1:
+                time.sleep(0.03)
+                articles = [{"article": f"Topic_{i}", "views": 100000} for i in range(1, 76)]
+                return {"items": [{"articles": articles}]}
+            if url == en_url2:
+                articles = [{"article": "Topic_1", "views": 100000}] + [
+                    {"article": f"Day2_{i}", "views": 95000} for i in range(1, 15)
+                ]
+                return {"items": [{"articles": articles}]}
+            raise AssertionError(f"unexpected enwiki url: {url}")
+
+        with mock.patch.object(src, "_http_get_json", side_effect=fake_enwiki):
+            _, titles, reps = src.fetch_enwiki_top(days=2)
+            self.assertEqual(reps, [src.SourceReport("enwiki_top", True, 80)])
+            self.assertEqual(len(titles), 80)
+            self.assertEqual(titles[0], src.RawTitle("Topic 1", "enwiki_top", 1))
+            self.assertEqual(titles[74], src.RawTitle("Topic 75", "enwiki_top", 75))
+            self.assertEqual(titles[75], src.RawTitle("Day2 1", "enwiki_top", 76))
+            self.assertEqual(titles[79], src.RawTitle("Day2 5", "enwiki_top", 80))
+
+        # 5. fetch_hackernews_top Firebase fallback: preserves story_ids order and rank=idx+1 when items fail or complete out of order.
+        def fake_hn_fallback(url: str, **_kwargs):
+            if "algolia.com" in url:
+                raise RuntimeError("algolia down")
+            if url.endswith("topstories.json"):
+                return [101, 102, 103, 104, 105]
+            if url.endswith("101.json"):
+                time.sleep(0.04)
+                return {"title": "First Story"}
+            if url.endswith("102.json"):
+                raise TimeoutError("item 102 timeout")
+            if url.endswith("103.json"):
+                time.sleep(0.02)
+                return {"title": "Third Story"}
+            if url.endswith("104.json"):
+                return {"title": "   "}
+            if url.endswith("105.json"):
+                return {"title": "Fifth Story"}
+            raise AssertionError(f"unexpected hn url: {url}")
+
+        with mock.patch.object(src, "_http_get_json", side_effect=fake_hn_fallback):
+            _, titles, reps = src.fetch_hackernews_top(limit=5)
+            self.assertEqual(reps, [src.SourceReport("hn_top", True, 3, "")])
+            self.assertEqual(
+                titles,
+                [
+                    src.RawTitle("First Story", "hn_top", 1),
+                    src.RawTitle("Third Story", "hn_top", 3),
+                    src.RawTitle("Fifth Story", "hn_top", 5),
+                ],
+            )
+
+    def test_multi_endpoint_fetchers_bounded_parallel_speedup(self) -> None:
+        # 12-month Wikipedia bootstrap with 0.06s per endpoint:
+        # Serial = 0.72s; bounded parallel (cap=4) = 3 waves (~0.18s) -> >3x speedup.
+        delay = 0.06
+
+        def slow_wiki(_url: str, **_kwargs):
+            time.sleep(delay)
+            return {"items": [{"articles": [{"article": "深度求索", "views": 60000}]}]}
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=slow_wiki),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            t0 = time.monotonic()
+            entities, _, reps = src.fetch_zhwiki_monthly(months=12, min_views=45000)
+            elapsed_wiki = time.monotonic() - t0
+            self.assertTrue(reps[0].ok)
+            self.assertEqual(len(entities), 1)
+            self.assertLess(
+                elapsed_wiki,
+                (12 * delay) / 3.0,
+                f"Expected >=3x speedup on 12-month zhwiki_monthly, took {elapsed_wiki:.3f}s vs serial {12 * delay:.3f}s",
+            )
+
+        # 5-endpoint Steam batch with 0.06s per endpoint:
+        # Serial = 0.30s; bounded parallel (cap=4) = 2 waves (~0.12s).
+        def slow_steam(url: str, **_kwargs):
+            time.sleep(delay)
+            if "featuredcategories" in url:
+                return {"top_sellers": {"items": [{"name": "黑神话：悟空"}]}}
+            return {"items": [{"name": "艾尔登法环"}]}
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=slow_steam),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            t0 = time.monotonic()
+            entities, _, reps = src.fetch_steam_cn()
+            elapsed_steam = time.monotonic() - t0
+            self.assertTrue(reps[0].ok)
+            self.assertEqual(len(entities), 2)
+            self.assertLess(
+                elapsed_steam,
+                (5 * delay) * 0.7,
+                f"Expected parallel waves on 5-endpoint fetch_steam_cn, took {elapsed_steam:.3f}s vs serial {5 * delay:.3f}s",
+            )
+
+        # 12-item HN Firebase fallback with 0.05s per item:
+        # Serial = 0.60s; bounded parallel (cap=4) = 3 waves (~0.15s) -> >=3x speedup.
+        hn_delay = 0.05
+
+        def slow_hn(url: str, **_kwargs):
+            if "algolia.com" in url:
+                raise RuntimeError("algolia unavailable")
+            if url.endswith("topstories.json"):
+                return list(range(1, 13))
+            time.sleep(hn_delay)
+            return {"title": f"Story {url.rsplit('/', 1)[-1]}"}
+
+        with mock.patch.object(src, "_http_get_json", side_effect=slow_hn):
+            t0 = time.monotonic()
+            _, titles, reps = src.fetch_hackernews_top(limit=12)
+            elapsed_hn = time.monotonic() - t0
+            self.assertTrue(reps[0].ok)
+            self.assertEqual(len(titles), 12)
+            self.assertLess(
+                elapsed_hn,
+                (12 * hn_delay) / 3.0,
+                f"Expected >=3x speedup on 12-item HN fallback, took {elapsed_hn:.3f}s vs serial {12 * hn_delay:.3f}s",
+            )
+
+    def test_per_host_concurrency_cap_enforced(self) -> None:
+        lock = threading.Lock()
+        in_flight: dict[str, int] = {}
+        peak: dict[str, int] = {}
+
+        def tracked_get(url: str, **_kwargs):
+            host = (urllib.parse.urlsplit(url).hostname or "").lower()
+            with lock:
+                in_flight[host] = in_flight.get(host, 0) + 1
+                if in_flight[host] > peak.get(host, 0):
+                    peak[host] = in_flight[host]
+            try:
+                time.sleep(0.03)
+                return {"items": [{"articles": [{"article": "深度求索", "views": 60000}]}]}
+            finally:
+                with lock:
+                    in_flight[host] -= 1
+
+        # 1. Explicit per_host_limit=2 must never exceed 2 in-flight requests to same host.
+        urls = [f"https://cap-test.example.com/item/{i}" for i in range(8)]
+        with mock.patch.object(src, "_http_get_json", side_effect=tracked_get):
+            res = src._fetch_json_parallel(urls, per_host_limit=2)
+            self.assertEqual(len(res), 8)
+            self.assertTrue(all(exc is None for _, exc in res))
+            self.assertEqual(peak.get("cap-test.example.com"), 2)
+
+        # 2. Multiple Wikimedia fetchers running concurrently share the same per-host cap (default 4).
+        in_flight.clear()
+        peak.clear()
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=tracked_get),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                f1 = pool.submit(src.fetch_zhwiki_top, 6, 8000)
+                f2 = pool.submit(src.fetch_zhwiki_monthly, 6, 45000)
+                _, _, reps1 = f1.result()
+                _, _, reps2 = f2.result()
+            self.assertTrue(reps1[0].ok)
+            self.assertTrue(reps2[0].ok)
+            self.assertGreaterEqual(peak.get("wikimedia.org", 0), 2)
+            self.assertLessEqual(peak.get("wikimedia.org", 0), src.DEFAULT_PER_HOST_CONCURRENCY)
+
+    def test_multi_endpoint_fetchers_partial_and_total_failure_isolation(self) -> None:
+        # 1. Steam CN: partial failure keeps sibling endpoints; total failure reports ok=False + error.
+        def partial_steam(url: str, **_kwargs):
+            if "filter=popularwishlist" in url:
+                raise TimeoutError("wishlist timeout")
+            if "featuredcategories" in url:
+                return {"top_sellers": {"items": [{"name": "黑神话：悟空"}]}}
+            return {"items": [{"name": "艾尔登法环"}]}
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=partial_steam),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities, _, reps = src.fetch_steam_cn()
+            self.assertTrue(reps[0].ok)
+            self.assertEqual([e.term for e in entities], ["黑神话悟空", "艾尔登法环"])
+
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("steam down")):
+            entities, _, reps = src.fetch_steam_cn()
+            self.assertEqual(entities, [])
+            self.assertFalse(reps[0].ok)
+            self.assertIn("steam down", reps[0].error)
+
+        # 2. zhwiki_top & zhwiki_monthly: total failure reports ok=False + last_err.
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("wiki down")):
+            entities, _, reps = src.fetch_zhwiki_top(days=3)
+            self.assertEqual(entities, [])
+            self.assertFalse(reps[0].ok)
+            self.assertIn("wiki down", reps[0].error)
+
+            entities_m, _, reps_m = src.fetch_zhwiki_monthly(months=3)
+            self.assertEqual(entities_m, [])
+            self.assertFalse(reps_m[0].ok)
+            self.assertIn("wiki down", reps_m[0].error)
+
+        # 3. zhwiki_monthly partial failure keeps sibling months.
+        call_count = {"n": 0}
+        count_lock = threading.Lock()
+
+        def partial_monthly(_url: str, **_kwargs):
+            with count_lock:
+                call_count["n"] += 1
+                idx = call_count["n"]
+            if idx == 2:
+                raise TimeoutError("month timeout")
+            return {"items": [{"articles": [{"article": "深度求索", "views": 60000}]}]}
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=partial_monthly),
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=lambda texts, **_kw: list(texts)),
+        ):
+            entities_m, _, reps_m = src.fetch_zhwiki_monthly(months=3, min_views=45000)
+            self.assertTrue(reps_m[0].ok)
+            self.assertEqual([(e.term, e.score) for e in entities_m], [("深度求索", 120000.0)])
+
+        # 4. fetch_wiki_top_titles: partial failure keeps sibling day; total failure reports ok=False.
+        today = dt.datetime.now(dt.timezone.utc).date()
+        d1 = today - dt.timedelta(days=1)
+        d1_url = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/ja.wikipedia/all-access/{d1.year:04d}/{d1.month:02d}/{d1.day:02d}"
+
+        def partial_jawiki(url: str, **_kwargs):
+            if url == d1_url:
+                raise TimeoutError("ja day1 timeout")
+            return {"items": [{"articles": [{"article": "ゼルダの伝説", "views": 30000}]}]}
+
+        with mock.patch.object(src, "_http_get_json", side_effect=partial_jawiki):
+            _, titles, reps = src.fetch_jawiki_top(days=2)
+            self.assertTrue(reps[0].ok)
+            self.assertEqual(titles, [src.RawTitle("ゼルダの伝説", "jawiki_top", 1)])
+
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("jawiki down")):
+            _, titles, reps = src.fetch_jawiki_top(days=2)
+            self.assertEqual(titles, [])
+            self.assertFalse(reps[0].ok)
+
+        # 5. HN Firebase fallback: total item failure reports ok=False with algolia error.
+        def all_fail_hn(url: str, **_kwargs):
+            if "algolia.com" in url:
+                raise RuntimeError("algolia 503")
+            if url.endswith("topstories.json"):
+                return [201, 202]
+            raise TimeoutError("item timeout")
+
+        with mock.patch.object(src, "_http_get_json", side_effect=all_fail_hn):
+            _, titles, reps = src.fetch_hackernews_top(limit=2)
+            self.assertEqual(titles, [])
+            self.assertFalse(reps[0].ok)
+            self.assertIn("algolia 503", reps[0].error)
 
 
 class HotwordsPinyinTests(unittest.TestCase):

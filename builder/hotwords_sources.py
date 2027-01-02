@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -40,6 +41,10 @@ BROWSER_UA = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 DEFAULT_TIMEOUT = 10
+DEFAULT_PER_HOST_CONCURRENCY = 4
+
+_HOST_SEMAPHORES_LOCK = threading.Lock()
+_HOST_SEMAPHORES: dict[tuple[str, int], threading.BoundedSemaphore] = {}
 
 _PURE_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{2,8}$")
 _CJK_SPAN_RE = re.compile(r"[\u4e00-\u9fff]{2,8}")
@@ -231,6 +236,55 @@ def _http_get_json(
     return json.loads(raw.decode("utf-8", errors="replace"))
 
 
+def _get_host_semaphore(host: str, limit: int) -> threading.BoundedSemaphore:
+    key = (host.lower(), max(1, limit))
+    with _HOST_SEMAPHORES_LOCK:
+        sem = _HOST_SEMAPHORES.get(key)
+        if sem is None:
+            sem = threading.BoundedSemaphore(key[1])
+            _HOST_SEMAPHORES[key] = sem
+        return sem
+
+
+def _fetch_json_parallel(
+    urls: list[str],
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+    headers: dict[str, str] | None = None,
+    browser_ua: bool = True,
+    per_host_limit: int | None = None,
+) -> list[tuple[Any, Exception | None]]:
+    """Fetch multiple JSON endpoints concurrently with per-host concurrency caps.
+
+    Results are returned in the exact input URL order as ``(payload, None)`` or
+    ``(None, exc)``. Every request routes through ``_http_get_json`` so retry
+    behavior, User-Agent selection, and existing unit-test mocks stay intact.
+    """
+    if not urls:
+        return []
+    limit = max(1, DEFAULT_PER_HOST_CONCURRENCY if per_host_limit is None else per_host_limit)
+
+    def _fetch_one(url: str) -> tuple[Any, Exception | None]:
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+        sem = _get_host_semaphore(host, limit)
+        kwargs: dict[str, Any] = {"timeout": timeout, "browser_ua": browser_ua}
+        if headers is not None:
+            kwargs["headers"] = headers
+        with sem:
+            try:
+                return _http_get_json(url, **kwargs), None
+            except Exception as exc:
+                return None, exc
+
+    if len(urls) == 1:
+        return [_fetch_one(urls[0])]
+
+    max_workers = min(len(urls), limit)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = [pool.submit(_fetch_one, url) for url in urls]
+        return [fut.result() for fut in futures]
+
+
 def opencc_to_mainland_batch(texts: list[str], prefer_tw2sp: bool = True) -> list[str]:
     """Convert Traditional Chinese strings to Mainland Simplified Chinese via opencc CLI."""
     if not texts:
@@ -359,17 +413,20 @@ def fetch_zhwiki_top(days: int = 10, min_views: int = 8000) -> tuple[list[RawEnt
     fetched_days = 0
     last_err = ""
 
-    for offset in range(1, days + 2):
-        if fetched_days >= days:
-            break
+    def _day_url(offset: int) -> str:
         day = today - dt.timedelta(days=offset)
-        url = (
+        return (
             "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
             f"zh.wikipedia/all-access/{day.year:04d}/{day.month:02d}/{day.day:02d}"
         )
+
+    def _consume(payload: Any, exc: Exception | None) -> None:
+        nonlocal fetched_days, last_err
+        if exc is not None:
+            last_err = str(exc)
+            return
         try:
-            data = _http_get_json(url, timeout=12, browser_ua=False)
-            items = data.get("items", [{}])[0].get("articles", [])
+            items = payload.get("items", [{}])[0].get("articles", [])
             fetched_days += 1
             for item in items:
                 article = str(item.get("article", ""))
@@ -380,8 +437,20 @@ def fetch_zhwiki_top(days: int = 10, min_views: int = 8000) -> tuple[list[RawEnt
                     continue
                 agg_views[article] = agg_views.get(article, 0) + views
                 agg_days[article] = agg_days.get(article, 0) + 1
-        except Exception as exc:
-            last_err = str(exc)
+        except Exception as parse_exc:
+            last_err = str(parse_exc)
+
+    if days > 0:
+        primary_urls = [_day_url(offset) for offset in range(1, days + 1)]
+        for payload, exc in _fetch_json_parallel(primary_urls, timeout=12, browser_ua=False):
+            _consume(payload, exc)
+        if fetched_days < days:
+            fallback_payload, fallback_exc = _fetch_json_parallel(
+                [_day_url(days + 1)],
+                timeout=12,
+                browser_ua=False,
+            )[0]
+            _consume(fallback_payload, fallback_exc)
 
     if fetched_days == 0:
         return [], [], [SourceReport("zhwiki_top", False, 0, last_err or "no days fetched")]
@@ -424,18 +493,23 @@ def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[
     last_err = ""
 
     y, m = today.year, today.month
+    urls: list[str] = []
     for offset in range(1, months + 1):
         mm = m - offset
         yy = y
         while mm <= 0:
             mm += 12
             yy -= 1
-        url = (
+        urls.append(
             "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
             f"zh.wikipedia/all-access/{yy:04d}/{mm:02d}/all-days"
         )
+
+    for data, exc in _fetch_json_parallel(urls, timeout=14, browser_ua=False):
+        if exc is not None:
+            last_err = str(exc)
+            continue
         try:
-            data = _http_get_json(url, timeout=14, browser_ua=False)
             items = data.get("items", [{}])[0].get("articles", [])
             fetched += 1
             for item in items:
@@ -447,8 +521,8 @@ def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[
                     continue
                 agg_views[article] = agg_views.get(article, 0) + views
                 agg_months[article] = agg_months.get(article, 0) + 1
-        except Exception as exc:
-            last_err = str(exc)
+        except Exception as parse_exc:
+            last_err = str(parse_exc)
 
     if fetched == 0:
         return [], [], [SourceReport("zhwiki_monthly", False, 0, last_err or "no months fetched")]
@@ -494,9 +568,12 @@ def fetch_steam_cn() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport
     ok_any = False
     last_err = ""
 
-    for tag, url in endpoints:
+    results = _fetch_json_parallel([url for _, url in endpoints], timeout=10)
+    for (tag, _url), (data, exc) in zip(endpoints, results):
+        if exc is not None:
+            last_err = str(exc)
+            continue
         try:
-            data = _http_get_json(url, timeout=10)
             ok_any = True
             if tag == "featured":
                 for bucket in ("top_sellers", "new_releases", "coming_soon", "specials"):
@@ -509,8 +586,8 @@ def fetch_steam_cn() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport
                     name = str(item.get("name", "")).strip()
                     if name:
                         raw_names.append(name)
-        except Exception as exc:
-            last_err = str(exc)
+        except Exception as parse_exc:
+            last_err = str(parse_exc)
 
     if not ok_any:
         return [], [], [SourceReport("steam_cn", False, 0, last_err)]
@@ -877,15 +954,21 @@ def fetch_hackernews_top(limit: int = 30) -> tuple[list[RawEntity], list[RawTitl
         )
         if not isinstance(story_ids, list):
             raise ValueError("unexpected Firebase topstories payload")
-        titles = []
+        indexed_urls: list[tuple[int, str]] = []
         for idx, sid in enumerate(story_ids[: min(max(1, limit), 15)]):
             try:
-                item = _http_get_json(
-                    f"https://hacker-news.firebaseio.com/v0/item/{int(sid)}.json",
-                    timeout=6,
-                    browser_ua=False,
-                )
+                item_id = int(sid)
             except Exception:
+                continue
+            indexed_urls.append((idx, f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json"))
+        item_results = _fetch_json_parallel(
+            [url for _, url in indexed_urls],
+            timeout=6,
+            browser_ua=False,
+        )
+        titles = []
+        for (idx, _url), (item, exc) in zip(indexed_urls, item_results):
+            if exc is not None:
                 continue
             t = str((item or {}).get("title") or "").strip() if isinstance(item, dict) else ""
             if t:
@@ -1036,14 +1119,18 @@ def fetch_wiki_top_titles(project: str, src: str, days: int = 2, min_views: int 
     seen: set[str] = set()
     titles: list[RawTitle] = []
     ok_days = 0
-    for offset in range(1, max(2, days + 1)):
-        d = today - dt.timedelta(days=offset)
-        url = (
+    urls = [
+        (
             "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
             f"{project}/all-access/{d.year:04d}/{d.month:02d}/{d.day:02d}"
         )
+        for offset in range(1, max(2, days + 1))
+        for d in (today - dt.timedelta(days=offset),)
+    ]
+    for data, exc in _fetch_json_parallel(urls, timeout=10):
+        if exc is not None:
+            continue
         try:
-            data = _http_get_json(url, timeout=10)
             articles = (data.get("items") or [{}])[0].get("articles") or []
             ok_days += 1
         except Exception:
