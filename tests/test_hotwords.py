@@ -57,6 +57,248 @@ class HotwordsSourcesTests(unittest.TestCase):
         self.assertIsNone(src.clean_entity_term("2026年电影列表"))
         self.assertIsNone(src.clean_entity_term("单"))
 
+    def test_fetch_zhwiki_top_and_monthly_offline_mocked(self) -> None:
+        day_payloads = [
+            {
+                "items": [{
+                    "articles": [
+                        {"article": "Special:Search", "views": 99999},
+                        {"article": "首页", "views": 88888},
+                        {"article": "Help:目录", "views": 77777},
+                        {"article": "黑神話：悟空", "views": 6000},
+                        {"article": "哪吒之魔童闹海", "views": 9500},
+                        {"article": "低流量词", "views": 1000},
+                    ]
+                }]
+            },
+            {
+                "items": [{
+                    "articles": [
+                        {"article": "黑神话：悟空", "views": 5000},
+                        {"article": "哪吒之魔童闹海", "views": 4000},
+                        {"article": "子页/测试", "views": 50000},
+                    ]
+                }]
+            },
+            {
+                "items": [{
+                    "articles": [{"article": "不应抓取", "views": 99999}]
+                }]
+            },
+        ]
+
+        def fake_opencc(texts: list[str], prefer_tw2sp: bool = True) -> list[str]:
+            self.assertTrue(prefer_tw2sp)
+            return [t.replace("話", "话") for t in texts]
+
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=day_payloads) as m_get,
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=fake_opencc),
+        ):
+            entities, titles, reps = src.fetch_zhwiki_top(days=2, min_views=8000)
+            self.assertEqual(m_get.call_count, 2)
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("zhwiki_top", True, 2)])
+            self.assertEqual([(e.term, e.score, e.days_seen, e.source, e.mainland) for e in entities], [
+                ("哪吒之魔童闹海", 13500.0, 2, "zhwiki_top", False),
+                ("黑神话悟空", 11000.0, 1, "zhwiki_top", False),
+            ])
+
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("wiki 503")):
+            entities, titles, reps = src.fetch_zhwiki_top(days=2, min_views=8000)
+            self.assertEqual(entities, [])
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("zhwiki_top", False, 0, "wiki 503")])
+
+        entities, titles, reps = src.fetch_zhwiki_top(days=0, min_views=8000)
+        self.assertEqual(reps, [src.SourceReport("zhwiki_top", False, 0, "no days fetched")])
+
+        month_payloads = [
+            {"items": [{"articles": [{"article": "深度求索", "views": 30000}, {"article": "低流量词", "views": 5000}]}]},
+            {"items": [{"articles": [{"article": "深度求索", "views": 25000}]}]},
+        ]
+        with (
+            mock.patch.object(src, "_http_get_json", side_effect=month_payloads) as m_get,
+            mock.patch.object(src, "opencc_to_mainland_batch", side_effect=fake_opencc),
+        ):
+            entities, titles, reps = src.fetch_zhwiki_monthly(months=2, min_views=45000)
+            self.assertEqual(m_get.call_count, 2)
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("zhwiki_monthly", True, 1)])
+            self.assertEqual([(e.term, e.score, e.days_seen, e.source, e.mainland) for e in entities], [
+                ("深度求索", 55000.0, 20, "zhwiki_monthly", False),
+            ])
+
+        entities, titles, reps = src.fetch_zhwiki_monthly(months=0, min_views=45000)
+        self.assertEqual(reps, [src.SourceReport("zhwiki_monthly", False, 0, "no months fetched")])
+
+    def test_fetch_hf_daily_papers_and_payload_validation_offline_mocked(self) -> None:
+        long_title = "A" * 180
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value=[
+                {"paper": {"title": "  FlashAttention-3:\nFast   Kernel  "}},
+                "not-a-dict",
+                {"title": long_title},
+            ],
+        ):
+            _, titles, reps = src.fetch_hf_daily_papers(limit=5)
+            self.assertEqual(reps, [src.SourceReport("hf_daily_papers", True, 2)])
+            self.assertEqual([(t.title, t.source, t.rank) for t in titles], [
+                ("FlashAttention-3: Fast Kernel", "hf_daily_papers", 1),
+                ("A" * 160, "hf_daily_papers", 3),
+            ])
+
+        # Empty list keeps ok=True for daily papers, but ok=False for trending models/spaces
+        with mock.patch.object(src, "_http_get_json", return_value=[]):
+            _, titles, reps = src.fetch_hf_daily_papers(limit=5)
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("hf_daily_papers", True, 0)])
+
+            _, titles, reps = src.fetch_hf_trending_models(limit=5)
+            self.assertEqual(reps, [src.SourceReport("hf_trending_models", False, 0)])
+
+            _, titles, reps = src.fetch_hf_trending_spaces(limit=5)
+            self.assertEqual(reps, [src.SourceReport("hf_trending_spaces", False, 0)])
+
+        # Non-list payload reports exact "unexpected payload" error
+        with mock.patch.object(src, "_http_get_json", return_value={"error": "rate limited"}):
+            for fn, expected_src in (
+                (src.fetch_hf_daily_papers, "hf_daily_papers"),
+                (src.fetch_hf_trending_models, "hf_trending_models"),
+                (src.fetch_hf_trending_spaces, "hf_trending_spaces"),
+            ):
+                _, titles, reps = fn(limit=5)
+                self.assertEqual(titles, [])
+                self.assertEqual(reps, [src.SourceReport(expected_src, False, 0, "unexpected payload")])
+
+    def test_fetch_json_hot_lists_offline_mocked(self) -> None:
+        # Weibo skips is_ad while preserving rank offset and falls back from word to note
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={
+                "data": {
+                    "realtime": [
+                        {"word": "开源大模型"},
+                        {"word": "推广广告", "is_ad": 1},
+                        {"note": "具身智能"},
+                    ]
+                }
+            },
+        ):
+            _, titles, reps = src.fetch_weibo_hot()
+            self.assertEqual(reps, [src.SourceReport("weibo_hot", True, 2)])
+            self.assertEqual([(t.title, t.source, t.rank) for t in titles], [
+                ("开源大模型", "weibo_hot", 1),
+                ("具身智能", "weibo_hot", 3),
+            ])
+
+        # QQ News skips articletype == "560" and non-dict entries while preserving rank offset
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={
+                "idlist": [{
+                    "newslist": [
+                        {"title": "人形机器人发布", "articletype": "0"},
+                        {"title": "广告位", "articletype": "560"},
+                        "bad-entry",
+                        {"title": "低空经济试点", "articletype": "1"},
+                    ]
+                }]
+            },
+        ):
+            _, titles, reps = src.fetch_qq_news_hot()
+            self.assertEqual(reps, [src.SourceReport("qq_news_hot", True, 2)])
+            self.assertEqual([(t.title, t.source, t.rank) for t in titles], [
+                ("人形机器人发布", "qq_news_hot", 1),
+                ("低空经济试点", "qq_news_hot", 4),
+            ])
+
+        # Bilibili popular applies (page - 1) * 50 rank offset
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={"data": {"list": [{"title": "自研芯片评测"}, {"title": "开源输入法"}]}},
+        ):
+            _, titles, reps = src.fetch_bilibili_popular(page=2)
+            self.assertEqual(reps, [src.SourceReport("bilibili_pop_p2", True, 2)])
+            self.assertEqual([(t.title, t.source, t.rank) for t in titles], [
+                ("自研芯片评测", "bilibili_pop_p2", 51),
+                ("开源输入法", "bilibili_pop_p2", 52),
+            ])
+
+        # Remaining JSON hot-list fetchers
+        cases = [
+            (
+                lambda: src.fetch_baidu_title_tab("realtime"),
+                {"data": {"cards": [{"content": [{"content": [{"word": "热词一"}, {"query": "热词二"}]}]}]}},
+                "baidu_realtime",
+                [("热词一", 1), ("热词二", 2)],
+            ),
+            (
+                lambda: src.fetch_bilibili_ranking("bilibili_rank_tech", 188),
+                {"data": {"list": [{"title": "端侧模型"}, {"title": ""}]}},
+                "bilibili_rank_tech",
+                [("端侧模型", 1)],
+            ),
+            (
+                lambda: src.fetch_bilibili_weekly_list(limit=2),
+                {"data": {"list": [{"subject": "每周必看1"}, {"subject": "每周必看2"}, {"subject": "超出截断"}]}},
+                "bilibili_weekly",
+                [("每周必看1", 1), ("每周必看2", 2)],
+            ),
+            (
+                src.fetch_zhihu_hot,
+                {"data": [{"target": {"title": "知乎热榜一"}}, "skip", {"target": {"title": "知乎热榜二"}}]},
+                "zhihu_hot",
+                [("知乎热榜一", 1), ("知乎热榜二", 3)],
+            ),
+            (
+                src.fetch_thepaper_hot,
+                {"data": {"hotNews": [{"name": "澎湃头条"}]}},
+                "thepaper_hot",
+                [("澎湃头条", 1)],
+            ),
+            (
+                src.fetch_bilibili_hot,
+                {"list": [{"show_name": "B站热词"}, {"keyword": "备用词"}]},
+                "bilibili_hot",
+                [("B站热词", 1), ("备用词", 2)],
+            ),
+            (
+                src.fetch_toutiao_hot,
+                {"data": [{"Title": "头条焦点"}]},
+                "toutiao_hot",
+                [("头条焦点", 1)],
+            ),
+            (
+                src.fetch_douyin_hot,
+                {"word_list": [{"word": "抖音热搜"}]},
+                "douyin_hot",
+                [("抖音热搜", 1)],
+            ),
+            (
+                src.fetch_tieba_hot,
+                {"data": {"bang_topic": {"topic_list": [{"topic_name": "贴吧热议"}]}}},
+                "tieba_hot",
+                [("贴吧热议", 1)],
+            ),
+        ]
+        for fn, payload, expected_src, expected_items in cases:
+            with mock.patch.object(src, "_http_get_json", return_value=payload):
+                _, titles, reps = fn()
+                self.assertEqual(reps, [src.SourceReport(expected_src, True, len(expected_items))])
+                self.assertEqual([(t.title, t.rank) for t in titles], expected_items)
+                self.assertTrue(all(t.source == expected_src for t in titles))
+
+        with mock.patch.object(src, "_http_get_json", side_effect=RuntimeError("timeout")):
+            _, titles, reps = src.fetch_tieba_hot()
+            self.assertEqual(titles, [])
+            self.assertEqual(reps, [src.SourceReport("tieba_hot", False, 0, "timeout")])
+
 
 class HotwordsPinyinTests(unittest.TestCase):
     def setUp(self) -> None:

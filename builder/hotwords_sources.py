@@ -352,90 +352,26 @@ def _baidu_score(item: dict, idx: int) -> float:
     return float(max(100 - idx, 10))
 
 
-def fetch_zhwiki_top(days: int = 10, min_views: int = 8000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    today = dt.datetime.now(dt.timezone.utc).date()
+def _fetch_zhwiki_pageviews(
+    source: str,
+    urls: list[str],
+    *,
+    min_views: int,
+    timeout: int,
+    empty_error: str,
+    days_seen_multiplier: int = 1,
+    max_periods: int | None = None,
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     agg_views: dict[str, int] = {}
-    agg_days: dict[str, int] = {}
-    fetched_days = 0
-    last_err = ""
-
-    for offset in range(1, days + 2):
-        if fetched_days >= days:
-            break
-        day = today - dt.timedelta(days=offset)
-        url = (
-            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
-            f"zh.wikipedia/all-access/{day.year:04d}/{day.month:02d}/{day.day:02d}"
-        )
-        try:
-            data = _http_get_json(url, timeout=12, browser_ua=False)
-            items = data.get("items", [{}])[0].get("articles", [])
-            fetched_days += 1
-            for item in items:
-                article = str(item.get("article", ""))
-                views = int(item.get("views", 0))
-                if not article or any(article.startswith(p) for p in _WIKI_SKIP_PREFIXES):
-                    continue
-                if ":" in article or "/" in article:
-                    continue
-                agg_views[article] = agg_views.get(article, 0) + views
-                agg_days[article] = agg_days.get(article, 0) + 1
-        except Exception as exc:
-            last_err = str(exc)
-
-    if fetched_days == 0:
-        return [], [], [SourceReport("zhwiki_top", False, 0, last_err or "no days fetched")]
-
-    raw_titles = list(agg_views.keys())
-    simplified = opencc_to_mainland_batch(raw_titles, prefer_tw2sp=True)
-    merged: dict[str, tuple[int, int]] = {}
-    for orig, simp in zip(raw_titles, simplified):
-        term = clean_entity_term(simp)
-        if not term:
-            continue
-        v = agg_views[orig]
-        d = agg_days[orig]
-        prev_v, prev_d = merged.get(term, (0, 0))
-        merged[term] = (prev_v + v, max(prev_d, d))
-
-    entities: list[RawEntity] = []
-    for term, (views, dseen) in sorted(merged.items(), key=lambda kv: -kv[1][0]):
-        if views < min_views:
-            continue
-        entities.append(
-            RawEntity(
-                term=term,
-                source="zhwiki_top",
-                category="wiki",
-                score=float(views),
-                days_seen=dseen,
-                mainland=False,
-            )
-        )
-    return entities, [], [SourceReport("zhwiki_top", True, len(entities))]
-
-
-def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch Chinese Wikipedia monthly Top-1000 across the past N months for high-signal rolling richness."""
-    today = dt.datetime.now(dt.timezone.utc).date()
-    agg_views: dict[str, int] = {}
-    agg_months: dict[str, int] = {}
+    agg_periods: dict[str, int] = {}
     fetched = 0
     last_err = ""
 
-    y, m = today.year, today.month
-    for offset in range(1, months + 1):
-        mm = m - offset
-        yy = y
-        while mm <= 0:
-            mm += 12
-            yy -= 1
-        url = (
-            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
-            f"zh.wikipedia/all-access/{yy:04d}/{mm:02d}/all-days"
-        )
+    for url in urls:
+        if max_periods is not None and fetched >= max_periods:
+            break
         try:
-            data = _http_get_json(url, timeout=14, browser_ua=False)
+            data = _http_get_json(url, timeout=timeout, browser_ua=False)
             items = data.get("items", [{}])[0].get("articles", [])
             fetched += 1
             for item in items:
@@ -446,12 +382,12 @@ def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[
                 if ":" in article or "/" in article:
                     continue
                 agg_views[article] = agg_views.get(article, 0) + views
-                agg_months[article] = agg_months.get(article, 0) + 1
+                agg_periods[article] = agg_periods.get(article, 0) + 1
         except Exception as exc:
             last_err = str(exc)
 
     if fetched == 0:
-        return [], [], [SourceReport("zhwiki_monthly", False, 0, last_err or "no months fetched")]
+        return [], [], [SourceReport(source, False, 0, last_err or empty_error)]
 
     raw_titles = list(agg_views.keys())
     simplified = opencc_to_mainland_batch(raw_titles, prefer_tw2sp=True)
@@ -461,25 +397,72 @@ def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[
         if not term:
             continue
         v = agg_views[orig]
-        d = agg_months[orig]
-        prev_v, prev_d = merged.get(term, (0, 0))
-        merged[term] = (prev_v + v, max(prev_d, d))
+        p = agg_periods[orig]
+        prev_v, prev_p = merged.get(term, (0, 0))
+        merged[term] = (prev_v + v, max(prev_p, p))
 
     entities: list[RawEntity] = []
-    for term, (views, mseen) in sorted(merged.items(), key=lambda kv: -kv[1][0]):
+    for term, (views, pseen) in sorted(merged.items(), key=lambda kv: -kv[1][0]):
         if views < min_views:
             continue
         entities.append(
             RawEntity(
                 term=term,
-                source="zhwiki_monthly",
+                source=source,
                 category="wiki",
                 score=float(views),
-                days_seen=mseen * 10,
+                days_seen=pseen * days_seen_multiplier,
                 mainland=False,
             )
         )
-    return entities, [], [SourceReport("zhwiki_monthly", True, len(entities))]
+    return entities, [], [SourceReport(source, True, len(entities))]
+
+
+def fetch_zhwiki_top(days: int = 10, min_views: int = 8000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    today = dt.datetime.now(dt.timezone.utc).date()
+    urls = [
+        (
+            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+            f"zh.wikipedia/all-access/{day.year:04d}/{day.month:02d}/{day.day:02d}"
+        )
+        for offset in range(1, days + 2)
+        for day in (today - dt.timedelta(days=offset),)
+    ]
+    return _fetch_zhwiki_pageviews(
+        "zhwiki_top",
+        urls,
+        min_views=min_views,
+        timeout=12,
+        empty_error="no days fetched",
+        days_seen_multiplier=1,
+        max_periods=days,
+    )
+
+
+def fetch_zhwiki_monthly(months: int = 6, min_views: int = 45000) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch Chinese Wikipedia monthly Top-1000 across the past N months for high-signal rolling richness."""
+    today = dt.datetime.now(dt.timezone.utc).date()
+    y, m = today.year, today.month
+    urls: list[str] = []
+    for offset in range(1, months + 1):
+        mm = m - offset
+        yy = y
+        while mm <= 0:
+            mm += 12
+            yy -= 1
+        urls.append(
+            "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/"
+            f"zh.wikipedia/all-access/{yy:04d}/{mm:02d}/all-days"
+        )
+    return _fetch_zhwiki_pageviews(
+        "zhwiki_monthly",
+        urls,
+        min_views=min_views,
+        timeout=14,
+        empty_error="no months fetched",
+        days_seen_multiplier=10,
+        max_periods=months,
+    )
 
 
 def fetch_steam_cn() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -560,21 +543,42 @@ def fetch_baidu_entity_tab(tab: str) -> tuple[list[RawEntity], list[RawTitle], l
     return entities, [], [SourceReport(src, True, len(entities))]
 
 
-def fetch_baidu_title_tab(tab: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    src = f"baidu_{tab}"
-    url = f"https://top.baidu.com/api/board?platform=wise&tab={tab}"
+def _fetch_json_titles(
+    source: str,
+    url: str,
+    extract_items: Callable[[Any], list[Any]],
+    extract_title: Callable[[dict[str, Any]], str | None],
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+    headers: dict[str, str] | None = None,
+    limit: int | None = None,
+    rank_offset: int = 0,
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     try:
-        data = _http_get_json(url, timeout=10)
-        items = _extract_baidu_items(data)
+        data = _http_get_json(url, timeout=timeout, headers=headers)
+        items = extract_items(data) or []
     except Exception as exc:
-        return [], [], [SourceReport(src, False, 0, str(exc))]
+        return [], [], [SourceReport(source, False, 0, str(exc))]
 
+    if limit is not None:
+        items = items[:limit]
     titles: list[RawTitle] = []
-    for idx, item in enumerate(items):
-        raw = str(item.get("word") or item.get("title") or item.get("query") or "").strip()
-        if raw:
-            titles.append(RawTitle(title=raw, source=src, rank=idx + 1))
-    return [], titles, [SourceReport(src, True, len(titles))]
+    for idx, it in enumerate(items):
+        if not isinstance(it, dict):
+            continue
+        title = (extract_title(it) or "").strip()
+        if title:
+            titles.append(RawTitle(title=title, source=source, rank=rank_offset + idx + 1))
+    return [], titles, [SourceReport(source, True, len(titles))]
+
+
+def fetch_baidu_title_tab(tab: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    return _fetch_json_titles(
+        f"baidu_{tab}",
+        f"https://top.baidu.com/api/board?platform=wise&tab={tab}",
+        _extract_baidu_items,
+        lambda it: str(it.get("word") or it.get("title") or it.get("query") or ""),
+    )
 
 
 def fetch_douban_tag(
@@ -628,39 +632,25 @@ def fetch_bgm_calendar() -> tuple[list[RawEntity], list[RawTitle], list[SourceRe
 
 
 def fetch_bilibili_ranking(src: str, rid: int) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json(
-            f"https://api.bilibili.com/x/web-interface/ranking/v2?rid={rid}&type=all",
-            timeout=10,
-            headers={"Referer": "https://www.bilibili.com/"},
-        )
-        items = (data.get("data") or {}).get("list") or []
-    except Exception as exc:
-        return [], [], [SourceReport(src, False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("title") or "").strip(), source=src, rank=i + 1)
-        for i, it in enumerate(items[:100])
-        if str(it.get("title") or "").strip()
-    ]
-    return [], titles, [SourceReport(src, True, len(titles))]
+    return _fetch_json_titles(
+        src,
+        f"https://api.bilibili.com/x/web-interface/ranking/v2?rid={rid}&type=all",
+        lambda data: (data.get("data") or {}).get("list") or [],
+        lambda it: str(it.get("title") or ""),
+        headers={"Referer": "https://www.bilibili.com/"},
+        limit=100,
+    )
 
 
 def fetch_bilibili_weekly_list(limit: int = 4) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json(
-            "https://api.bilibili.com/x/web-interface/popular/series/list",
-            timeout=10,
-            headers={"Referer": "https://www.bilibili.com/"},
-        )
-        items = (data.get("data") or {}).get("list") or []
-    except Exception as exc:
-        return [], [], [SourceReport("bilibili_weekly", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("subject") or "").strip(), source="bilibili_weekly", rank=i + 1)
-        for i, it in enumerate(items[: max(1, limit)])
-        if str(it.get("subject") or "").strip()
-    ]
-    return [], titles, [SourceReport("bilibili_weekly", True, len(titles))]
+    return _fetch_json_titles(
+        "bilibili_weekly",
+        "https://api.bilibili.com/x/web-interface/popular/series/list",
+        lambda data: (data.get("data") or {}).get("list") or [],
+        lambda it: str(it.get("subject") or ""),
+        headers={"Referer": "https://www.bilibili.com/"},
+        limit=max(1, limit),
+    )
 
 
 def fetch_weread_category(cat: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -768,39 +758,26 @@ def fetch_itunes_cn_chart(
 
 def fetch_zhihu_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch Zhihu public hot-list titles (rich in tech, AI, EV, society, and internet slang)."""
-    try:
-        data = _http_get_json("https://api.zhihu.com/topstory/hot-list?limit=50", timeout=10)
-        items = data.get("data") or []
-    except Exception as exc:
-        return [], [], [SourceReport("zhihu_hot", False, 0, str(exc))]
-    titles: list[RawTitle] = []
-    for i, it in enumerate(items):
-        if not isinstance(it, dict):
-            continue
-        t = str((it.get("target") or {}).get("title") or "").strip()
-        if t:
-            titles.append(RawTitle(title=t, source="zhihu_hot", rank=i + 1))
-    return [], titles, [SourceReport("zhihu_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "zhihu_hot",
+        "https://api.zhihu.com/topstory/hot-list?limit=50",
+        lambda data: data.get("data") or [],
+        lambda it: str((it.get("target") or {}).get("title") or ""),
+    )
 
 
 def fetch_qq_news_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch Tencent News public hot ranking titles."""
-    try:
-        data = _http_get_json("https://r.inews.qq.com/gw/event/hot_ranking_list?page_size=50", timeout=10)
+    def _extract_qq_items(data: Any) -> list[Any]:
         idlist = data.get("idlist") or []
-        newslist = (idlist[0].get("newslist") or []) if idlist and isinstance(idlist[0], dict) else []
-    except Exception as exc:
-        return [], [], [SourceReport("qq_news_hot", False, 0, str(exc))]
-    titles: list[RawTitle] = []
-    for i, it in enumerate(newslist):
-        if not isinstance(it, dict):
-            continue
-        if str(it.get("articletype") or "") == "560":
-            continue
-        t = str(it.get("title") or "").strip()
-        if t:
-            titles.append(RawTitle(title=t, source="qq_news_hot", rank=i + 1))
-    return [], titles, [SourceReport("qq_news_hot", True, len(titles))]
+        return (idlist[0].get("newslist") or []) if idlist and isinstance(idlist[0], dict) else []
+
+    return _fetch_json_titles(
+        "qq_news_hot",
+        "https://r.inews.qq.com/gw/event/hot_ranking_list?page_size=50",
+        _extract_qq_items,
+        lambda it: "" if str(it.get("articletype") or "") == "560" else str(it.get("title") or ""),
+    )
 
 
 def fetch_github_trending(spoken_lang: str = "") -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -919,74 +896,84 @@ def fetch_hackernews_show(limit: int = 30) -> tuple[list[RawEntity], list[RawTit
     return [], titles, [SourceReport("hn_show", len(titles) > 0, len(titles))]
 
 
-def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
+def _fetch_hf_list_titles(
+    source: str,
+    url: str,
+    limit: int,
+    format_item: Callable[[dict[str, Any]], str],
+    *,
+    require_non_empty: bool = True,
+) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     try:
-        items = _http_get_json(f"https://huggingface.co/api/daily_papers?limit={limit}", timeout=12, browser_ua=False)
+        items = _http_get_json(url, timeout=12, browser_ua=False)
         if not isinstance(items, list):
-            return [], [], [SourceReport("hf_daily_papers", False, 0, "unexpected payload")]
+            return [], [], [SourceReport(source, False, 0, "unexpected payload")]
     except Exception as exc:
-        return [], [], [SourceReport("hf_daily_papers", False, 0, str(exc))]
+        return [], [], [SourceReport(source, False, 0, str(exc))]
+
     titles: list[RawTitle] = []
     for i, it in enumerate(items[:limit]):
         if not isinstance(it, dict):
             continue
+        raw = format_item(it).strip()
+        if raw:
+            titles.append(RawTitle(title=" ".join(raw.split())[:160], source=source, rank=i + 1))
+    ok = (len(titles) > 0) if require_non_empty else True
+    return [], titles, [SourceReport(source, ok, len(titles))]
+
+
+def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
+    def _format_paper(it: dict[str, Any]) -> str:
         paper = it.get("paper") or {}
-        t = str((paper.get("title") if isinstance(paper, dict) else None) or it.get("title") or "").strip()
-        if t:
-            titles.append(RawTitle(title=" ".join(t.split())[:160], source="hf_daily_papers", rank=i + 1))
-    return [], titles, [SourceReport("hf_daily_papers", True, len(titles))]
+        return str((paper.get("title") if isinstance(paper, dict) else None) or it.get("title") or "")
+
+    return _fetch_hf_list_titles(
+        "hf_daily_papers",
+        f"https://huggingface.co/api/daily_papers?limit={limit}",
+        limit,
+        _format_paper,
+        require_non_empty=False,
+    )
 
 
 def fetch_hf_trending_models(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch HuggingFace Trending Models (frontier open-weight model & org names)."""
-    try:
-        items = _http_get_json(
-            f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={max(1, limit)}",
-            timeout=12,
-            browser_ua=False,
-        )
-        if not isinstance(items, list):
-            return [], [], [SourceReport("hf_trending_models", False, 0, "unexpected payload")]
-    except Exception as exc:
-        return [], [], [SourceReport("hf_trending_models", False, 0, str(exc))]
-    titles: list[RawTitle] = []
-    for i, it in enumerate(items[:limit]):
-        if not isinstance(it, dict):
-            continue
+    def _format_model(it: dict[str, Any]) -> str:
         model_id = str(it.get("id") or it.get("modelId") or "").strip()
         if not model_id:
-            continue
+            return ""
         pipeline_tag = str(it.get("pipeline_tag") or "").strip()
-        line = f"{model_id} [{pipeline_tag}]" if pipeline_tag else model_id
-        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_models", rank=i + 1))
-    return [], titles, [SourceReport("hf_trending_models", len(titles) > 0, len(titles))]
+        return f"{model_id} [{pipeline_tag}]" if pipeline_tag else model_id
+
+    return _fetch_hf_list_titles(
+        "hf_trending_models",
+        f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+        limit,
+        _format_model,
+        require_non_empty=True,
+    )
 
 
 def fetch_hf_trending_spaces(limit: int = 25) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch HuggingFace Trending Spaces (popular interactive AI apps & developer demos)."""
-    try:
-        items = _http_get_json(
-            f"https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit={max(1, limit)}",
-            timeout=12,
-            browser_ua=False,
-        )
-        if not isinstance(items, list):
-            return [], [], [SourceReport("hf_trending_spaces", False, 0, "unexpected payload")]
-    except Exception as exc:
-        return [], [], [SourceReport("hf_trending_spaces", False, 0, str(exc))]
-    titles: list[RawTitle] = []
-    for i, it in enumerate(items[:limit]):
-        if not isinstance(it, dict):
-            continue
+    def _format_space(it: dict[str, Any]) -> str:
         space_id = str(it.get("id") or "").strip()
         if not space_id:
-            continue
+            return ""
         card = it.get("cardData") if isinstance(it.get("cardData"), dict) else {}
         space_title = str(card.get("title") or "").strip()
-        line = f"{space_id}: {space_title}" if space_title and space_title.lower() not in space_id.lower() else space_id
-        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_spaces", rank=i + 1))
-    return [], titles, [SourceReport("hf_trending_spaces", len(titles) > 0, len(titles))]
+        if space_title and space_title.lower() not in space_id.lower():
+            return f"{space_id}: {space_title}"
+        return space_id
+
+    return _fetch_hf_list_titles(
+        "hf_trending_spaces",
+        f"https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+        limit,
+        _format_space,
+        require_non_empty=True,
+    )
 
 
 def fetch_crates_recent_popular(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
@@ -1072,116 +1059,70 @@ def fetch_jawiki_top(days: int = 2) -> tuple[list[RawEntity], list[RawTitle], li
 
 
 def fetch_thepaper_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json("https://cache.thepaper.cn/contentapi/wwwIndex/rightSidebar", timeout=10)
-        items = (data.get("data") or {}).get("hotNews") or []
-    except Exception as exc:
-        return [], [], [SourceReport("thepaper_hot", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("name") or "").strip(), source="thepaper_hot", rank=i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("name") or "").strip()
-    ]
-    return [], titles, [SourceReport("thepaper_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "thepaper_hot",
+        "https://cache.thepaper.cn/contentapi/wwwIndex/rightSidebar",
+        lambda data: (data.get("data") or {}).get("hotNews") or [],
+        lambda it: str(it.get("name") or ""),
+    )
 
 
 def fetch_bilibili_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json(
-            "https://s.search.bilibili.com/main/hotword",
-            timeout=10,
-            headers={"Referer": "https://www.bilibili.com/"},
-        )
-        items = data.get("list") or []
-    except Exception as exc:
-        return [], [], [SourceReport("bilibili_hot", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("show_name") or it.get("keyword") or "").strip(), source="bilibili_hot", rank=i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("show_name") or it.get("keyword") or "").strip()
-    ]
-    return [], titles, [SourceReport("bilibili_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "bilibili_hot",
+        "https://s.search.bilibili.com/main/hotword",
+        lambda data: data.get("list") or [],
+        lambda it: str(it.get("show_name") or it.get("keyword") or ""),
+        headers={"Referer": "https://www.bilibili.com/"},
+    )
 
 
 def fetch_bilibili_popular(page: int = 1) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    src = f"bilibili_pop_p{page}"
-    try:
-        data = _http_get_json(
-            f"https://api.bilibili.com/x/web-interface/popular?ps=50&pn={page}",
-            timeout=10,
-            headers={"Referer": "https://www.bilibili.com/"},
-        )
-        items = (data.get("data") or {}).get("list") or []
-    except Exception as exc:
-        return [], [], [SourceReport(src, False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("title") or "").strip(), source=src, rank=(page - 1) * 50 + i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("title") or "").strip()
-    ]
-    return [], titles, [SourceReport(src, True, len(titles))]
+    return _fetch_json_titles(
+        f"bilibili_pop_p{page}",
+        f"https://api.bilibili.com/x/web-interface/popular?ps=50&pn={page}",
+        lambda data: (data.get("data") or {}).get("list") or [],
+        lambda it: str(it.get("title") or ""),
+        headers={"Referer": "https://www.bilibili.com/"},
+        rank_offset=(page - 1) * 50,
+    )
 
 
 def fetch_toutiao_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json("https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc", timeout=10)
-        items = data.get("data") or []
-    except Exception as exc:
-        return [], [], [SourceReport("toutiao_hot", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("Title") or "").strip(), source="toutiao_hot", rank=i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("Title") or "").strip()
-    ]
-    return [], titles, [SourceReport("toutiao_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "toutiao_hot",
+        "https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc",
+        lambda data: data.get("data") or [],
+        lambda it: str(it.get("Title") or ""),
+    )
 
 
 def fetch_weibo_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json(
-            "https://weibo.com/ajax/side/hotSearch",
-            timeout=10,
-            headers={"Referer": "https://weibo.com/"},
-        )
-        items = (data.get("data") or {}).get("realtime") or []
-    except Exception as exc:
-        return [], [], [SourceReport("weibo_hot", False, 0, str(exc))]
-    titles: list[RawTitle] = []
-    for i, it in enumerate(items):
-        if it.get("is_ad"):
-            continue
-        t = str(it.get("word") or it.get("note") or "").strip()
-        if t:
-            titles.append(RawTitle(title=t, source="weibo_hot", rank=i + 1))
-    return [], titles, [SourceReport("weibo_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "weibo_hot",
+        "https://weibo.com/ajax/side/hotSearch",
+        lambda data: (data.get("data") or {}).get("realtime") or [],
+        lambda it: "" if it.get("is_ad") else str(it.get("word") or it.get("note") or ""),
+        headers={"Referer": "https://weibo.com/"},
+    )
 
 
 def fetch_douyin_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json("https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/", timeout=10)
-        items = data.get("word_list") or []
-    except Exception as exc:
-        return [], [], [SourceReport("douyin_hot", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("word") or "").strip(), source="douyin_hot", rank=i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("word") or "").strip()
-    ]
-    return [], titles, [SourceReport("douyin_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "douyin_hot",
+        "https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/",
+        lambda data: data.get("word_list") or [],
+        lambda it: str(it.get("word") or ""),
+    )
 
 
 def fetch_tieba_hot() -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    try:
-        data = _http_get_json("https://tieba.baidu.com/hottopic/browse/topicList", timeout=10)
-        items = ((data.get("data") or {}).get("bang_topic") or {}).get("topic_list") or []
-    except Exception as exc:
-        return [], [], [SourceReport("tieba_hot", False, 0, str(exc))]
-    titles = [
-        RawTitle(title=str(it.get("topic_name") or "").strip(), source="tieba_hot", rank=i + 1)
-        for i, it in enumerate(items)
-        if str(it.get("topic_name") or "").strip()
-    ]
-    return [], titles, [SourceReport("tieba_hot", True, len(titles))]
+    return _fetch_json_titles(
+        "tieba_hot",
+        "https://tieba.baidu.com/hottopic/browse/topicList",
+        lambda data: ((data.get("data") or {}).get("bang_topic") or {}).get("topic_list") or [],
+        lambda it: str(it.get("topic_name") or ""),
+    )
 
 
 def fetch_single_rss(src: str, url: str) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
