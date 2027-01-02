@@ -57,6 +57,19 @@ class HotwordsSourcesTests(unittest.TestCase):
         self.assertIsNone(src.clean_entity_term("2026年电影列表"))
         self.assertIsNone(src.clean_entity_term("单"))
 
+    def test_fetch_json_titles_skips_non_dict_and_preserves_rank(self) -> None:
+        with mock.patch.object(
+            src,
+            "_http_get_json",
+            return_value={"data": [{"Title": "头条焦点一"}, "not-a-dict", {"Title": "头条焦点二"}]},
+        ):
+            _, titles, reps = src.fetch_toutiao_hot()
+        self.assertEqual(reps, [src.SourceReport("toutiao_hot", True, 2)])
+        self.assertEqual(
+            [(t.title, t.source, t.rank) for t in titles],
+            [("头条焦点一", "toutiao_hot", 1), ("头条焦点二", "toutiao_hot", 3)],
+        )
+
 
 class HotwordsPinyinTests(unittest.TestCase):
     def setUp(self) -> None:
