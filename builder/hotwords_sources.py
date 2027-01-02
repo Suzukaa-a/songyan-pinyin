@@ -896,84 +896,74 @@ def fetch_hackernews_show(limit: int = 30) -> tuple[list[RawEntity], list[RawTit
     return [], titles, [SourceReport("hn_show", len(titles) > 0, len(titles))]
 
 
-def _fetch_hf_list_titles(
-    source: str,
-    url: str,
-    limit: int,
-    format_item: Callable[[dict[str, Any]], str],
-    *,
-    require_non_empty: bool = True,
-) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
+    """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
     try:
-        items = _http_get_json(url, timeout=12, browser_ua=False)
+        items = _http_get_json(f"https://huggingface.co/api/daily_papers?limit={limit}", timeout=12, browser_ua=False)
         if not isinstance(items, list):
-            return [], [], [SourceReport(source, False, 0, "unexpected payload")]
+            return [], [], [SourceReport("hf_daily_papers", False, 0, "unexpected payload")]
     except Exception as exc:
-        return [], [], [SourceReport(source, False, 0, str(exc))]
-
+        return [], [], [SourceReport("hf_daily_papers", False, 0, str(exc))]
     titles: list[RawTitle] = []
     for i, it in enumerate(items[:limit]):
         if not isinstance(it, dict):
             continue
-        raw = format_item(it).strip()
-        if raw:
-            titles.append(RawTitle(title=" ".join(raw.split())[:160], source=source, rank=i + 1))
-    ok = (len(titles) > 0) if require_non_empty else True
-    return [], titles, [SourceReport(source, ok, len(titles))]
-
-
-def fetch_hf_daily_papers(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
-    """Fetch HuggingFace Daily Papers titles (frontier AI & ML terminology)."""
-    def _format_paper(it: dict[str, Any]) -> str:
         paper = it.get("paper") or {}
-        return str((paper.get("title") if isinstance(paper, dict) else None) or it.get("title") or "")
-
-    return _fetch_hf_list_titles(
-        "hf_daily_papers",
-        f"https://huggingface.co/api/daily_papers?limit={limit}",
-        limit,
-        _format_paper,
-        require_non_empty=False,
-    )
+        t = str((paper.get("title") if isinstance(paper, dict) else None) or it.get("title") or "").strip()
+        if t:
+            titles.append(RawTitle(title=" ".join(t.split())[:160], source="hf_daily_papers", rank=i + 1))
+    return [], titles, [SourceReport("hf_daily_papers", True, len(titles))]
 
 
 def fetch_hf_trending_models(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch HuggingFace Trending Models (frontier open-weight model & org names)."""
-    def _format_model(it: dict[str, Any]) -> str:
+    try:
+        items = _http_get_json(
+            f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+            timeout=12,
+            browser_ua=False,
+        )
+        if not isinstance(items, list):
+            return [], [], [SourceReport("hf_trending_models", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("hf_trending_models", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:limit]):
+        if not isinstance(it, dict):
+            continue
         model_id = str(it.get("id") or it.get("modelId") or "").strip()
         if not model_id:
-            return ""
+            continue
         pipeline_tag = str(it.get("pipeline_tag") or "").strip()
-        return f"{model_id} [{pipeline_tag}]" if pipeline_tag else model_id
-
-    return _fetch_hf_list_titles(
-        "hf_trending_models",
-        f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={max(1, limit)}",
-        limit,
-        _format_model,
-        require_non_empty=True,
-    )
+        line = f"{model_id} [{pipeline_tag}]" if pipeline_tag else model_id
+        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_models", rank=i + 1))
+    return [], titles, [SourceReport("hf_trending_models", len(titles) > 0, len(titles))]
 
 
 def fetch_hf_trending_spaces(limit: int = 25) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
     """Fetch HuggingFace Trending Spaces (popular interactive AI apps & developer demos)."""
-    def _format_space(it: dict[str, Any]) -> str:
+    try:
+        items = _http_get_json(
+            f"https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit={max(1, limit)}",
+            timeout=12,
+            browser_ua=False,
+        )
+        if not isinstance(items, list):
+            return [], [], [SourceReport("hf_trending_spaces", False, 0, "unexpected payload")]
+    except Exception as exc:
+        return [], [], [SourceReport("hf_trending_spaces", False, 0, str(exc))]
+    titles: list[RawTitle] = []
+    for i, it in enumerate(items[:limit]):
+        if not isinstance(it, dict):
+            continue
         space_id = str(it.get("id") or "").strip()
         if not space_id:
-            return ""
+            continue
         card = it.get("cardData") if isinstance(it.get("cardData"), dict) else {}
         space_title = str(card.get("title") or "").strip()
-        if space_title and space_title.lower() not in space_id.lower():
-            return f"{space_id}: {space_title}"
-        return space_id
-
-    return _fetch_hf_list_titles(
-        "hf_trending_spaces",
-        f"https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit={max(1, limit)}",
-        limit,
-        _format_space,
-        require_non_empty=True,
-    )
+        line = f"{space_id}: {space_title}" if space_title and space_title.lower() not in space_id.lower() else space_id
+        titles.append(RawTitle(title=" ".join(line.split())[:160], source="hf_trending_spaces", rank=i + 1))
+    return [], titles, [SourceReport("hf_trending_spaces", len(titles) > 0, len(titles))]
 
 
 def fetch_crates_recent_popular(limit: int = 30) -> tuple[list[RawEntity], list[RawTitle], list[SourceReport]]:
